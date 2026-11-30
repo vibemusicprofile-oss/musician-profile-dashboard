@@ -14,17 +14,19 @@ export type DiscoveryProfile = {
   isGroup: boolean
   count: number
   categories: string[]
+  /** Posición en el sorteo del servidor; sirve de cursor. */
+  order?: string
 }
 
 // La agregación la hace Postgres (P-16) ─────────────────────────────────────
 //
-// `descubrimiento_perfiles` (migración 0012) devuelve UNA fila por perfil, con
+// `descubrimiento_perfiles_filtrado` (migración 0073) devuelve UNA fila por perfil, con
 // su conteo real y sus categorías, sin traer una sola fila de producto al
 // proceso. Reemplaza la agregación sobre una muestra de 500 filas, que con
 // volumen simplemente mentía: un artista cuyos productos quedaban fuera de esa
 // muestra desaparecía del carrusel.
 //
-/** Filas tal como las devuelve el RPC de 0012. */
+/** Filas tal como las devuelve el RPC. */
 export type FilaDescubrimiento = {
   profile_id?: string | null
   username?: string | null
@@ -33,6 +35,7 @@ export type FilaDescubrimiento = {
   musician_roles?: unknown
   categorias?: unknown
   total?: number | string | null
+  orden?: string | null
 }
 
 export function mapearFilasRpc(filas: FilaDescubrimiento[], keyName: string): DiscoveryProfile[] {
@@ -54,32 +57,37 @@ export function mapearFilasRpc(filas: FilaDescubrimiento[], keyName: string): Di
       isGroup: fila.profile_type === "band",
       count: Number(fila.total ?? 0) || 0,
       categories: categorias,
+      order: fila.orden ?? undefined,
     })
   }
 
-  // El RPC ya ordena por conteo; se reordena también aquí para fijar el
-  // contrato de salida aunque cambie la implementación SQL.
-  return salida.sort((a, b) => b.count - a.count)
+  // Se respeta el orden de la base. Reordenar por cantidad de ofertas volvería
+  // a favorecer el volumen y desalinearía el cursor de la paginación.
+  return salida
 }
 
 /** Cuántos perfiles se muestran en el carrusel de descubrimiento. */
 export const DISCOVERY_PROFILE_LIMIT = 60
-export type DiscoveryCursor = { count: number; slug: string }
+export type DiscoveryKind = "productos" | "servicios"
+export type DiscoveryQuery = {
+  /** Fija el sorteo: todas las páginas de un recorrido usan la misma. */
+  seed: string
+  category?: string | null
+  /** `order` del último perfil recibido. */
+  after?: string
+}
 
-async function fetchDesdeRpc(
-  tipo: "productos" | "servicios",
-  keyName: string,
-  cursor?: DiscoveryCursor,
-  signal?: AbortSignal,
+/** Una página de perfiles, ya filtrada por rubro en Postgres (0073). */
+export async function fetchDiscovery(
+  kind: DiscoveryKind, { seed, category, after }: DiscoveryQuery, signal?: AbortSignal,
 ): Promise<DiscoveryProfile[]> {
-  if (cursor && (!Number.isSafeInteger(cursor.count) || cursor.count < 1 || !cursor.slug)) {
-    throw new Error("Cursor de descubrimiento inválido")
-  }
   const deadline = AbortSignal.timeout(15_000)
-  const { data, error } = await supabase.rpc("descubrimiento_perfiles_pagina", {
-    p_tipo: tipo,
+  const { data, error } = await supabase.rpc("descubrimiento_perfiles_filtrado", {
+    p_tipo: kind,
+    p_semilla: seed,
     p_limite: DISCOVERY_PROFILE_LIMIT,
-    ...(cursor ? { p_despues_total: cursor.count, p_despues_username: cursor.slug } : {}),
+    ...(category ? { p_categoria: category } : {}),
+    ...(after ? { p_despues_orden: after } : {}),
   }).abortSignal(signal ? AbortSignal.any([signal, deadline]) : deadline)
   if (error) throw error
   if (!Array.isArray(data)) throw new Error("Respuesta inválida del descubrimiento")
@@ -88,16 +96,9 @@ async function fetchDesdeRpc(
   if (data.some(row => !row || typeof row.profile_id !== "string" ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.profile_id) ||
     typeof row.username !== "string" || !row.username.trim() ||
+    typeof row.orden !== "string" || !row.orden ||
     !Number.isSafeInteger(Number(row.total)) || Number(row.total) < 1)) {
     throw new Error("No se pudieron identificar los perfiles del descubrimiento")
   }
-  return mapearFilasRpc(data as FilaDescubrimiento[], keyName)
-}
-
-export async function fetchProductSellers(cursor?: DiscoveryCursor, signal?: AbortSignal): Promise<DiscoveryProfile[]> {
-  return fetchDesdeRpc("productos", "prod", cursor, signal)
-}
-
-export async function fetchServiceProviders(cursor?: DiscoveryCursor, signal?: AbortSignal): Promise<DiscoveryProfile[]> {
-  return fetchDesdeRpc("servicios", "serv", cursor, signal)
+  return mapearFilasRpc(data as FilaDescubrimiento[], kind)
 }

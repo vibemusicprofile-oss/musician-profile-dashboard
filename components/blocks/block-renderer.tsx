@@ -21,6 +21,7 @@ export function BlockRenderer({
   albumCovers = [],
   creditsCount = 0,
   onAlbumSelect,
+  artistName,
   allowSupportDemo = false,
 }: {
   block: Block
@@ -30,6 +31,8 @@ export function BlockRenderer({
   albumCovers?: string[]
   creditsCount?: number
   onAlbumSelect?: (albumId: string) => void
+  /** Para los controles de reproducción del sistema. */
+  artistName?: string
   /** Sólo vista previa del editor; nunca habilita pagos. */
   allowSupportDemo?: boolean
 }) {
@@ -37,11 +40,11 @@ export function BlockRenderer({
     case "hero":
       return <HeroBlock data={block.data as HeroData} shareUrl={shareUrl} albumCovers={albumCovers} creditsCount={creditsCount} />
     case "single":
-      return <FeaturedSingleBlock data={block.data as SingleData} />
+      return <FeaturedSingleBlock data={block.data as SingleData} artistName={artistName} />
     case "crowdfunding":
       return <CrowdfundingBlock key={`${block.id}-${JSON.stringify(block.data)}-${allowSupportDemo}`} data={block.data as CrowdfundingData} allowDemo={allowSupportDemo} />
     case "tracks":
-      return <TrackListBlock data={block.data as TracksData} onAlbumSelect={onAlbumSelect} />
+      return <TrackListBlock data={block.data as TracksData} onAlbumSelect={onAlbumSelect} artistName={artistName} />
     case "credits":
       return <CreditsBlock data={block.data as CreditsData} />
     case "merch":

@@ -1,4 +1,5 @@
 import { SITE_NAME } from "@/lib/site"
+import { PreferenciaMetricas } from "@/components/legal/preferencia-metricas"
 
 export const metadata = { title: "Política de Cookies — Vibe" }
 
@@ -63,12 +64,20 @@ export default function CookiesPage() {
               <td>Tu idioma de interfaz (español o inglés).</td>
             </tr>
             <tr>
+              <td className="font-mono">vibe-borradores</td>
+              <td>IndexedDB</td>
+              <td>
+                Una copia del texto que editas mientras se guarda, por si se cierra la página. Se borra al
+                confirmarse el guardado y vence a los 7 días.
+              </td>
+            </tr>
+            <tr>
               <td className="font-mono">vibe:consentimiento-analitica</td>
               <td>localStorage</td>
               <td>Tu respuesta al aviso de métricas, para no volver a preguntártelo.</td>
             </tr>
             <tr>
-              <td className="font-mono">Vercel Analytics</td>
+              <td className="font-mono">Cloudflare Web Analytics</td>
               <td>señales anónimas</td>
               <td>
                 Métricas agregadas de uso, sin identificarte ni cruzar datos entre sitios.{" "}
@@ -86,10 +95,10 @@ export default function CookiesPage() {
         nada. Si eliges «Solo lo necesario», {SITE_NAME} nunca pide el script de analítica.
       </p>
       <p>
-        Para cambiar de opinión, borra la clave{" "}
-        <span className="font-mono">vibe:consentimiento-analitica</span> del almacenamiento local de
-        tu navegador y el aviso volverá a preguntarte.
+        Puedes cambiar de opinión aquí en cualquier momento. Si retiras el permiso, la página se
+        recarga para dejar de usar el script de métricas.
       </p>
+      <PreferenciaMetricas />
       <p>
         Puedes borrar el almacenamiento local y las cookies desde la configuración de tu navegador en
         cualquier momento (perderás la sesión y tus preferencias visuales, nada más). Los reproductores

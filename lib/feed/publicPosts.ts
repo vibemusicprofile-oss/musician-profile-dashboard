@@ -1,14 +1,13 @@
 import { supabase } from "@/lib/supabase"
 import { mediaUrl } from "@/lib/media-url"
 import type { FeedTrack } from "@/lib/musicFeed"
-import { cursorDeUltimaFila, expresionKeyset, type CursorFeed } from "@/lib/feed/keyset"
+import type { CursorFeed } from "@/lib/feed/keyset"
 import { parseMusicianRoles, type MusicianRole } from "@/lib/musician-roles"
 
-// Publicaciones de los usuarios en el feed principal. No hay una tabla
-// propia: son los ítems del bloque "publicaciones" que cada perfil ya
-// publicó en su página (profile_blocks.block_type = 'publicaciones',
-// is_visible = true), aplanados a un formato de feed. Mientras nadie haya
-// publicado nada, esto devuelve [] y el feed muestra solo música.
+// Publicaciones de los usuarios en el feed principal. El contenido son los
+// ítems del bloque "publicaciones" que cada perfil ya publicó en su página;
+// su identidad y su fecha viven en profile_posts (migración 0072). Mientras
+// nadie haya publicado nada, esto devuelve [] y el feed muestra solo música.
 
 export type FeedPost = {
   id: string
@@ -29,85 +28,77 @@ export type FeedItem =
   | { kind: "track"; id: string; track: FeedTrack }
   | { kind: "post"; id: string; post: FeedPost }
 
-type PublicacionesRow = {
+/** Fila de `publicaciones_publicas_pagina` (migración 0072): una por publicación. */
+type PublicacionRow = {
   id: string
+  post_key: string
   profile_id: string
-  content: unknown
-  created_at?: string | null
-  profiles: {
-    display_name: string | null
-    username?: string | null
-    musician_roles?: unknown
-    musician_category?: string | null
-    profile_type?: string | null
-    is_suspended?: boolean | null
-  } | null
+  display_name: string | null
+  username: string | null
+  musician_roles: unknown
+  profile_type: string | null
+  media_type: string
+  url: string
+  thumbnail: string | null
+  caption: string | null
+  published_at: string
+}
+
+function esPublicacion(fila: unknown): fila is PublicacionRow {
+  if (!fila || typeof fila !== "object") return false
+  const f = fila as Record<string, unknown>
+  return ["id", "post_key", "profile_id", "media_type", "url", "published_at"]
+    .every((campo) => typeof f[campo] === "string" && f[campo] !== "")
 }
 
 /**
- * Página de publicaciones del feed. `cursor` habilita la paginación keyset
- * (P-17); sin él devuelve la primera página, igual que antes.
+ * Página de publicaciones del feed, de la más reciente a la más antigua.
+ *
+ * El `id` es la clave permanente que asigna la base (0072), no la del bloque:
+ * publicar el perfil recrea los bloques, y con la clave anterior los
+ * comentarios de una foto sin cambios dejaban de verse. La suspensión y la
+ * visibilidad las aplica la función en SQL, bajo la RLS del visitante.
  */
-export async function fetchPublicPosts(limit: number = 60, cursor?: CursorFeed): Promise<FeedPost[]> {
-  return (await fetchPublicPostPage(limit, cursor)).items
-}
-
 export async function fetchPublicPostPage(limit = 60, cursor?: CursorFeed, signal?: AbortSignal) {
-  // .order() explícito: sin ORDER BY, Postgres no garantiza ningún orden,
-  // así que este .limit() devolvía filas ARBITRARIAS. No eran "las 60
-  // publicaciones más recientes" sino 60 cualesquiera, y el contenido nuevo
-  // podía no aparecer nunca en el feed. El `id desc` completa el orden para
-  // que el cursor no se cuelgue con dos filas de la misma marca de tiempo.
-  let consulta = supabase
-    .from("profile_blocks")
-    .select(`id, profile_id, content, created_at,
-      profiles ( display_name, username, musician_roles, profile_type, is_suspended )`)
-    .eq("block_type", "publicaciones")
-    .eq("is_visible", true)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(limit)
-  if (cursor) consulta = consulta.or(expresionKeyset(cursor))
-
   const deadline = AbortSignal.timeout(15_000)
-  const { data, error } = await consulta.abortSignal(signal ? AbortSignal.any([signal, deadline]) : deadline)
+  const { data, error } = await supabase.rpc("publicaciones_publicas_pagina", {
+    p_limite: limit,
+    ...(cursor ? { p_despues_fecha: cursor.createdAt, p_despues_id: cursor.id } : {}),
+  }).abortSignal(signal ? AbortSignal.any([signal, deadline]) : deadline)
   if (error) throw error
-  const rows = data as unknown as PublicacionesRow[]
-
-  const posts: FeedPost[] = []
-  for (const row of rows) {
-    // Segunda capa de la suspensión (P-34), igual que en musicFeed: las
-    // publicaciones de un perfil suspendido no llegan al feed.
-    if (row.profiles?.is_suspended === true) continue
-    const content = row.content as { items?: unknown } | null
-    const items = Array.isArray(content?.items) ? content.items : []
-    const roles = parseMusicianRoles(row.profiles?.musician_roles ?? row.profiles?.musician_category)
-    for (const raw of items) {
-      const item = raw as { id?: string; type?: string; url?: string; thumbnail?: string; caption?: string }
-      if (!item?.url || (item.type !== "image" && item.type !== "video")) continue
-      posts.push({
-        id: `${row.id}:${item.id ?? posts.length}`,
-        profileId: row.profile_id,
-        authorName: row.profiles?.display_name || "Artista Desconocido",
-        username: row.profiles?.username ?? undefined,
-        mediaType: item.type,
-        url: mediaUrl(item.url),
-        thumbnail: item.thumbnail ? mediaUrl(item.thumbnail) : undefined,
-        caption: item.caption || undefined,
-        roles,
-        isGroup: row.profiles?.profile_type === "band",
-        createdAt: row.created_at ?? new Date().toISOString(),
-      })
-    }
+  // Una identidad inventada en el cliente volvería a separar los comentarios.
+  if (!Array.isArray(data) || !data.every(esPublicacion)) {
+    throw new Error("Respuesta inválida de las publicaciones")
   }
-  const next = cursorDeUltimaFila(rows)
-  return { items: posts, cursor: next, more: rows.length === limit && next !== null }
+
+  const items: FeedPost[] = []
+  for (const fila of data) {
+    if (fila.media_type !== "image" && fila.media_type !== "video") continue
+    items.push({
+      id: fila.post_key,
+      profileId: fila.profile_id,
+      authorName: fila.display_name || "Artista Desconocido",
+      username: fila.username ?? undefined,
+      mediaType: fila.media_type,
+      url: mediaUrl(fila.url),
+      thumbnail: fila.thumbnail ? mediaUrl(fila.thumbnail) : undefined,
+      caption: fila.caption || undefined,
+      roles: parseMusicianRoles(fila.musician_roles),
+      isGroup: fila.profile_type === "band",
+      createdAt: fila.published_at,
+    })
+  }
+  // El cursor sale de la última fila cruda y viaja como texto: pasarlo por Date
+  // recortaría los microsegundos y saltaría publicaciones.
+  const ultima = data.at(-1)
+  const next: CursorFeed | null = ultima ? { createdAt: ultima.published_at, id: ultima.id } : null
+  return { items, cursor: next, more: data.length === limit && next !== null }
 }
 
-export type MixedFeedCursor = {
-  tracks: { cursor: CursorFeed | null; more: boolean }
-  posts: { cursor: CursorFeed | null; more: boolean }
-}
+export type FeedSource = "tracks" | "posts"
+/** `failed`: la última petición falló; su cursor sigue donde estaba. */
+export type FeedSourcePage = { cursor: CursorFeed | null; more: boolean; failed?: boolean }
+export type MixedFeedCursor = Record<FeedSource, FeedSourcePage>
 
 /**
  * Mezcla pistas y publicaciones en un solo feed con orden aleatorio

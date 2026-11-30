@@ -28,6 +28,35 @@
   - button "Agregar bloque Tienda de Merch": Tienda de Merch
   - button "Agregar bloque Servicios": Servicios
 - main:
+  - region "Prepara tu primera publicación":
+    - heading "Prepara tu primera publicación" [level=2]
+    - status: 0 de 4 pasos
+    - button "Ocultar guía"
+    - group "Empieza con una plantilla. Podrás cambiar todo después.":
+      - heading "Empieza con una plantilla. Podrás cambiar todo después." [level=3]
+      - list:
+        - listitem:
+          - button "Solista o banda Tu lanzamiento, tu discografía y tu trayectoria."
+        - listitem:
+          - button "Productor Tus créditos, tu trabajo y tus servicios."
+        - listitem:
+          - button "Profesor Tus clases, tu experiencia y tus videos."
+    - list:
+      - listitem:
+        - paragraph: "Completa tu identidad : pendiente"
+        - paragraph: Nombre y foto de perfil.
+        - button "Ir a tu identidad"
+      - listitem:
+        - paragraph: "Sube una muestra : pendiente"
+        - paragraph: Una canción, una foto o un video de tu trabajo.
+        - button "Ir a tu muestra"
+      - listitem:
+        - paragraph: "Elige cómo contactarte : pendiente"
+        - paragraph: WhatsApp, Telegram o correo.
+        - button "Ir a tu contacto"
+      - listitem:
+        - paragraph: "Publica tu perfil : pendiente"
+        - paragraph: Tu borrador se guarda solo. Tu página cambia únicamente al publicar.
   - text: Banner Principal
   - button "Editar bloque"
   - button "Vaciar contenido del banner principal"

@@ -146,7 +146,7 @@ function comparar(valor, operador, bruto) {
     case "is":
       return esperado === null ? valor === null || valor === undefined : valor === esperado
     case "gt":
-      return Number(valor) > Number(esperado)
+      return typeof valor === "string" ? valor > String(esperado) : Number(valor) > Number(esperado)
     case "gte":
       return Number(valor) >= Number(esperado)
     case "lt":
@@ -324,6 +324,80 @@ function descubrimientoPerfiles(tipo, limite, conIdentidad = false, cursor) {
     .slice(0, Math.min(Math.max(Number(limite ?? 60), 1), 100))
 }
 
+/** Réplica de `descubrimiento_perfiles_filtrado` (0073). El sorteo es el propio id. */
+function descubrimientoFiltrado(tipo, categoria, limite, despues) {
+  return descubrimientoPerfiles(tipo, 100, true)
+    .filter((fila) => !categoria || fila.categorias.includes(categoria))
+    .map((fila) => ({ ...fila, orden: fila.profile_id }))
+    .sort((a, b) => a.orden.localeCompare(b.orden))
+    .filter((fila) => !despues || fila.orden > despues)
+    .slice(0, Math.min(Math.max(Number(limite ?? 60), 1), 100))
+}
+
+/**
+ * Réplica reducida de `buscar_directorio` (0073): filtros, suspensión y
+ * cursor. La relevancia y los errores de tipeo se prueban contra Postgres real
+ * en test/database/directorio.test.ts; aquí bastan coincidencias literales.
+ */
+function buscarDirectorio(c) {
+  const limpiar = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+  const bloques = tabla("profile_blocks").filter((b) => b.is_visible !== false)
+  const servicios = tabla("services").filter((s) => s.is_active !== false)
+  return tabla("profiles").flatMap((p) => {
+    const propios = bloques.filter((b) => b.profile_id === p.id)
+    if (p.is_suspended === true || !p.username || propios.length === 0) return []
+    const hero = propios.find((b) => b.block_type === "hero")?.content ?? {}
+    const generos = propios.filter((b) => b.block_type === "legado").flatMap((b) => b.content?.genres ?? [])
+    const ofertas = servicios.filter((s) => s.profile_id === p.id)
+    const documento = limpiar([p.display_name, p.username, hero.tagline, hero.location, ...generos,
+      ...ofertas.flatMap((s) => [s.title, s.description, s.category])].join(" "))
+    const palabras = limpiar(c?.p_texto).split(/[^a-z0-9]+/).filter(Boolean)
+    if (!palabras.every((palabra) => documento.includes(palabra))) return []
+    if (c?.p_rol && !(c.p_rol === "grupos" ? p.profile_type === "band" : p.musician_roles?.includes(c.p_rol))) return []
+    if (!limpiar(hero.location).includes(limpiar(c?.p_ciudad))) return []
+    if (limpiar(c?.p_genero) && !generos.some((g) => limpiar(g).includes(limpiar(c.p_genero)))) return []
+    if ((c?.p_categoria || c?.p_modalidad) && !ofertas.some((s) => (!c.p_categoria || s.category === c.p_categoria) &&
+      (!c.p_modalidad || s.modality === "ambas" || s.modality === c.p_modalidad))) return []
+    return [{
+      profile_id: p.id, username: p.username, display_name: p.display_name, profile_type: p.profile_type,
+      musician_roles: p.musician_roles, tagline: hero.tagline || null, ubicacion: hero.location || null,
+      imagen: hero.image || null, generos, categorias: [...new Set(ofertas.map((s) => s.category))],
+      modalidades: [...new Set(ofertas.map((s) => s.modality))], puntaje: 0, orden: p.id,
+    }]
+  }).sort((a, b) => a.orden.localeCompare(b.orden))
+    .filter((fila) => c?.p_despues_orden == null || fila.orden > c.p_despues_orden)
+    .slice(0, Math.min(Math.max(Number(c?.p_limite ?? 24), 1), 60))
+}
+
+/**
+ * Réplica de `publicaciones_publicas_pagina` (0072). Sin Postgres no hay
+ * profile_posts: la identidad se deriva de perfil + ítem, que es lo que la
+ * tabla garantiza, y la fecha es la del bloque.
+ */
+function publicacionesPublicas(limite, fecha, id) {
+  const perfiles = new Map(tabla("profiles").map((p) => [p.id, p]))
+  const filas = tabla("profile_blocks")
+    .filter((b) => b.block_type === "publicaciones" && b.is_visible !== false)
+    .flatMap((b) => {
+      const perfil = perfiles.get(b.profile_id)
+      if (!perfil || perfil.is_suspended === true) return []
+      return (Array.isArray(b.content?.items) ? b.content.items : [])
+        .filter((item) => item?.url && (item.type === "image" || item.type === "video"))
+        .map((item) => ({
+          id: `${b.profile_id}:${item.id}`, post_key: `${b.profile_id}:${item.id}`, profile_id: perfil.id,
+          display_name: perfil.display_name, username: perfil.username, musician_roles: perfil.musician_roles,
+          profile_type: perfil.profile_type, media_type: item.type, url: item.url,
+          thumbnail: item.thumbnail ?? null, caption: item.caption ?? null,
+          published_at: b.created_at ?? "2026-01-01T00:00:00.000Z",
+        }))
+    })
+    .sort((a, b) => b.published_at.localeCompare(a.published_at) || b.id.localeCompare(a.id))
+  const sinCursor = fecha == null && id == null
+  return filas
+    .filter((f) => sinCursor || f.published_at < fecha || (f.published_at === fecha && f.id < id))
+    .slice(0, Math.min(Math.max(Number(limite ?? 60), 1), 100))
+}
+
 // ─── HTTP ────────────────────────────────────────────────────────────────────
 
 // supabase-js manda apikey/authorization/x-client-info, lo que dispara el
@@ -436,6 +510,15 @@ const servidor = createServer((req, res) => {
           const cursor = cuerpo?.p_despues_total == null && cuerpo?.p_despues_username == null
             ? undefined : { total: cuerpo?.p_despues_total, username: cuerpo?.p_despues_username }
           return responder(res, 200, descubrimientoPerfiles(cuerpo?.p_tipo, cuerpo?.p_limite, true, cursor))
+        }
+        if (nombreFuncion === "descubrimiento_perfiles_filtrado") {
+          return responder(res, 200, descubrimientoFiltrado(cuerpo?.p_tipo, cuerpo?.p_categoria, cuerpo?.p_limite, cuerpo?.p_despues_orden))
+        }
+        if (nombreFuncion === "buscar_directorio") {
+          return responder(res, 200, buscarDirectorio(cuerpo))
+        }
+        if (nombreFuncion === "publicaciones_publicas_pagina") {
+          return responder(res, 200, publicacionesPublicas(cuerpo?.p_limite, cuerpo?.p_despues_fecha, cuerpo?.p_despues_id))
         }
         if (nombreFuncion === "public_credit_approvals") {
           return responder(res, 200, aprobacionesDeCreditos(cuerpo?.p_profile_id))

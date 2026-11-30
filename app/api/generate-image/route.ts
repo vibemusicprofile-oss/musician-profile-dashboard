@@ -5,6 +5,14 @@ import { checkAuthenticatedRateLimit, respuesta429 } from "@/lib/rate-limit";
 import { idDePeticion, logError, logInfo, logWarn } from "@/lib/log";
 import { leerConTope } from "@/lib/stream-limit";
 
+// Retirados por Together AI: la variante gratuita el 23-12-2025 y schnell el
+// 19-08-2026 (https://docs.together.ai/docs/deprecations). Configurarlos por
+// error no debe gastar una petición ni terminar en un 500 opaco.
+const MODELOS_RETIRADOS = new Set([
+  "black-forest-labs/FLUX.1-schnell-Free",
+  "black-forest-labs/FLUX.1-schnell",
+]);
+
 export async function POST(request: Request) {
   const requestId = idDePeticion(request);
   const inicio = Date.now();
@@ -23,9 +31,17 @@ export async function POST(request: Request) {
     // "Bearer undefined" a Together AI y devolvía un 500 opaco: un fallo
     // contra un tercero por una configuración que sabemos que falta. Ahora la
     // ruta lo dice ella misma, antes de salir a la red. Fail-closed y honesto.
+    //
+    // El modelo también se configura y NO tiene valor por defecto: elegirlo es
+    // elegir cuánto cuesta cada imagen, y un valor fijo ya quedó obsoleto una vez.
     const apiKey = process.env.TOGETHER_API_KEY;
-    if (!apiKey) {
-      logWarn("api/generate-image", "TOGETHER_API_KEY no configurada", { requestId, userId: user.id });
+    const model = process.env.TOGETHER_IMAGE_MODEL?.trim();
+    if (!apiKey || !model || MODELOS_RETIRADOS.has(model)) {
+      logWarn("api/generate-image", "generación de imágenes sin configurar", {
+        requestId,
+        userId: user.id,
+        causa: !apiKey ? "sin_clave" : !model ? "sin_modelo" : "modelo_retirado",
+      });
       return NextResponse.json(
         { error: "La generación de imágenes con IA no está disponible en este momento." },
         { status: 503 }
@@ -62,11 +78,10 @@ export async function POST(request: Request) {
         "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "black-forest-labs/FLUX.1-schnell-Free",
+        model,
         prompt: `Professional music artist profile asset, ${prompt}, high resolution, clean background`,
         width: 1024,
         height: 1024,
-        steps: 4,
         n: 1,
         ...(output === "file" ? { response_format: "base64", output_format: "png" } : {}),
       }),

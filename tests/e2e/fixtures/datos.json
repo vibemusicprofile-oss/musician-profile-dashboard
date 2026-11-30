@@ -1,6 +1,5 @@
 {
   "_nota": "Datos de prueba INVENTADOS. Ni un dato real de ninguna persona: dos artistas de mentira que existen solo para que las pruebas E2E tengan qué renderizar. Es la fuente única de verdad del servidor falso de PostgREST (servidor-supabase.mjs) y de las aserciones de las specs (seed.ts).",
-
   "profiles": [
     {
       "id": "00000000-0000-0000-0000-000000000001",
@@ -13,7 +12,9 @@
       "unified_profile": false,
       "accent_color": "rojo",
       "is_suspended": false,
-      "musician_roles": ["cantante"],
+      "musician_roles": [
+        "cantante"
+      ],
       "musician_category": "cantante",
       "content_version": 3,
       "created_at": "2026-01-10T12:00:00.000Z"
@@ -29,7 +30,9 @@
       "unified_profile": false,
       "accent_color": "azul",
       "is_suspended": true,
-      "musician_roles": ["guitarrista"],
+      "musician_roles": [
+        "guitarrista"
+      ],
       "musician_category": "guitarrista",
       "content_version": 1,
       "created_at": "2026-01-11T12:00:00.000Z"
@@ -45,22 +48,25 @@
       "unified_profile": false,
       "accent_color": "azul",
       "is_suspended": false,
-      "musician_roles": ["cantante"],
+      "musician_roles": [
+        "cantante"
+      ],
       "musician_category": "cantante",
       "content_version": 1,
       "created_at": "2026-01-12T12:00:00.000Z"
     }
   ],
-
   "username_history": [
     {
       "old_username": "nombre_viejo",
       "profile_id": "00000000-0000-0000-0000-000000000001"
     }
   ],
-
-  "reserved_usernames": [{ "name": "admin" }],
-
+  "reserved_usernames": [
+    {
+      "name": "admin"
+    }
+  ],
   "profile_blocks": [
     {
       "id": "00000000-0000-0000-0000-000000000010",
@@ -74,7 +80,8 @@
         "location": "Lima, Peru",
         "image": "",
         "banner": "",
-        "socials": []
+        "socials": [],
+        "primaryAction": "listen"
       }
     },
     {
@@ -90,7 +97,21 @@
         "description": "El single destacado del artista de prueba.",
         "cover": "https://ejemplo.r2.dev/images/single-prueba.png",
         "audioUrl": "https://ejemplo.r2.dev/audio/single-prueba.mp3",
-        "duration": "3:21"
+        "duration": "3:21",
+        "recordingId": "grabacion-de-prueba",
+        "isrc": "PE-A1B-26-00001",
+        "links": [
+          {
+            "platform": "spotify",
+            "label": "",
+            "href": "https://open.spotify.com/track/prueba"
+          },
+          {
+            "platform": "website",
+            "label": "Peligroso",
+            "href": "javascript:alert(1)"
+          }
+        ]
       }
     },
     {
@@ -162,7 +183,11 @@
       "is_visible": true,
       "content": {
         "items": [],
-        "rowTitles": ["Destacados", "En vivo", "Detras de camaras"],
+        "rowTitles": [
+          "Destacados",
+          "En vivo",
+          "Detras de camaras"
+        ],
         "embeds": [
           {
             "id": "embed-tiktok-prueba",
@@ -175,7 +200,6 @@
       }
     }
   ],
-
   "products": [
     {
       "id": "00000000-0000-0000-0000-000000000020",
@@ -216,7 +240,6 @@
       "created_at": "2026-02-02T12:00:00.000Z"
     }
   ],
-
   "services": [
     {
       "id": "00000000-0000-0000-0000-000000000030",
@@ -240,7 +263,6 @@
       "created_at": "2026-02-03T12:00:00.000Z"
     }
   ],
-
   "music_feed": [
     {
       "id": "00000000-0000-0000-0000-000000000040",
@@ -261,7 +283,6 @@
       "created_at": "2026-03-02T12:00:00.000Z"
     }
   ],
-
   "feed_posts": [],
   "feed_post_comments": [],
   "feed_comments": [],

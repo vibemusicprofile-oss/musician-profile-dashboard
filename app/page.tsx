@@ -1,6 +1,7 @@
 import { fetchPublicTrackPage } from "@/lib/musicFeed";
 import { buildMixedFeed, fetchPublicPostPage, type FeedItem } from "@/lib/feed/publicPosts";
-import { fetchProductSellers, fetchServiceProviders } from "@/lib/feed/discovery";
+import { discoverySeed } from "@/lib/directory";
+import { fetchDiscovery } from "@/lib/feed/discovery";
 import { SAMPLE_FEED_TRACKS } from "@/lib/feed/sampleTracks";
 import FeedExperience from "@/components/feed/FeedExperience";
 import FeedHeader from "@/components/feed/FeedHeader";
@@ -16,19 +17,28 @@ import { logWarn } from "@/lib/log";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const seed = discoverySeed();
   const [tracksResult, postsResult, servicesResult, productsResult] = await Promise.allSettled([
     fetchPublicTrackPage(),
     fetchPublicPostPage(),
-    fetchServiceProviders(),
-    fetchProductSellers(),
+    fetchDiscovery("servicios", { seed }),
+    fetchDiscovery("productos", { seed }),
   ]);
 
+  // El feed mezcla dos fuentes: sólo está caído si fallan AMBAS. Si falla una,
+  // se muestra la sana y FeedExperience avisa cuál falta y permite reintentarla.
   const unavailable = {
-    roles: tracksResult.status === "rejected" || postsResult.status === "rejected",
+    roles: tracksResult.status === "rejected" && postsResult.status === "rejected",
     servicios: servicesResult.status === "rejected",
     productos: productsResult.status === "rejected",
   };
-  for (const [section, failed] of Object.entries(unavailable)) {
+  const failures = {
+    canciones: tracksResult.status === "rejected",
+    publicaciones: postsResult.status === "rejected",
+    servicios: unavailable.servicios,
+    productos: unavailable.productos,
+  };
+  for (const [section, failed] of Object.entries(failures)) {
     if (failed) logWarn("/", "Sección del inicio no disponible", { seccion: section, resultado: "error" });
   }
   const realTracks = tracksResult.status === "fulfilled" ? tracksResult.value.items : [];
@@ -36,7 +46,7 @@ export default async function HomePage() {
   const serviceProviders = servicesResult.status === "fulfilled" ? servicesResult.value : [];
   const productSellers = productsResult.status === "fulfilled" ? productsResult.value : [];
 
-  const isSampleFeed = !unavailable.roles && realTracks.length === 0 && posts.length === 0
+  const isSampleFeed = realTracks.length === 0 && posts.length === 0
     && tracksResult.status === "fulfilled" && !tracksResult.value.more
     && postsResult.status === "fulfilled" && !postsResult.value.more;
   const items: FeedItem[] = isSampleFeed
@@ -52,10 +62,11 @@ export default async function HomePage() {
         isSampleFeed={isSampleFeed}
         serviceProviders={serviceProviders}
         productSellers={productSellers}
+        discoverySeed={seed}
         unavailable={unavailable}
         pagination={{
-          tracks: tracksResult.status === "fulfilled" ? { cursor: tracksResult.value.cursor, more: tracksResult.value.more } : { cursor: null, more: false },
-          posts: postsResult.status === "fulfilled" ? { cursor: postsResult.value.cursor, more: postsResult.value.more } : { cursor: null, more: false },
+          tracks: tracksResult.status === "fulfilled" ? { cursor: tracksResult.value.cursor, more: tracksResult.value.more } : { cursor: null, more: true, failed: true },
+          posts: postsResult.status === "fulfilled" ? { cursor: postsResult.value.cursor, more: postsResult.value.more } : { cursor: null, more: true, failed: true },
         }}
       />
     </main>

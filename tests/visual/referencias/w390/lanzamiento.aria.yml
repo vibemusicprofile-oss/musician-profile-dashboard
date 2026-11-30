@@ -1,0 +1,28 @@
+- main:
+  - img "Portada de Cancion de Prueba"
+  - heading "Cancion de Prueba" [level=1]
+  - paragraph:
+    - link "Artista de Prueba":
+      - /url: /artista_prueba
+  - paragraph: /Rock · \d+/
+  - navigation "Plataformas":
+    - list:
+      - listitem:
+        - link "Spotify":
+          - /url: https://open.spotify.com/track/prueba
+  - region "Escuchar en Vibe":
+    - heading "Escuchar en Vibe" [level=2]
+    - list:
+      - listitem:
+        - button "Reproducir Cancion de Prueba"
+        - text: /Cancion de Prueba ISRC PEA1B2600001 3:\d+/
+  - paragraph: El single destacado del artista de prueba.
+- alert
+- region "Consentimiento de analítica":
+  - paragraph:
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - link "Leer la política de cookies":
+      - /url: /legal/cookies
+    - text: .
+  - button "Solo lo necesario"
+  - button "Aceptar métricas"

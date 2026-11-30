@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect, useEffectEvent, useId, cloneElement, isValidElement, Children } from "react"
 import Link from "next/link"
 import type { Block, HeroData, SingleData, CrowdfundingData, TracksData, CreditsData, CreditItem, CreditRole, CreditSourceType, CreditStatus, MerchData, ServiceData, Album, Track, SocialLink, SocialPlatform, LegadoData, PublicacionesData, EmbedsData } from "@/lib/blocks"
-import { BLOCK_LIBRARY, SOCIAL_PLATFORM_LABELS } from "@/lib/blocks"
+import { BLOCK_LIBRARY, CREDIT_ROLE_LABELS, PRIMARY_ACTIONS, SOCIAL_PLATFORM_LABELS } from "@/lib/blocks"
+import { normalizeIsrc } from "@/lib/recordings"
 import {
   type CatalogProduct,
   type CatalogService,
@@ -761,9 +762,15 @@ const SOCIAL_PLATFORMS: { value: SocialPlatform; label: string }[] = (
 function SocialLinksFields({
   socials,
   onChange,
+  title = "Redes sociales",
+  itemLabel = "Red",
+  emptyLabel = "Añade tu primera red social.",
 }: {
   socials: SocialLink[]
   onChange: (socials: SocialLink[]) => void
+  title?: string
+  itemLabel?: string
+  emptyLabel?: string
 }) {
   const addSocial = () => {
     onChange([...socials, { platform: "instagram", label: "", href: "" }])
@@ -779,14 +786,14 @@ function SocialLinksFields({
 
   return (
     <div className="space-y-2 border-t border-sidebar-border pt-2">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Redes sociales</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
       <ItemPager
-        label="Red"
+        label={itemLabel}
         count={socials.length}
         onAdd={addSocial}
         onRemove={removeSocial}
         addLabel="Agregar enlace"
-        emptyLabel="Añade tu primera red social."
+        emptyLabel={emptyLabel}
         hideRemove
       >
         {(index) => {
@@ -828,6 +835,38 @@ function SocialLinksFields({
         }}
       </ItemPager>
     </div>
+  )
+}
+
+// Plataformas del lanzamiento. Con al menos una, se crea su ficha pública.
+function ReleaseLinksFields({ links, onChange }: { links?: SocialLink[]; onChange: (links: SocialLink[]) => void }) {
+  return (
+    <SocialLinksFields socials={links ?? []} onChange={onChange} title="Dónde escucharlo" itemLabel="Plataforma"
+      emptyLabel="Agrega los enlaces de este lanzamiento para crear su página y compartirla." />
+  )
+}
+
+function IsrcField({ value, onChange }: { value?: string; onChange: (isrc: string) => void }) {
+  const invalid = Boolean(value?.trim()) && normalizeIsrc(value) === null
+  return (
+    <>
+    <Field label="Código ISRC (opcional)">
+      <TextInput
+        value={value || ""}
+        maxLength={24}
+        aria-invalid={invalid}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => {
+          const code = normalizeIsrc(value)
+          if (code && code !== value) onChange(code)
+        }}
+        placeholder="Ej. PEA1B2600001"
+      />
+    </Field>
+    {invalid && <p role="status" className="text-[11px] text-destructive">
+      Un ISRC tiene 12 caracteres: país, registrante, año y número. No se mostrará hasta que esté completo.
+    </p>}
+    </>
   )
 }
 
@@ -1039,6 +1078,22 @@ function HeroFields({
           onChange={(contactUrl) => onChange({ contactUrl })}
         />
       </Field>
+      <Field label="Acción principal de tu perfil">
+        <select
+          value={data.primaryAction ?? ""}
+          onChange={(e) => onChange({ primaryAction: PRIMARY_ACTIONS.find(action => action === e.target.value) })}
+          className={inputClass}
+        >
+          <option value="">Ninguna</option>
+          <option value="listen">Escuchar lanzamiento</option>
+          <option value="availability">Consultar disponibilidad</option>
+          <option value="class">Solicitar una clase</option>
+        </select>
+      </Field>
+      {/* Fuera de Field: sólo asocia su etiqueta cuando tiene un único hijo. */}
+      <p className="text-[11px] leading-snug text-muted-foreground">
+        Se muestra cuando tiene destino: una canción publicada, tu contacto o tus servicios.
+      </p>
     </>
   )
 }
@@ -1161,7 +1216,7 @@ function SingleFields({
 
   const handleAudioUploaded = async (url: string) => {
     const job = durationJobs.start("single")
-    onTransform(current => ({ ...current, audioUrl: url, duration: "" }))
+    onTransform(current => ({ ...current, audioUrl: url, duration: "", recordingId: current.recordingId ?? crypto.randomUUID() }))
     let duration = ""
     try {
       duration = formatDuration(await resolveUploadedDuration(url, blobRegistry, job.signal))
@@ -1247,6 +1302,8 @@ function SingleFields({
           placeholder="Cuenta la historia detrás de esta canción: en qué te inspiraste, dónde la grabaste..."
         />
       </Field>
+      <IsrcField value={data.isrc} onChange={(isrc) => onChange({ isrc })} />
+      <ReleaseLinksFields links={data.links} onChange={(links) => onChange({ links })} />
     </>
   )
 }
@@ -1473,7 +1530,7 @@ function TracksFields({
         ...album,
         isExample: false,
         tracks: album.tracks.map((track, index) => index === trackIndex
-          ? { ...track, audioUrl: url, duration: "", fileHash } : track),
+          ? { ...track, audioUrl: url, duration: "", fileHash, recordingId: track.recordingId ?? crypto.randomUUID() } : track),
       } : album)
       .filter(album => album.id === targetId || !album.isExample),
     }))
@@ -1666,11 +1723,13 @@ function TracksFields({
                         maxLength={2000}
                         placeholder="Descripción (opcional): en qué te inspiraste, qué significa esta canción..."
                       />
+                      <IsrcField value={track.isrc} onChange={(isrc) => setTrack(activeAlbumIndex, trackIndex, "isrc", isrc)} />
                     </>
                   )
                 }}
               </ItemPager>
             </div>
+            <ReleaseLinksFields links={activeAlbum.links} onChange={(links) => setAlbum(activeAlbumIndex, { links })} />
 
           </div>
         )}
@@ -1769,16 +1828,6 @@ function AlbumCoverAndDescription({
 // ─── CreditsFields — créditos y colaboraciones en canciones de otros artistas
 
 const CREDIT_ROLES: CreditRole[] = ["A", "C", "P", "R", "M", "V", "I"]
-
-const CREDIT_ROLE_LABELS: Record<CreditRole, string> = {
-  A: "Autor (Letra)",
-  C: "Compositor (Música)",
-  P: "Producción Musical",
-  R: "Arreglista",
-  M: "Músico de Sesión",
-  V: "Vocalista",
-  I: "Intérprete",
-}
 
 const CREDIT_STATUS_LABELS: Record<CreditStatus, string> = {
   pending: "Pendiente de aprobación",

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Download, Loader2, ShieldAlert, Trash2 } from "lucide-react"
 import { EXPORT_DATA_CATEGORIES, exportarMisDatos } from "@/lib/moderation"
+import { clearLocalDrafts } from "@/lib/local-draft"
 import { supabase } from "@/lib/supabase"
 
 // Derechos del titular de los datos: acceso/portabilidad y supresión.
@@ -134,6 +135,7 @@ export function ZonaDatosPersonales({ displayName, ownerUserId }: { displayName:
         deletionConfirmed = true
         setEliminada(true)
         setPendiente(null)
+        void clearLocalDrafts()
         // No cerrar una sesión distinta si cambió mientras el servidor retiraba
         // la cuenta original. Una respuesta tardía tampoco navega otra cuenta.
         await originalSession()

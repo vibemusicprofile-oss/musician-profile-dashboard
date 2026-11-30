@@ -7,6 +7,9 @@
   - text: Lima, Peru
   - button "Compartir"
   - button "Preguntarle al artista sobre esto"
+  - button "Escuchar lanzamiento"
+  - link "Kit de prensa":
+    - /url: /artista_prueba/prensa
   - link "Merch y servicios":
     - /url: /artista_prueba/tienda
   - button "Mostrar controles de reproducción":

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { Logo } from "@/components/logo";
 import ProfileMenu from "./ProfileMenu";
@@ -108,13 +108,20 @@ export default function FeedHeader() {
   const personalSlug = personalUsername;
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between bg-linear-to-b from-background/90 to-transparent px-6 py-4">
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between bg-linear-to-b from-background/90 to-transparent px-6 py-4 max-[359px]:px-4">
       <div className="pointer-events-auto">
         <Logo />
       </div>
 
       {/* El selector de idioma ahora vive en Configuración, junto al tema. */}
-      <div className="pointer-events-auto flex items-center gap-3">
+      <div className="pointer-events-auto flex items-center gap-3 max-[359px]:gap-2">
+        <Link
+          href="/explorar"
+          className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card/90 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary xl:w-auto xl:px-4"
+        >
+          <Search aria-hidden="true" className="size-4" />
+          <span className="sr-only xl:not-sr-only">{t("feed_header_directory")}</span>
+        </Link>
         {loadError && !checkingSession && (
           <div role="alert" className="flex items-center gap-2 text-xs text-destructive">
             <span>No se pudieron cargar tus perfiles.</span>
