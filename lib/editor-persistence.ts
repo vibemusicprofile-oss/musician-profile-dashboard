@@ -40,6 +40,11 @@ export class EditorPersistence {
       : state.content_version
   }
 
+  /** Estado confirmado del servidor sobre el que se está editando. */
+  get base(): { version: number; revision: number } {
+    return { version: this.state.content_version, revision: this.state.draft_revision }
+  }
+
   private enqueue<T>(operation: (accessToken: string) => Promise<T>): Promise<T> {
     const next = this.tail.then(async () => {
       if (this.failure) throw this.failure

@@ -9,6 +9,11 @@ import { revalidarPerfilPublico } from "@/app/acciones/revalidar-perfil"
 import { type CatalogProduct, type CatalogService, fetchCatalog, normalizeDraftProduct, normalizeDraftService } from "@/lib/catalog"
 import { type BandRole, getActiveBandId, setActiveBandId, getEffectiveBandRole } from "@/lib/bands"
 import { EditorHeader } from "@/components/editor-header"
+import { RecoveryNotice } from "@/components/editor/recovery-notice"
+import { StartGuide } from "@/components/editor/start-guide"
+import { applyTemplate, type EditorTemplate } from "@/lib/editor-guide"
+import { clearLocalDrafts, deleteLocalDraft, readLocalDraft, sameContent, writeLocalDraft, type LocalDraft } from "@/lib/local-draft"
+import { ensureRecordingIds } from "@/lib/recordings"
 import { CatalogReconciliation, type CatalogChoice } from "@/components/catalog-reconciliation"
 import { BlockLibrary } from "@/components/block-library"
 import { PreviewCanvas } from "@/components/preview-canvas"
@@ -354,6 +359,14 @@ function ProfileEditorInner() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [sessionChanged, setSessionChanged] = useState(false)
   const [draftEverSaved, setDraftEverSaved] = useState(false)
+  // Lo último que se publicó en esta sesión, para distinguir "borrador
+  // guardado" de "tu página ya muestra esto".
+  const [publishedDraft, setPublishedDraft] = useState<string | null>(null)
+  const [showGuide, setShowGuide] = useState(false)
+  // Contenido intacto sobre el que se puede elegir plantilla. Con cualquier
+  // edición deja de coincidir y la opción desaparece: nunca pisa trabajo.
+  const [templateBase, setTemplateBase] = useState<string | null>(null)
+  const [recovery, setRecovery] = useState<{ draft: LocalDraft; serverDraftChanged: boolean; catalogChanged: boolean } | null>(null)
   const [catalogComparison, setCatalogComparison] = useState<CatalogChoice | null>(null)
   const [catalogChoiceBusy, setCatalogChoiceBusy] = useState(false)
   const [catalogChoiceError, setCatalogChoiceError] = useState("")
@@ -367,6 +380,7 @@ function ProfileEditorInner() {
     : draftWrites > 0 ? "Guardando borrador…"
     : draftPending ? "Cambios pendientes de guardar…"
     : hasLocalFiles ? "Texto guardado. Hay archivos locales: publica para conservarlos antes de salir."
+    : publishedDraft === draftSnapshot ? "Tu página pública está actualizada. No hay cambios sin publicar."
     : !draftEverSaved ? "Contenido cargado. Tus próximos cambios se guardarán como borrador."
     : "Borrador guardado. Los cambios se hacen públicos al publicar."
   // Aviso de salida al presionar "atrás" en el celular (ver efecto de
@@ -521,6 +535,8 @@ function ProfileEditorInner() {
         // fuera un borrador vacío y sobrescribir el trabajo pendiente.
         type EditorDraft = { blocks: Block[]; products: CatalogProduct[]; services: CatalogService[] }
         const draft = editorState.draft_content as EditorDraft | null
+        let loaded: EditorDraft
+        let hasPublished = true
 
         if (draft) {
           if (editorState.draft_content?.catalog_base_version !== editorState.content_version) {
@@ -543,22 +559,29 @@ function ProfileEditorInner() {
               ...b,
               data: stripDeadBlobUrls(b.data as Record<string, unknown>) as Block["data"],
             }))
-          const loadedBlocks = mergePublicacionesEmbeds(cleanBlocks)
+          const loadedBlocks = ensureRecordingIds(mergePublicacionesEmbeds(cleanBlocks))
           setBlocks(loadedBlocks)
           // En escritorio el panel de la derecha se abre solo, con el primer
           // elemento de la página (normalmente Perfil/Banner Principal) ya
           // seleccionado. En móvil arranca cerrado (ver defaultSelectedId).
           setSelectedId(defaultSelectedId(loadedBlocks))
-          setProducts(
-            (draft.products ?? []).map((p) =>
+          loaded = {
+            blocks: loadedBlocks,
+            products: (draft.products ?? []).map((p) =>
               normalizeDraftProduct(stripDeadBlobUrls(p as unknown as Record<string, unknown>))
-            )
-          )
-          setServices(
-            (draft.services ?? []).map((s) =>
+            ),
+            services: (draft.services ?? []).map((s) =>
               normalizeDraftService(stripDeadBlobUrls(s as unknown as Record<string, unknown>))
-            )
-          )
+            ),
+          }
+          setProducts(loaded.products)
+          setServices(loaded.services)
+          // Con borrador no se leen los bloques publicados: basta saber si hay.
+          // Si la consulta falla, se asume que sí y sólo se omite la guía.
+          const { data: publishedBlock, error: publishedError } = await supabase
+            .from("profile_blocks").select("id").eq("profile_id", profileId).limit(1)
+          if (!canLoad(user.id)) return
+          hasPublished = Boolean(publishedError) || (publishedBlock ?? []).length > 0
         } else {
           const { data: dbBlocks, error } = await supabase
             .from("profile_blocks")
@@ -574,7 +597,8 @@ function ProfileEditorInner() {
           // dudas: si alguna llegó a quedar guardada por un bug de publicación
           // ya corregido, mostrar "Subir imagen" es mejor que un thumbnail roto
           // para siempre apuntando a un blob: muerto de otra sesión.
-          const loadedBlocks =
+          hasPublished = (dbBlocks ?? []).length > 0
+          const loadedBlocks = ensureRecordingIds(
             dbBlocks && dbBlocks.length > 0
               ? mergePublicacionesEmbeds(
                   dbBlocks
@@ -583,13 +607,26 @@ function ProfileEditorInner() {
                     .map((b) => ({ ...b, data: stripDeadBlobUrls(b.data as Record<string, unknown>) as Block["data"] }))
                 )
               : [createBlock("hero"), createBlock("tracks"), createBlock("merch")]
+          )
           const { products: catalogProducts, services: catalogServices } = await fetchCatalog(profileId)
           if (!canLoad(user.id)) return
+          loaded = { blocks: loadedBlocks, products: catalogProducts, services: catalogServices }
           setBlocks(loadedBlocks)
           setSelectedId(defaultSelectedId(loadedBlocks))
           setProducts(catalogProducts)
           setServices(catalogServices)
         }
+        const local = await readLocalDraft(user.id, profileId)
+        if (!canLoad(user.id)) return
+        if (local && !sameContent(local.content, loaded)) {
+          setRecovery({
+            draft: local,
+            serverDraftChanged: local.baseRevision !== editorState.draft_revision || local.baseVersion !== editorState.content_version,
+            catalogChanged: local.baseVersion !== editorState.content_version,
+          })
+        }
+        setShowGuide(!hasPublished && role !== "editor")
+        setTemplateBase(!draft && !hasPublished ? JSON.stringify(loaded) : null)
         profileIdRef.current = profileId
         isBandRef.current = isBand
         setEditorProfile({ id: profileId, isBand })
@@ -676,6 +713,28 @@ function ProfileEditorInner() {
     return () => clearTimeout(timeout)
   }, [blocks, products, services, draftSnapshot, loading, publishing, loggingOutFromEditor, catalogComparison, showToast])
 
+  // Copia local mientras el servidor no confirma. Con una recuperación
+  // pendiente no se escribe ni se borra: sería perder justo lo que se ofrece.
+  useEffect(() => {
+    const persistence = persistenceRef.current
+    const userId = editorUserIdRef.current
+    const profileId = profileIdRef.current
+    if (loading || loadFailed || sessionChanged || recovery || confirmedDraft === null || !persistence || !userId || !profileId) return
+    if (!draftPending) {
+      if (!draftFailed && draftWrites === 0) void deleteLocalDraft(userId, profileId)
+      return
+    }
+    const timeout = setTimeout(() => {
+      const clean = <T,>(items: T[]) => items.map(item => stripDeadBlobUrls(item as Record<string, unknown>))
+      void writeLocalDraft({
+        userId, profileId, savedAt: Date.now(),
+        baseVersion: persistence.base.version, baseRevision: persistence.base.revision,
+        content: { blocks: clean(blocks), products: clean(products), services: clean(services) },
+      })
+    }, 300)
+    return () => clearTimeout(timeout)
+  }, [blocks, products, services, loading, loadFailed, sessionChanged, recovery, confirmedDraft, draftPending, draftFailed, draftWrites])
+
   useEffect(() => {
     if (loading || loadFailed || (!sessionChanged && !draftPending && !draftFailed && draftWrites === 0 && !hasLocalFiles && !publishing)) return
     const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
@@ -717,6 +776,8 @@ function ProfileEditorInner() {
     try {
     const { error } = await supabase.auth.signOut()
     if (error) throw error
+    // La persona acaba de confirmar que descarta lo no guardado.
+    await clearLocalDrafts()
     allowProfileReloadRef.current = true
     // Navegación dura (no router.push): así se sale de verdad de la trampa
     // de historial de arriba en vez de quedar atrapado en el mismo ciclo.
@@ -1021,6 +1082,8 @@ function ProfileEditorInner() {
       // realmente quedó publicado y conservar las ediciones más recientes.
       lastPublishedRef.current = JSON.stringify({ blocks: publishBlocks, products: publishProducts, services: publishServices })
       setConfirmedDraft(lastPublishedRef.current)
+      setPublishedDraft(lastPublishedRef.current)
+      setShowGuide(false)
       setDraftEverSaved(true)
       setDraftFailed(false)
       setPublishStage("Publicación guardada. Completando los registros de las pistas…")
@@ -1133,6 +1196,31 @@ function ProfileEditorInner() {
   }
 
   // ── Gestión de bloques ────────────────────────────────────────────────
+
+  function chooseTemplate(template: EditorTemplate) {
+    if (templateBase !== draftSnapshot || publishingRef.current) return
+    const next = applyTemplate(template, blocks)
+    setBlocks(next)
+    setSelectedId(defaultSelectedId(next))
+    // Se puede probar otra plantilla mientras no se edite nada más.
+    setTemplateBase(JSON.stringify({ blocks: next, products, services }))
+  }
+
+  function recoverLocalDraft() {
+    if (!recovery || publishingRef.current) return
+    const { draft, catalogChanged } = recovery
+    const recovered = (draft.content.blocks as Block[]).filter(block => isKnownBlockType(block?.type))
+    setBlocks(recovered)
+    setSelectedId(defaultSelectedId(recovered))
+    // El catálogo publicado cambió desde la copia: recuperarlo podría
+    // reemplazar una tienda más reciente al publicar.
+    if (!catalogChanged) {
+      setProducts((draft.content.products as Record<string, unknown>[]).map(product => normalizeDraftProduct(product)))
+      setServices((draft.content.services as Record<string, unknown>[]).map(service => normalizeDraftService(service)))
+    }
+    setRecovery(null)
+    showToast("Cambios recuperados. Revisa el contenido antes de publicar.", "success")
+  }
 
   function canAddBlock(type: BlockType) {
     return !SINGLETON_BLOCK_TYPES.includes(type) || !blocks.some((b) => b.type === type)
@@ -1355,6 +1443,19 @@ function ProfileEditorInner() {
         {/* Center — live preview canvas. Padding inferior extra en < xl para
             no quedar tapado por la barra de acciones fija de móvil. */}
         <main className="relative flex-1 overflow-y-auto bg-[radial-gradient(circle_at_50%_0%,color-mix(in_oklch,var(--primary)_8%,transparent),transparent_60%)] p-4 pb-24 sm:p-6 sm:pb-24 lg:px-8 lg:pt-8 xl:pb-8">
+          {recovery && (
+            <RecoveryNotice {...recovery} onRecover={recoverLocalDraft} onDiscard={() => setRecovery(null)} />
+          )}
+          {showGuide && !recovery && (
+            <StartGuide
+              blocks={blocks}
+              canChooseTemplate={templateBase === draftSnapshot && !publishing}
+              onTemplate={chooseTemplate}
+              onSelectBlock={setSelectedId}
+              onAddSample={() => addBlock("single")}
+              onDismiss={() => setShowGuide(false)}
+            />
+          )}
           <PreviewCanvas
             blocks={blocks}
             selectedId={selectedId}

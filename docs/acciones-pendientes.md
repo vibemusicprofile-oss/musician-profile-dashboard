@@ -161,7 +161,7 @@ Estas **nunca** se escriben en el repositorio.
 | `R2_SECRET_ACCESS_KEY` | Token de R2 |
 | `R2_ACCOUNT_ID` | Id de tu cuenta Cloudflare |
 | `ADMIN_USER_IDS` | Tu UUID de Supabase (Authentication → Users → columna UID). Separados por coma si son varios |
-| `TOGETHER_API_KEY` | Sólo si quieres generación de imágenes con IA |
+| `TOGETHER_API_KEY` | Sólo si quieres generación de imágenes con IA. Requiere además `TOGETHER_IMAGE_MODEL` con un modelo vigente: define el costo por imagen y no tiene valor por defecto |
 | `META_APP_ACCESS_TOKEN` | Opcional: embeds de Facebook/Instagram |
 
 Por terminal sería `pnpm wrangler secret put NOMBRE`.

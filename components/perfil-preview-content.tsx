@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { type Block, type TracksData, type CreditsData, createBlock, dbBlockToBlock, isKnownBlockType, mergePublicacionesEmbeds } from "@/lib/blocks";
+import { type Block, type HeroData, type TracksData, type CreditsData, createBlock, dbBlockToBlock, isKnownBlockType, mergePublicacionesEmbeds } from "@/lib/blocks";
 import { type CatalogProduct, type CatalogService, fetchCatalog, normalizeDraftProduct, normalizeDraftService } from "@/lib/catalog";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
+import { ProfileActions } from "@/components/profile/profile-actions";
+import { resolvePrimaryAction } from "@/lib/primary-action";
 import { ProfileSkeleton } from "@/components/blocks/skeletons";
 import { readEditorState } from "@/lib/editor-persistence";
 import { getActiveBandId, getEffectiveBandRole } from "@/lib/bands";
@@ -170,15 +172,19 @@ export function PerfilPreviewContent({ embedded = false, content }: { embedded?:
           const tracksData = blocks.find((b) => b.type === "tracks")?.data as TracksData | undefined;
           const creditsData = blocks.find((b) => b.type === "credits")?.data as CreditsData | undefined;
           return (
-            <BlockRenderer
-              key={block.id}
-              block={block}
-              allowSupportDemo
-              products={products}
-              services={services}
-              albumCovers={tracksData?.albums.map((a) => a.cover).filter(Boolean) ?? []}
-              creditsCount={creditsData?.credits.length ?? 0}
-            />
+            <Fragment key={block.id}>
+              <BlockRenderer
+                block={block}
+                allowSupportDemo
+                products={products}
+                services={services}
+                albumCovers={tracksData?.albums.map((a) => a.cover).filter(Boolean) ?? []}
+                creditsCount={creditsData?.credits.length ?? 0}
+              />
+              {block.type === "hero" && (
+                <ProfileActions action={resolvePrimaryAction("", blocks, services)} artistName={(block.data as HeroData).name} />
+              )}
+            </Fragment>
           );
         })}
       </main>

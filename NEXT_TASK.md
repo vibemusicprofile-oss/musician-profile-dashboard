@@ -1,4 +1,28 @@
-## Estado vigente — despliegue privado de staging (2026-11-09)
+## Estado vigente — auditoría del 27 de noviembre desarrollada (2026-11-29)
+
+Rama `claude/vibe-music-audit-e0a811` sobre `71ec3dd`, con los cambios **sin commit**.
+Nada desplegado ni migrado en remoto. Detalle, orden de despliegue y trabajo pendiente:
+**[docs/traspaso-codex-2026-11-29.md](docs/traspaso-codex-2026-11-29.md)**.
+
+- **Urgente, del titular:** el dominio del proyecto Supabase de producción no existe en
+  DNS (NXDOMAIN en tres resolutores). Puede estar pausado o eliminado; sólo se ve en su
+  consola. Ningún despliegue recupera la portada antes de resolverlo.
+- **Migraciones nuevas, antes que el cliente:** `0072` (identidad de publicaciones) y
+  `0073` (búsqueda y filtros).
+- **Pruebas locales, Windows:** `pnpm qa` 606 en 61 archivos (antes 536 en 55), sin
+  errores ni advertencias. `pnpm build` correcto. E2E público 144 (antes 122). ARIA
+  pública 36 (antes 24); 36 de píxeles omitidas por falta de referencias aprobadas.
+- **Con Supabase real, en una pila aislada y temporal:** reconstrucción `0000`→`0073`
+  y lint sin errores (una advertencia previa en `resolve_moderation_review`).
+  Actualización `0071`→`0073` con datos y cierre de cuenta comprobados por SQL. En la
+  base pasan 180 pruebas; 9 archivos no corren ahí porque exigen el contenedor
+  `supabase_db_vibe`. Pasan 30 pruebas autenticadas de 5 archivos y 4 ARIA del editor.
+- **Sin ejecutar:** esos 9 archivos, los demás archivos de `test:e2e:auth` (cierre de
+  cuenta, teclado y subidas, medios, moderación y reportes), el Worker, CI y
+  dispositivos reales.
+- Cierres: siguen en 1 de 27. Esta entrega no acredita ninguno nuevo.
+
+## Historial — despliegue privado de staging (2026-11-09)
 
 Rama `codex/cierre-integridad-media`; código desplegado `5d0f592`, cambios operativos
 en `74b1607` y `1d0d9de`. PR borrador #29:

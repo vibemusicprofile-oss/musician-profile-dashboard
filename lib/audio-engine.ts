@@ -22,6 +22,20 @@
 // vivo y funciona con cualquier configuración de CORS.
 
 import { setAudioLevel } from "./audio-bus"
+import {
+  setMediaSessionPosition,
+  setMediaSessionState,
+  setMediaSessionTrack,
+  type TrackMetadata,
+} from "./media-session"
+
+export type PlayOptions = {
+  onEnded?: () => void
+  /** Lo que muestra el sistema. Sin esto no se exponen controles (preescuchas). */
+  metadata?: TrackMetadata
+  onNext?: () => void
+  onPrevious?: () => void
+}
 
 export interface AudioEngineState {
   /** URL de la pista actualmente cargada, o null si no hay ninguna. */
@@ -81,7 +95,19 @@ function notify() {
 
 function setState(patch: Partial<AudioEngineState>) {
   state = { ...state, ...patch }
+  setMediaSessionState(!state.url ? "none" : state.playing ? "playing" : "paused")
   notify()
+}
+
+function showInSystem(opts?: PlayOptions) {
+  setMediaSessionTrack(opts?.metadata ?? null, opts?.metadata ? {
+    play: () => resume(),
+    pause,
+    seekTo: seek,
+    position: () => state.currentTime,
+    next: opts.onNext,
+    previous: opts.onPrevious,
+  } : null)
 }
 
 function getEl(): HTMLAudioElement | null {
@@ -97,6 +123,11 @@ function getEl(): HTMLAudioElement | null {
   }
   audio.addEventListener("loadedmetadata", updateDuration)
   audio.addEventListener("durationchange", updateDuration)
+  // La barra del sistema avanza sola: basta corregirla cuando algo la cambia.
+  const updatePosition = () => { if (state.url) setMediaSessionPosition(audio.duration, audio.currentTime) }
+  for (const event of ["loadedmetadata", "durationchange", "play", "pause", "seeked"]) {
+    audio.addEventListener(event, updatePosition)
+  }
   audio.addEventListener("play", () => {
     // Los eventos ya encolados pueden llegar tras pause/stop/cambio de fuente.
     if (!state.url || audio.paused) return
@@ -174,10 +205,11 @@ function safePlay(element: HTMLAudioElement, myToken: number) {
  * Reproduce una URL. Si esa misma URL ya está cargada, reanuda donde quedó
  * (no reinicia). Si es otra, corta la anterior y arranca la nueva desde 0.
  */
-export function play(url: string, opts?: { onEnded?: () => void }) {
+export function play(url: string, opts?: PlayOptions) {
   const element = getEl()
   if (!element) return
   onEndedCb = opts?.onEnded ?? null
+  showInSystem(opts)
 
   const myToken = ++token
   setState({ error: null })
@@ -216,7 +248,7 @@ export function resume(opts?: { onEnded?: () => void }) {
  * Alterna play/pausa para una URL. Si ya es la pista actual, pausa o reanuda;
  * si es otra, la carga y reproduce.
  */
-export function toggle(url: string, opts?: { onEnded?: () => void }) {
+export function toggle(url: string, opts?: PlayOptions) {
   if (state.url === url) {
     if (state.playing) pause()
     else resume(opts)
@@ -247,6 +279,7 @@ export function stop() {
       el.load()
     } catch {}
   }
+  showInSystem()
   setState({ url: null, playing: false, currentTime: 0, duration: 0, error: null })
 }
 

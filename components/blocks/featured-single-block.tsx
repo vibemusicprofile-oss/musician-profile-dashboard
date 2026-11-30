@@ -14,7 +14,7 @@ function formatTime(seconds: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function FeaturedSingleBlock({ data }: { data: SingleData }) {
+export function FeaturedSingleBlock({ data, artistName }: { data: SingleData; artistName?: string }) {
   const { t } = useLocale();
   const url = data.audioUrl ?? null;
 
@@ -35,7 +35,9 @@ export function FeaturedSingleBlock({ data }: { data: SingleData }) {
   const duration = isCurrent ? engine.duration : 0;
 
   const togglePlay = () => {
-    if (url) audioEngine.toggle(url);
+    if (url) audioEngine.toggle(url, {
+      metadata: { title: data.title || artistName || "Vibe", artist: artistName, artwork: data.cover || undefined },
+    });
   };
 
   const seek = (value: number) => {

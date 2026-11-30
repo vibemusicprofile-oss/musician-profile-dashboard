@@ -64,6 +64,10 @@ export type Track = {
   // Huella SHA-256 del archivo de audio, calculada en el navegador al
   // subirlo — sirve de base para el certificado de autoría (marcado de tiempo).
   fileHash?: string
+  // Identidad propia y permanente de la grabación, e ISRC opcional que aporta
+  // el artista. Ver lib/recordings.ts.
+  recordingId?: string
+  isrc?: string
 }
 
 export type ReleaseType = "album" | "ep" | "single"
@@ -85,7 +89,13 @@ export type Album = {
   // general, otra sobre el proceso de grabación, otra sobre a quién va
   // dirigido. Todas opcionales y las completa el propio artista.
   descriptions?: string[]
+  // Plataformas donde está publicado: alimentan la ficha de lanzamiento.
+  links?: SocialLink[]
 }
+
+// Botón principal del perfil público. Ver lib/primary-action.ts.
+export const PRIMARY_ACTIONS = ["listen", "availability", "class"] as const
+export type PrimaryAction = (typeof PRIMARY_ACTIONS)[number]
 
 export type HeroData = {
   name: string
@@ -100,6 +110,7 @@ export type HeroData = {
   // acá se guarda tal cual lo escribió el artista (número, @usuario, correo,
   // o un link ya armado de datos viejos).
   contactUrl?: string
+  primaryAction?: PrimaryAction
 }
 
 export type TracksData = {
@@ -107,6 +118,16 @@ export type TracksData = {
 }
 
 export type CreditRole = "A" | "C" | "P" | "R" | "M" | "V" | "I"
+
+export const CREDIT_ROLE_LABELS: Record<CreditRole, string> = {
+  A: "Autor (Letra)",
+  C: "Compositor (Música)",
+  P: "Producción Musical",
+  R: "Arreglista",
+  M: "Músico de Sesión",
+  V: "Vocalista",
+  I: "Intérprete",
+}
 
 // "internal": colaboración en una canción de otro artista de la plataforma —
 // requiere que el dueño de la canción la apruebe desde su panel de
@@ -156,6 +177,9 @@ export type SingleData = {
   // Igual que Track.duration: nunca es un número inventado, se calcula
   // leyendo la metadata real del audio al subirlo.
   duration: string
+  recordingId?: string
+  isrc?: string
+  links?: SocialLink[]
 }
 
 export type CrowdfundingData = {
@@ -208,6 +232,8 @@ export type LegadoGalleryItem = {
   url: string
   cutout?: boolean
   caption?: string
+  // El artista autoriza a descargar esta foto desde su kit de prensa.
+  pressDownload?: boolean
 }
 
 // ─── CV especializado del músico — secciones adicionales ──────────────────
@@ -515,6 +541,7 @@ export function normalizeBlockData(
         realName: content.realName ? String(content.realName) : "",
         socials: Array.isArray(content.socials) ? content.socials.map(normalizeSocialLink) : [],
         contactUrl: content.contactUrl ? String(content.contactUrl) : "",
+        primaryAction: PRIMARY_ACTIONS.find(action => action === content.primaryAction),
       }
     case "tracks": {
       if (Array.isArray(content.albums)) {
@@ -546,6 +573,8 @@ export function normalizeBlockData(
         cover: String(content.cover ?? ""),
         audioUrl: content.audioUrl ? String(content.audioUrl) : undefined,
         duration: String(content.duration ?? ""),
+        ...normalizeRecording(content),
+        links: normalizeLinks(content.links),
       }
     case "crowdfunding":
       return {
@@ -633,7 +662,19 @@ function normalizeTrack(raw: unknown): Track {
     description: t.description ? String(t.description) : undefined,
     image: t.image ? String(t.image) : undefined,
     fileHash: t.fileHash ? String(t.fileHash) : undefined,
+    ...normalizeRecording(t),
   }
+}
+
+function normalizeRecording(raw: Record<string, unknown>) {
+  return {
+    recordingId: raw.recordingId ? String(raw.recordingId) : undefined,
+    isrc: raw.isrc ? String(raw.isrc) : undefined,
+  }
+}
+
+function normalizeLinks(raw: unknown): SocialLink[] | undefined {
+  return Array.isArray(raw) ? raw.map(normalizeSocialLink) : undefined
 }
 
 const RELEASE_TYPES: ReleaseType[] = ["album", "ep", "single"]
@@ -650,6 +691,7 @@ function normalizeAlbum(raw: unknown, index: number): Album {
     genre: String(a.genre ?? ""),
     year: String(a.year ?? ""),
     descriptions: Array.isArray(a.descriptions) ? a.descriptions.map((d) => String(d ?? "")) : undefined,
+    links: normalizeLinks(a.links),
   }
 }
 
@@ -700,6 +742,7 @@ function normalizeLegadoGalleryItem(raw: unknown): LegadoGalleryItem {
     url: String(g.url ?? ""),
     cutout: Boolean(g.cutout),
     caption: g.caption ? String(g.caption) : undefined,
+    pressDownload: g.pressDownload === true ? true : undefined,
   }
 }
 

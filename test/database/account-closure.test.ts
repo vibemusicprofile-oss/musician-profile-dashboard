@@ -113,6 +113,29 @@ it("cierra catálogo y comentarios sin cascada sólo después de completar el pr
   expect((await other.supabase.rpc("media_account_exists")).data).toBe(true)
 })
 
+it("el cierre borra los comentarios de publicaciones republicadas y de las ya retiradas (0072)", async () => {
+  const owner = await user(); const other = await user()
+  const publicar = async (...ids: string[]) => expect((await owner.supabase.rpc("publish_profile", {
+    p_profile_id: owner.profileId, p_expected_version: null,
+    p_blocks: [{ block_type: "publicaciones", position_index: 0,
+      content: { items: ids.map(id => ({ id, type: "image", url: `https://example.test/${id}.png` })) } }],
+  })).error).toBeNull()
+  await publicar("vigente","retirada")
+  const { data: claves } = await owner.supabase.from("profile_posts").select("post_key").eq("profile_id",owner.profileId!)
+  const keys = claves!.map(row => row.post_key)
+  expect(keys).toHaveLength(2)
+  for (const post_id of keys) {
+    expect((await other.supabase.from("feed_post_comments").insert({post_id,user_id:other.id,content:"Comentario"})).error).toBeNull()
+  }
+  await publicar("vigente")
+  expect((await begin(owner)).data).toBe(true)
+  for (const post_id of keys) {
+    expect((await other.supabase.from("feed_post_comments").insert({post_id,user_id:other.id,content:"Tardío"})).error?.code).toBe("PT409")
+  }
+  expect((await owner.supabase.rpc("eliminar_mi_cuenta")).error).toBeNull()
+  expect((await other.supabase.from("feed_post_comments").select("id").in("post_id",keys)).data).toEqual([])
+})
+
 it("los históricos requieren drenaje y una atestación posterior: bytes=0 o replay no bastan", async () => {
   const owner = await user(); const key = claveDeMedio(owner,"images")
   await prepararMedioHistorico({key,owner_user_id:owner.id,folder:"images",bytes:0})

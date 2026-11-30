@@ -148,6 +148,7 @@ type TrackListBlockProps = {
   // Notifica (por id de álbum) cuando el usuario abre/cambia de álbum acá —
   // usado en el editor para que el panel derecho enfoque el mismo álbum.
   onAlbumSelect?: (albumId: string) => void
+  artistName?: string
 }
 
 export function TrackListBlock(props: TrackListBlockProps) {
@@ -161,7 +162,7 @@ export function TrackListBlock(props: TrackListBlockProps) {
   return <TrackListSession key={playbackStructure} {...props} />
 }
 
-function TrackListSession({ data, onAlbumSelect }: TrackListBlockProps) {
+function TrackListSession({ data, onAlbumSelect, artistName }: TrackListBlockProps) {
   const { t } = useLocale()
   const albums = data.albums || []
   const reducedMotion = useReducedMotion() === true
@@ -370,8 +371,20 @@ function TrackListSession({ data, onAlbumSelect }: TrackListBlockProps) {
     setCurrentTrackIndex(trackIndex)
     loadedUrlRef.current = track.audioUrl
     setLoadedUrl(track.audioUrl)
+    const album = albums[albumIndex]
+    const playable = (step: 1 | -1) => {
+      for (let i = trackIndex + step; i >= 0 && i < album.tracks.length; i += step) {
+        if (album.tracks[i].audioUrl) return i
+      }
+      return -1
+    }
+    const next = playable(1)
+    const previous = playable(-1)
     audioEngine.play(track.audioUrl, {
       onEnded: () => handleTrackEnded(albumIndex, trackIndex),
+      metadata: { title: track.title, artist: artistName, album: album.title, artwork: track.image || album.cover || undefined },
+      onNext: next >= 0 ? () => loadAndPlay(albumIndex, next) : undefined,
+      onPrevious: previous >= 0 ? () => loadAndPlay(albumIndex, previous) : undefined,
     })
   }
 

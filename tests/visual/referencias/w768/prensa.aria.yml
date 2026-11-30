@@ -1,0 +1,33 @@
+- main:
+  - link "Ver el perfil completo":
+    - /url: /artista_prueba
+  - paragraph: Kit de prensa
+  - heading "Artista de Prueba" [level=1]
+  - paragraph: En vivo desde la suite de pruebas
+  - paragraph: Lima, Peru
+  - heading "Biografía breve" [level=2]
+  - paragraph: Musica hecha para las pruebas automaticas.
+  - button "Copiar biografía breve"
+  - status
+  - heading "Música destacada" [level=2]
+  - button "Reproducir Cancion de Prueba"
+  - paragraph: Cancion de Prueba
+  - paragraph: /Rock · \d+/
+  - heading "Lanzamientos" [level=2]
+  - list:
+    - listitem:
+      - link "Cancion de Prueba":
+        - /url: /artista_prueba/lanzamiento/grabacion-de-prueba
+  - heading "Créditos" [level=2]
+  - paragraph: La descarga incluye las grabaciones propias y las colaboraciones. Los datos los declara el artista y no equivalen a un registro de derechos.
+  - button "Créditos en CSV"
+  - button "Créditos en JSON"
+- alert
+- region "Consentimiento de analítica":
+  - paragraph:
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - link "Leer la política de cookies":
+      - /url: /legal/cookies
+    - text: .
+  - button "Solo lo necesario"
+  - button "Aceptar métricas"

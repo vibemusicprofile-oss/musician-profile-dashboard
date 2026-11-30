@@ -1,7 +1,7 @@
 // components/feed/FeedContainer.tsx
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import type { FeedItem } from "@/lib/feed/publicPosts";
 import * as audioEngine from "@/lib/audio-engine";
 import { useReducedMotion } from "framer-motion";
@@ -41,6 +41,11 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
   // pista activa; en móvil este estado controla la hoja inferior.
   const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
 
+  const itemsRef = useRef(items);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
   const activeItem = items[activeIndex];
   const activeTrack = activeItem?.kind === "track" ? activeItem.track : null;
   const activeAudioUrl = activeTrack?.audioUrl;
@@ -75,20 +80,49 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
   // Al cambiar la pista activa (por scroll), el motor la reproduce desde 0 y,
   // al terminar, avanza al siguiente ítem del feed. Una publicación no tiene
   // audio propio: se pausa el motor (el video, si lo hay, lo maneja PostScreen).
+  //
+  // Es un Effect Event para leer la lista y los datos de la pista sin depender
+  // de ellos: si el efecto dependiera de `items`, cargar más contenido volvería
+  // a reproducir una canción que la persona había pausado.
+  const startTrack = useEffectEvent((url: string) => {
+    const goTo = (index: number) => {
+      const section = sectionRefs.current[index];
+      if (!section) return;
+      // En segundo plano el navegador no avisa qué sección se ve, así que el
+      // desplazamiento solo no cambiaría de pista: se activa directamente.
+      if (document.hidden) setActiveIndex(index);
+      section.scrollIntoView({
+        behavior: document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "start",
+      });
+    };
+    const trackFrom = (step: 1 | -1) => {
+      const list = itemsRef.current;
+      for (let i = activeIndex + step; i >= 0 && i < list.length; i += step) {
+        if (list[i].kind === "track") return i;
+      }
+      return -1;
+    };
+    const skip = (step: 1 | -1) => () => {
+      const target = trackFrom(step);
+      if (target >= 0) goTo(target);
+    };
+    audioEngine.play(url, {
+      // Con la pantalla bloqueada no tiene sentido detenerse en una foto.
+      onEnded: () => (document.hidden ? skip(1)() : goTo(activeIndex + 1)),
+      metadata: activeTrack
+        ? { title: activeTrack.title, artist: activeTrack.artistName, artwork: activeTrack.coverImageUrl }
+        : undefined,
+      onNext: skip(1),
+      onPrevious: skip(-1),
+    });
+  });
   useEffect(() => {
     if (!activeAudioUrl || suspended) {
       audioEngine.pause();
       return;
     }
-    audioEngine.play(activeAudioUrl, {
-      onEnded: () => {
-        const next = sectionRefs.current[activeIndex + 1];
-        if (next) next.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          block: "start",
-        });
-      },
-    });
+    startTrack(activeAudioUrl);
   }, [activeIndex, activeAudioUrl, suspended]);
 
   // Al desmontar el feed (cambio de ruta), se detiene la reproducción para no

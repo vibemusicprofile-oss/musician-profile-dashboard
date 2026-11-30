@@ -198,7 +198,7 @@ Esto ya causó un bug una vez. La distinción no es burocrática:
 | Dónde | Qué va ahí | Por qué |
 |---|---|---|
 | **Entorno de BUILD** (Workers Builds → Settings → Build → Variables) | Todo `NEXT_PUBLIC_*`; `APP_VERSION` o `WORKERS_CI_COMMIT_SHA` | Next incrusta las variables públicas; `next.config.mjs` fija únicamente la versión pública del build |
-| **Ejecución** (Worker → Settings → Variables and Secrets, tipo Text; o `vars`) | `TRUSTED_PROXY`, `R2_ENDPOINT`, `R2_BUCKET_NAME` | El SDK S3 y el proxy los necesitan durante cada petición; no son secretos |
+| **Ejecución** (Worker → Settings → Variables and Secrets, tipo Text; o `vars`) | `TRUSTED_PROXY`, `R2_ENDPOINT`, `R2_BUCKET_NAME`, `TOGETHER_IMAGE_MODEL` (sólo si se aprueba la generación de imágenes) | El SDK S3 y el proxy los necesitan durante cada petición; no son secretos |
 | **Secretos** (`pnpm wrangler secret put NOMBRE`) | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `TOGETHER_API_KEY`, `META_APP_ACCESS_TOKEN`, `ANONYMOUS_RATE_LIMIT_KEY`, `ANONYMOUS_RATE_LIMIT_KEY_ID` | Credenciales: nunca se versionan |
 
 ### El caso de `R2_ENDPOINT`
