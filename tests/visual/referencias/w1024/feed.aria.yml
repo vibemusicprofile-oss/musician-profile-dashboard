@@ -16,20 +16,18 @@
     - navigation:
       - paragraph: Explora
       - button "Para ti Todo el feed, sin filtrar 1" [pressed]
-      - button "Autor Letrista y creador de la palabra"
-      - button "Compositor Creador de la música y la melodía"
-      - button "Arreglista Da forma y color a cada versión"
-      - button "Director Director de orquesta, coro o ensamble"
-      - button "Productor Producción musical, beatmaker o topliner"
-      - button "Mezcla Ingeniero de grabación y mezcla"
-      - button "Master Ingeniero de masterización"
-      - button "Músico Intérprete, vocalista o músico de sesión"
+      - button "Creación Letra, melodía y arreglos"
+      - button "Interpretación Voces, instrumentos y DJ 1"
+      - button "Producción y sonido Del beat al máster y al vivo"
+      - button "Dirección y gestión Dirigir, enseñar y mover proyectos"
+      - button "Visual y digital Imagen, video, 3D y web para música"
       - button "Grupos musicales Páginas de bandas y ensambles"
   - button "Reproducir"
   - text: Pista Publica de Prueba
   - link "Ver perfil de Artista de Prueba":
     - /url: /artista_prueba
     - text: ""
+  - paragraph: Cantante
   - alert: No se pudo reproducir el audio. Comprueba tu conexión y vuelve a intentarlo. Si continúa, el archivo puede no estar disponible.
   - button "Reintentar reproducción"
   - text: /0:\d+/

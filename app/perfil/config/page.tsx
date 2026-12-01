@@ -7,7 +7,7 @@
 //    de lib/musician-roles.ts, selección múltiple) — eso define qué es como
 //    músico en toda la plataforma y dónde aparece en el filtro del feed.
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import LayoutAdmin from "@/components/LayoutAdmin";
@@ -23,32 +23,16 @@ import { AccountStorageSummary } from "@/components/account-storage-summary";
 import { revalidarPerfilPublico } from "@/app/acciones/revalidar-perfil";
 import {
   Check,
-  Disc3,
-  Feather,
-  FileMusic,
-  Gem,
   Loader2,
-  Music4,
-  SlidersHorizontal,
-  User,
-  Wand2,
 } from "lucide-react";
+import { ROLE_ICONS } from "@/components/role-icons";
 import {
   MUSICIAN_ROLES,
+  ROLE_FAMILIES,
   parseMusicianRoles,
+  rolesOfFamily,
   type MusicianRole,
 } from "@/lib/musician-roles";
-
-const ROLE_ICONS: Record<MusicianRole, ComponentType<{ className?: string }>> = {
-  autores: Feather,
-  compositores: Music4,
-  arreglistas: FileMusic,
-  directores: Wand2,
-  productores: Disc3,
-  mezclas: SlidersHorizontal,
-  masters: Gem,
-  musicos: User,
-};
 
 function settingsSnapshot(name: string, alias: string, unified: boolean, roles: MusicianRole[], accent: AccentColor) {
   return JSON.stringify([name, alias, unified, [...roles].sort(), accent]);
@@ -377,13 +361,18 @@ export default function ConfigPerfilPage() {
 
           {/* ── Roles: definen qué eres como músico ───────────────────── */}
           <div>
-            <p id="musician-roles-label" className="mb-1 block text-xs text-muted-foreground">¿Qué eres como músico?</p>
+            <p id="musician-roles-label" className="mb-1 block text-xs text-muted-foreground">¿Qué haces en la música?</p>
             <p className="mb-3 text-[11px] text-muted-foreground/80">
-              Elige todos los roles que te definen — no solo dentro de tus canciones, sino como
-              profesional. Con ellos te encuentran en el feed principal.
+              Elige todos los que te definen como profesional. Con ellos te encuentran en el feed
+              y en el directorio. Si eliges uno específico, como Cantante, también apareces
+              cuando alguien busca Músico.
             </p>
-            <div role="group" aria-labelledby="musician-roles-label" className="grid gap-2 sm:grid-cols-2">
-              {MUSICIAN_ROLES.map((role) => {
+            <div role="group" aria-labelledby="musician-roles-label" className="space-y-5">
+              {ROLE_FAMILIES.map((family) => (
+              <div key={family.id} role="group" aria-labelledby={`${family.id}-titulo`}>
+              <p id={`${family.id}-titulo`} className="mb-2 text-sm font-semibold text-foreground">{family.label}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+              {rolesOfFamily(family.id).map((role) => {
                 const selected = roles.includes(role.id);
                 const Icon = ROLE_ICONS[role.id];
                 return (
@@ -423,6 +412,9 @@ export default function ConfigPerfilPage() {
                   </button>
                 );
               })}
+              </div>
+              </div>
+              ))}
             </div>
           </div>
 

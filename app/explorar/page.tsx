@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ArrowLeft, Search } from "lucide-react"
 import { DirectoryResults } from "@/components/explorar/directory-results"
 import { Logo } from "@/components/logo"
-import { SERVICE_CATEGORIES } from "@/lib/catalog"
+import { groupCategories, SERVICE_CATEGORIES } from "@/lib/catalog"
 import {
   DIRECTORY_MODALITIES,
   discoverySeed,
@@ -14,7 +14,7 @@ import {
   type DirectoryPage,
 } from "@/lib/directory"
 import { logWarn } from "@/lib/log"
-import { GROUPS_FILTER_ID, MUSICIAN_ROLES } from "@/lib/musician-roles"
+import { GROUPS_FILTER_ID, ROLE_FAMILIES, rolesOfFamily } from "@/lib/musician-roles"
 import { SITE_NAME } from "@/lib/site"
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -82,7 +82,10 @@ export default async function ExplorarPage({ searchParams }: Props) {
             <span>Rol</span>
             <select name="rol" defaultValue={filters.rol} className={CAMPO}>
               <option value="">Todos</option>
-              {MUSICIAN_ROLES.map(rol => <option key={rol.id} value={rol.id}>{rol.label}</option>)}
+              {ROLE_FAMILIES.map(familia => <optgroup key={familia.id} label={familia.label}>
+                <option value={familia.id}>{`Todo: ${familia.label}`}</option>
+                {rolesOfFamily(familia.id).map(rol => <option key={rol.id} value={rol.id}>{rol.label}</option>)}
+              </optgroup>)}
               <option value={GROUPS_FILTER_ID}>Grupos musicales</option>
             </select>
           </label>
@@ -94,7 +97,9 @@ export default async function ExplorarPage({ searchParams }: Props) {
             <span>Servicio</span>
             <select name="servicio" defaultValue={filters.servicio} className={CAMPO}>
               <option value="">Todos</option>
-              {SERVICE_CATEGORIES.map(categoria => <option key={categoria.id} value={categoria.id}>{categoria.label}</option>)}
+              {groupCategories(SERVICE_CATEGORIES).map(({ group, items }) => <optgroup key={group} label={group}>
+                {items.map(categoria => <option key={categoria.id} value={categoria.id}>{categoria.label}</option>)}
+              </optgroup>)}
             </select>
           </label>
           <label className="grid min-w-0 gap-1.5 text-xs font-medium">

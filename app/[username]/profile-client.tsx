@@ -43,6 +43,21 @@ const subscribeToNothing = () => () => {};
 const readLocationHref = () => window.location.href;
 const emptyLocationHref = () => "";
 
+// La pestaña abierta vive en el # de la dirección: así se puede compartir
+// "/artista#trayectoria" y al recargar no se vuelve al inicio.
+const TAB_HASH: Record<TabKey, string> = { main: "", legado: "#trayectoria", publicaciones: "#publicaciones" };
+const readLocationHash = () => window.location.hash;
+const subscribeToHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+};
+function openTab(tab: TabKey) {
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, "", `${pathname}${search}${TAB_HASH[tab]}`);
+  // replaceState no avisa por sí solo.
+  window.dispatchEvent(new Event("hashchange"));
+}
+
 // Traduce las filas crudas que llegan del servidor (F10) a lo que el
 // componente ya sabía renderizar. Se usan LAS MISMAS funciones que aplicaba a
 // la respuesta de PostgREST cuando pedía los datos desde el navegador, así que
@@ -106,7 +121,7 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
   // hidratación) vale "" igual que antes, sin fijar estado desde un efecto.
   const shareUrl = useSyncExternalStore(subscribeToNothing, readLocationHref, emptyLocationHref);
   const [unifiedProfile, setUnifiedProfile] = useState(datosIniciales?.profile.unifiedProfile ?? false);
-  const [activeTab, setActiveTab] = useState<TabKey>("main");
+  const hash = useSyncExternalStore(subscribeToHash, readLocationHash, emptyLocationHref);
   const [profileId, setProfileId] = useState<string | null>(datosIniciales?.profile.id ?? null);
   const [viewerUserId, setViewerUserId] = useState<string | null>(null);
   // Ids de los perfiles que el visitante administra (el suyo y sus bandas).
@@ -366,6 +381,8 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
       : []),
   ];
   const showTabBar = !unifiedProfile && tabs.length > 1;
+  // Un # desconocido o de una pestaña sin contenido abre la primera.
+  const activeTab = tabs.find((tab) => tab.key !== "main" && TAB_HASH[tab.key] === hash)?.key ?? "main";
   const activeBlocks = tabs.find((tab) => tab.key === activeTab)?.blocks ?? mainBlocks;
 
   // A los visitantes (nunca al propio dueño) se les ofrece un botón flotante
@@ -472,10 +489,11 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
                         <button
                           key={tab.key}
                           type="button"
-                          onClick={() => setActiveTab(tab.key)}
-                          className={`flex flex-1 min-w-fit items-center justify-center gap-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-xs font-medium transition-colors sm:gap-1.5 sm:px-3 sm:py-3 sm:text-sm ${
+                          aria-pressed={activeTab === tab.key}
+                          onClick={() => openTab(tab.key)}
+                          className={`flex min-h-11 flex-1 min-w-fit items-center justify-center gap-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-xs font-medium transition-colors sm:gap-1.5 sm:px-3 sm:py-3 sm:text-sm ${
                             activeTab === tab.key
-                              ? "border-primary text-foreground"
+                              ? "border-primary font-semibold text-foreground"
                               : "border-transparent text-muted-foreground hover:text-foreground"
                           }`}
                         >

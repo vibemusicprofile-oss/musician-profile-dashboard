@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase"
 import { SERVICE_CATEGORIES } from "@/lib/catalog"
 import { mediaUrl } from "@/lib/media-url"
-import { GROUPS_FILTER_ID, isMusicianRole, parseMusicianRoles, type MusicianRole } from "@/lib/musician-roles"
+import { GROUPS_FILTER_ID, isMusicianRole, isRoleFamily, parseMusicianRoles, type MusicianRole } from "@/lib/musician-roles"
 
 // Directorio de músicos y servicios (/explorar). Los filtros viajan en la URL
 // para poder compartir una búsqueda, y se aplican en Postgres (0073).
@@ -54,7 +54,7 @@ export function parseDirectoryFilters(params: Record<string, string | string[] |
     q: leer("q").slice(0, LIMITES.q),
     ciudad: leer("ciudad").slice(0, LIMITES.ciudad),
     genero: leer("genero").slice(0, LIMITES.genero),
-    rol: isMusicianRole(rol) || rol === GROUPS_FILTER_ID ? rol : "",
+    rol: isMusicianRole(rol) || isRoleFamily(rol) || rol === GROUPS_FILTER_ID ? rol : "",
     servicio: SERVICE_CATEGORIES.some(categoria => categoria.id === servicio) ? servicio : "",
     modalidad: DIRECTORY_MODALITIES.some(opcion => opcion.id === modalidad) ? modalidad : "",
   }

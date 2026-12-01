@@ -2,13 +2,13 @@
 
 // Barra lateral izquierda del feed. Ahora es genérica: recibe una lista de
 // ítems (`items`) y el id activo, y los pinta igual para cualquier sección —
-// Roles (Para ti + 7 roles + Grupos + Tienda), Servicios (Profesor + rubros) o
+// Roles (Para ti + familias → roles + Grupos), Servicios (Profesor + rubros) o
 // Productos (Tienda + rubros). Cada ítem tiene su ícono en una loseta con glow;
 // el activo se resalta con un fondo deslizante compartido (layoutId) y una
 // barra de acento a la izquierda. En móvil se colapsa a una fila horizontal
 // de desplazamiento manual bajo las secciones. No se mueven los controles solos.
 
-import type { ComponentType } from "react"
+import { Fragment, type ComponentType } from "react"
 import { motion } from "framer-motion"
 import { AudioWaveform } from "lucide-react"
 
@@ -16,10 +16,12 @@ export type FeedNavItem = {
   id: string
   icon: ComponentType<{ className?: string }>
   label: string
-  description: string
+  description?: string
   // Etiqueta corta para las píldoras de móvil (si se omite, usa `label`).
   shortLabel?: string
   highlight?: boolean
+  /** Título que separa los ítems en escritorio. */
+  group?: string
 }
 
 export function FeedSidebar({
@@ -48,9 +50,12 @@ export function FeedSidebar({
               <AudioWaveform className="size-3" /> {heading}
             </p>
 
-            {items.map((item) => (
+            {items.map((item, index) => (
+              <Fragment key={item.id}>
+              {item.group && item.group !== items[index - 1]?.group && (
+                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold text-muted-foreground">{item.group}</p>
+              )}
               <SidebarItem
-                key={item.id}
                 icon={item.icon}
                 label={item.label}
                 description={item.description}
@@ -59,6 +64,7 @@ export function FeedSidebar({
                 onClick={() => onSelect(item.id)}
                 highlight={item.highlight}
               />
+              </Fragment>
             ))}
           </div>
         </nav>
@@ -103,7 +109,7 @@ function SidebarItem({
 }: {
   icon: ComponentType<{ className?: string }>
   label: string
-  description: string
+  description?: string
   selected: boolean
   count?: number
   onClick: () => void
@@ -146,9 +152,9 @@ function SidebarItem({
         >
           {label}
         </span>
-        <span className="block truncate text-[10px] leading-tight text-muted-foreground">
+        {description && <span className="block truncate text-[11px] leading-tight text-muted-foreground">
           {description}
-        </span>
+        </span>}
       </span>
       {typeof count === "number" && count > 0 && (
         <span

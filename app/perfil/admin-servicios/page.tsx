@@ -22,6 +22,7 @@ import {
   CURRENCIES,
   PRICE_UNITS,
   DURATION_UNITS,
+  groupCategories,
   SERVICE_CATEGORIES,
   serviceCategoryLabel,
   priceUnitLabel,
@@ -662,8 +663,10 @@ function ServiceForm({
             onChange={(e) => onChange({ ...service, category: e.target.value })}
             className={inputClass}
           >
-            {SERVICE_CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>{c.label}</option>
+            {groupCategories(SERVICE_CATEGORIES).map(({ group, items }) => (
+              <optgroup key={group} label={group}>
+                {items.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              </optgroup>
             ))}
           </select>
         </div>

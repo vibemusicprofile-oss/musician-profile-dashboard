@@ -19,6 +19,7 @@ import { safeUrlOrNull } from "@/lib/safe-url";
 import { useUnsavedForm } from "@/hooks/use-unsaved-form";
 import {
   CURRENCIES,
+  groupCategories,
   PRODUCT_CATEGORIES,
   productCategoryLabel,
   type CatalogProduct,
@@ -606,8 +607,10 @@ function ProductForm({
             onChange={(e) => onChange({ ...product, category: e.target.value })}
             className={inputClass}
           >
-            {PRODUCT_CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>{c.label}</option>
+            {groupCategories(PRODUCT_CATEGORIES).map(({ group, items }) => (
+              <optgroup key={group} label={group}>
+                {items.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              </optgroup>
             ))}
           </select>
         </div>

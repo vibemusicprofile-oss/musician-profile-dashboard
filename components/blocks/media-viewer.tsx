@@ -262,7 +262,7 @@ export function MediaViewer({
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 500, damping: 15 }}
               className={`flex size-11 items-center justify-center rounded-full backdrop-blur transition-colors ${
-                isLiked ? "bg-primary/90 text-white" : "bg-white/10 group-hover:bg-white/20"
+                isLiked ? "bg-primary text-primary-foreground" : "bg-white/10 group-hover:bg-white/20"
               }`}
             >
               <Heart className={`size-5 ${isLiked ? "fill-current" : ""}`} />

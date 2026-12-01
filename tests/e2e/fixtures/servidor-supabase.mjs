@@ -29,6 +29,13 @@ import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
+// Igual que `roles_que_abarca` (0074). Se lee de la migración para que el
+// servidor de mentira no pueda quedar con una regla distinta de la real.
+const SQL_ROLES = readFileSync(new URL("../../../supabase/migrations/0074_familias_de_roles.sql", import.meta.url), "utf8")
+const ROLES_POR_FILTRO = new Map([...SQL_ROLES.matchAll(/when '([^']+)' then array\[([^\]]+)\]::text\[\]/g)]
+  .map(([, filtro, lista]) => [filtro, [...lista.matchAll(/'([^']+)'/g)].map(m => m[1])]))
+const rolesQueAbarca = filtro => ROLES_POR_FILTRO.get(filtro) ?? [filtro]
+
 const PUERTO = Number(process.argv[2] ?? process.env.E2E_SUPABASE_PORT ?? 54999)
 const CLAVE_RATE_LIMIT = process.env.ANONYMOUS_RATE_LIMIT_KEY ?? ""
 const ID_CLAVE_RATE_LIMIT = process.env.ANONYMOUS_RATE_LIMIT_KEY_ID ?? ""
@@ -353,7 +360,7 @@ function buscarDirectorio(c) {
       ...ofertas.flatMap((s) => [s.title, s.description, s.category])].join(" "))
     const palabras = limpiar(c?.p_texto).split(/[^a-z0-9]+/).filter(Boolean)
     if (!palabras.every((palabra) => documento.includes(palabra))) return []
-    if (c?.p_rol && !(c.p_rol === "grupos" ? p.profile_type === "band" : p.musician_roles?.includes(c.p_rol))) return []
+    if (c?.p_rol && !(c.p_rol === "grupos" ? p.profile_type === "band" : p.musician_roles?.some(rol => rolesQueAbarca(c.p_rol).includes(rol)))) return []
     if (!limpiar(hero.location).includes(limpiar(c?.p_ciudad))) return []
     if (limpiar(c?.p_genero) && !generos.some((g) => limpiar(g).includes(limpiar(c.p_genero)))) return []
     if ((c?.p_categoria || c?.p_modalidad) && !ofertas.some((s) => (!c.p_categoria || s.category === c.p_categoria) &&

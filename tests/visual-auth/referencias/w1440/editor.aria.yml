@@ -105,14 +105,34 @@
   - button "Subir banner"
   - group: Crear un banner con IA
   - text: ¿Qué eres?
-  - button "Autor"
-  - button "Compositor"
-  - button "Arreglista"
-  - button "Director"
-  - button "Productor"
-  - button "Mezcla"
-  - button "Master"
-  - button "Músico"
+  - group "Creación":
+    - button "Autor"
+    - button "Compositor"
+    - button "Arreglista"
+    - button "Topliner"
+  - group "Interpretación":
+    - button "Músico"
+    - button "Cantante"
+    - button "Instrumentista"
+    - button "DJ"
+  - group "Producción y sonido":
+    - button "Productor"
+    - button "Beatmaker"
+    - button "Grabación"
+    - button "Mezcla"
+    - button "Master"
+    - button "Sonido en vivo"
+  - group "Dirección y gestión":
+    - button "Director"
+    - button "Docente"
+    - button "Mánager"
+    - button "Booking"
+  - group "Visual y digital":
+    - button "Diseño gráfico"
+    - button "Foto y video"
+    - button "Motion design"
+    - button "3D, AR y VR"
+    - button "Web y código creativo"
   - text: Ubicación
   - combobox "País":
     - option "País" [selected]

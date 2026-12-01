@@ -12,7 +12,7 @@ import {
   type DirectoryPage,
   type DirectoryProfile,
 } from "@/lib/directory"
-import { MUSICIAN_ROLES } from "@/lib/musician-roles"
+import { roleLabel } from "@/lib/musician-roles"
 import { useProfileBlocks } from "@/lib/use-profile-blocks"
 
 const BOTON = "min-h-11 rounded-xl border border-border px-5 text-sm font-semibold hover:bg-accent disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary"
@@ -116,7 +116,7 @@ export function DirectoryResults({ filters, seed, initial }: {
 
 function ProfileCard({ profile }: { profile: DirectoryProfile }) {
   const [imageFailed, setImageFailed] = useState(false)
-  const roles = profile.roles.map(id => MUSICIAN_ROLES.find(role => role.id === id)?.label ?? id)
+  const roles = profile.roles.map(roleLabel)
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card/50 p-4">
       <div className="flex items-center gap-3">

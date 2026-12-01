@@ -28,6 +28,7 @@ import type { PerfilPublicoInicial } from "@/lib/supabase-server";
 import { accentClassName, isAccentColor, type AccentColor } from "@/lib/theme";
 import { ProfileSkeleton } from "@/components/blocks/skeletons";
 import { AudioReactiveBackground } from "@/components/audio-reactive-background";
+import { storeContact, type StoreContact } from "@/lib/store-contact";
 import { safeUrlOrNull } from "@/lib/safe-url";
 import { CatalogProductDetails } from "@/components/catalog-product-details";
 import { isValidUsername, resolveProfileByUsername } from "@/lib/username";
@@ -141,6 +142,11 @@ function TiendaSession({ datosIniciales, username }: { datosIniciales?: PerfilPu
     return () => controller.abort();
   }, [username, router, datosIniciales, retry]);
 
+  // Sin enlace propio, la oferta lleva al contacto del artista o a su perfil.
+  const contact = storeContact(
+    username, datosIniciales?.blockRows.find((block) => block.block_type === "hero")?.content,
+  );
+
   const backButton = (
     <Link
       href={username && isValidUsername(username) ? `/${username}` : "/"}
@@ -233,7 +239,7 @@ function TiendaSession({ datosIniciales, username }: { datosIniciales?: PerfilPu
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
                   {products.map((p) => (
-                    <ProductCard key={p.id} product={p} />
+                    <ProductCard key={p.id} product={p} contact={contact} />
                   ))}
                 </div>
               </section>
@@ -251,7 +257,7 @@ function TiendaSession({ datosIniciales, username }: { datosIniciales?: PerfilPu
                 />
                 <div className="flex flex-col gap-4">
                   {services.map((s) => (
-                    <ServiceCard key={s.id} service={s} />
+                    <ServiceCard key={s.id} service={s} contact={contact} />
                   ))}
                 </div>
               </section>
@@ -295,7 +301,7 @@ function SectionHeader({
 
 // ─── Tarjeta de producto (estética tienda) ────────────────────────────────
 
-function ProductCard({ product }: { product: CatalogProduct }) {
+function ProductCard({ product, contact }: { product: CatalogProduct; contact: StoreContact }) {
   const value = Number(product.price);
   const price =
     product.price === "" || Number.isNaN(value) ? "Consultar" : formatMoney(value, product.currency);
@@ -361,9 +367,7 @@ function ProductCard({ product }: { product: CatalogProduct }) {
               <ArrowUpRight className="size-3.5" />
             </a>
           ) : (
-            <span className="text-xs text-muted-foreground">
-              Sin enlace de compra
-            </span>
+            <ContactLink contact={contact} item={product.name} />
           )}
         </div>
       </div>
@@ -373,7 +377,7 @@ function ProductCard({ product }: { product: CatalogProduct }) {
 
 // ─── Tarjeta de servicio (estética profesional) ───────────────────────────
 
-function ServiceCard({ service }: { service: CatalogService }) {
+function ServiceCard({ service, contact }: { service: CatalogService; contact: StoreContact }) {
   const value = Number(service.price);
   const hasPrice = service.price !== "" && !Number.isNaN(value) && value > 0;
   const modality =
@@ -451,8 +455,21 @@ function ServiceCard({ service }: { service: CatalogService }) {
             Reservar / Cotizar
             <ArrowUpRight className="size-3.5" />
           </a>
-        ) : <span className="text-xs text-muted-foreground">Sin enlace de reserva</span>}
+        ) : <ContactLink contact={contact} item={service.title || "este servicio"} />}
       </div>
     </div>
+  );
+}
+
+/** Siguiente paso cuando una oferta no tiene su propio enlace. */
+function ContactLink({ contact, item }: { contact: StoreContact; item: string }) {
+  const className = "inline-flex min-h-11 items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary";
+  return contact.external ? (
+    <a href={contact.href} target="_blank" rel="noopener noreferrer nofollow" className={className}
+      aria-label={`Consultar por ${item} (abre otra pestaña)`}>
+      Consultar <ArrowUpRight aria-hidden="true" className="size-3.5" />
+    </a>
+  ) : (
+    <Link href={contact.href} className={className} aria-label={`Ver el perfil para consultar por ${item}`}>Ver perfil</Link>
   );
 }

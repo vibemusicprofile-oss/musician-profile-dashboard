@@ -2,7 +2,7 @@
 
 // Orquesta el feed principal por SECCIONES (Roles / Servicios / Productos):
 //  · Roles     → el feed vertical de siempre (canciones + publicaciones),
-//                filtrable por los 7 roles y Grupos musicales.
+//                filtrable en dos pasos (familia → rol) y por Grupos musicales.
 //  · Servicios → cuadrícula de perfiles que ofrecen servicios; el primer ítem
 //                del panel es "Profesor" (categoría clases) en lugar de "Para ti".
 //  · Productos → cuadrícula de perfiles que venden productos, con "Tienda" al
@@ -14,33 +14,46 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import {
-  SearchX,
-  Sparkles,
-  Users,
-  Store,
-  Feather,
-  Music4,
-  FileMusic,
-  Wand2,
-  Gem,
+  ArrowLeft,
+  AudioLines,
+  Box,
+  Briefcase,
+  Camera,
+  Clapperboard,
+  Code2,
   Disc3,
-  SlidersHorizontal,
-  User,
-  GraduationCap,
-  Mic2,
-  Radio,
-  Package,
-  Guitar,
-  Shirt,
-  Palette,
   Download,
+  Drum,
+  Feather,
+  FileMusic,
+  GraduationCap,
+  Guitar,
+  Mic,
+  Mic2,
+  Music4,
+  Package,
+  Palette,
+  Radio,
+  Rocket,
+  SearchX,
+  Shirt,
+  SlidersHorizontal,
+  Sparkles,
+  Speaker,
+  Store,
   Ticket,
+  Users,
 } from "lucide-react"
+import { ROLE_FAMILY_ICONS, ROLE_ICONS } from "@/components/role-icons"
 import type { FeedItem, FeedSource, MixedFeedCursor } from "@/lib/feed/publicPosts"
 import type { DiscoveryProfile } from "@/lib/feed/discovery"
 import {
   GROUPS_FILTER_ID,
   MUSICIAN_ROLES,
+  ROLE_FAMILIES,
+  isRoleFamily,
+  matchesRoleFilter,
+  rolesOfFamily,
   type FeedFilterId,
 } from "@/lib/musician-roles"
 import { SERVICE_CATEGORIES, PRODUCT_CATEGORIES } from "@/lib/catalog"
@@ -56,18 +69,6 @@ const EMPTY_PROFILES: DiscoveryProfile[] = []
 const SOURCE_LABELS: Record<FeedSource, string> = { tracks: "canciones", posts: "publicaciones" }
 const NO_MORE_FEED: MixedFeedCursor = { tracks: { cursor: null, more: false }, posts: { cursor: null, more: false } }
 
-// Íconos por rol — Productor lleva el diamante (Gem) y Master el disco (Disc3).
-const ROLE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  autores: Feather,
-  compositores: Music4,
-  arreglistas: FileMusic,
-  directores: Wand2,
-  productores: Gem,
-  mezclas: SlidersHorizontal,
-  masters: Disc3,
-  musicos: User,
-}
-
 const SERVICE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   clases: GraduationCap,
   produccion: Disc3,
@@ -76,6 +77,17 @@ const SERVICE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   sesion: Mic2,
   shows: Radio,
   alquiler: Package,
+  "letras-toplines": Feather,
+  "beats-medida": Drum,
+  grabacion: Mic,
+  "audio-medios": Clapperboard,
+  "sonido-vivo": Speaker,
+  diseno: Palette,
+  "foto-video": Camera,
+  "motion-3d": Box,
+  web: Code2,
+  lanzamiento: Rocket,
+  gestion: Briefcase,
   otro: Sparkles,
 }
 
@@ -86,8 +98,19 @@ const PRODUCT_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   instrumentos: Guitar,
   arte: Palette,
   digital: Download,
+  "musica-digital": Music4,
+  beats: Drum,
+  samples: AudioLines,
+  partituras: FileMusic,
+  cursos: GraduationCap,
   entradas: Ticket,
   otro: Package,
+}
+
+/** Familia abierta en el panel: la elegida o la del rol elegido. */
+function openFamily(filterId: string) {
+  const id = isRoleFamily(filterId) ? filterId : MUSICIAN_ROLES.find((role) => role.id === filterId)?.family
+  return ROLE_FAMILIES.find((family) => family.id === id)
 }
 
 /** "todos" y "tienda" muestran la sección completa; el resto es un rubro. */
@@ -138,20 +161,31 @@ export default function FeedExperience({
     setSection(next)
   }
 
-  // Alternar: volver a tocar el ítem activo lo deselecciona (vuelve a "todos").
-  const handleSelect = (id: string) => setActiveId(activeId === id ? "todos" : id)
+  // Alternar: volver a tocar el ítem activo sube un nivel. Un rol vuelve a su
+  // familia; lo demás vuelve a "todos".
+  const handleSelect = (id: string) => {
+    if (id !== activeId) return setActiveId(id)
+    const parent = section === "roles" && !isRoleFamily(id) ? openFamily(id)?.id : undefined
+    setActiveId(parent ?? "todos")
+  }
 
   // ── Ítems del panel según la sección ─────────────────────────────────────
   const navItems: FeedNavItem[] = useMemo(() => {
     if (section === "roles") {
+      const family = openFamily(activeId)
+      if (family) {
+        return [
+          { id: "todos", icon: ArrowLeft, label: "Todo el feed", shortLabel: "Volver", description: "Volver a las familias" },
+          { id: family.id, icon: ROLE_FAMILY_ICONS[family.id], label: family.label, description: family.description, highlight: true },
+          ...rolesOfFamily(family.id).map((r) => ({
+            id: r.id, icon: ROLE_ICONS[r.id], label: r.label, description: r.description,
+          })),
+        ]
+      }
       return [
         { id: "todos", icon: Sparkles, label: "Para ti", description: "Todo el feed, sin filtrar" },
-        ...MUSICIAN_ROLES.map((r) => ({
-          id: r.id,
-          icon: ROLE_ICONS[r.id],
-          label: r.label,
-          description: r.description,
-          shortLabel: r.label,
+        ...ROLE_FAMILIES.map((f) => ({
+          id: f.id, icon: ROLE_FAMILY_ICONS[f.id], label: f.label, description: f.description,
         })),
         { id: "grupos", icon: Users, label: "Grupos musicales", shortLabel: "Grupos", description: "Páginas de bandas y ensambles", highlight: true },
       ]
@@ -164,8 +198,9 @@ export default function FeedExperience({
         icon: SERVICE_ICONS[c.id] ?? Sparkles,
         label: c.id === "clases" ? "Profesor" : c.label,
         shortLabel: c.id === "clases" ? "Profesor" : undefined,
-        description: c.id === "clases" ? "Clases y mentoría" : c.label,
+        description: c.id === "clases" ? "Clases y mentoría" : undefined,
         highlight: c.id === "clases",
+        group: c.group,
       }))]
     }
     // Productos: rubros + "Tienda" al final.
@@ -175,11 +210,11 @@ export default function FeedExperience({
         id: c.id,
         icon: PRODUCT_ICONS[c.id] ?? Package,
         label: c.label,
-        description: c.label,
+        group: c.group,
       })),
       { id: "tienda", icon: Store, label: "Tienda", description: "Todas las tiendas", highlight: true },
     ]
-  }, [section])
+  }, [section, activeId])
 
   // ── Feed vertical filtrado (solo sección Roles) ──────────────────────────
   const feedFilter: FeedFilterId | null = activeId === "todos" ? null : (activeId as FeedFilterId)
@@ -187,7 +222,7 @@ export default function FeedExperience({
   const filteredItems = useMemo(() => {
     if (feedFilter === null) return items
     if (feedFilter === GROUPS_FILTER_ID) return items.filter(itemIsGroup)
-    return items.filter((item) => itemRoles(item).includes(feedFilter as never))
+    return items.filter((item) => matchesRoleFilter(itemRoles(item), feedFilter))
   }, [items, feedFilter])
 
   // ── Conteos para las losetas del panel ───────────────────────────────────
@@ -195,8 +230,8 @@ export default function FeedExperience({
     const c: Partial<Record<string, number>> = {}
     if (section === "roles") {
       c.todos = items.length
-      for (const role of MUSICIAN_ROLES) {
-        c[role.id] = items.filter((item) => itemRoles(item).includes(role.id)).length
+      for (const { id } of [...ROLE_FAMILIES, ...MUSICIAN_ROLES]) {
+        c[id] = items.filter((item) => matchesRoleFilter(itemRoles(item), id)).length
       }
       c[GROUPS_FILTER_ID] = items.filter(itemIsGroup).length
     } else {
@@ -222,8 +257,14 @@ export default function FeedExperience({
 
   const waitingForBlocks = blocksLoading || blocksFailed
   const feedFooter = !isSampleFeed ? <div className="max-w-sm space-y-4 text-center" aria-busy={feedPage.loading}>
-    <h2 className="text-xl font-semibold">{feedPage.more ? "Sigue explorando" : "Llegaste al final del contenido cargado"}</h2>
-    <p className="text-sm text-muted-foreground">{feedPage.more
+    {/* Sin coincidencias no hubo nada que recorrer: decir "llegaste al final"
+        haría pensar que el filtro no funcionó. */}
+    <h2 className="text-xl font-semibold">{filteredItems.length === 0 && feedFilter !== null
+      ? `Todavía no hay contenido de ${activeLabel ?? "este filtro"}`
+      : feedPage.more ? "Sigue explorando" : "Llegaste al final del contenido cargado"}</h2>
+    <p className="text-sm text-muted-foreground">{filteredItems.length === 0 && feedFilter !== null && !feedPage.more
+      ? "Busca perfiles en el directorio o vuelve a todo el feed."
+      : feedPage.more
       ? "Carga más canciones y publicaciones. Se mantendrá el filtro que elegiste."
       : "Puedes cambiar de filtro o actualizar para buscar nuevas publicaciones."}</p>
     {feedPage.more && <button type="button" disabled={feedPage.loading || refreshing} onClick={() => void feedPage.loadMore()}
@@ -307,8 +348,8 @@ export default function FeedExperience({
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               {section === "servicios"
-                ? "Encuentra clases, producción, sesiones y más. Explora el trabajo de cada creador."
-                : "Explora música, instrumentos y creaciones de la comunidad en sus tiendas."}
+                ? "Encuentra clases, producción, shows, portadas, video y más. Explora el trabajo de cada creador."
+                : "Explora música, beats, partituras, equipo y merch de la comunidad."}
             </p>
             <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
               <p role="status" className="text-sm text-muted-foreground">
@@ -363,7 +404,7 @@ function EmptyFeed({ activeId, onReset }: { activeId: string; onReset: () => voi
   const activeMeta =
     activeId === GROUPS_FILTER_ID
       ? { label: "Grupos musicales" }
-      : (MUSICIAN_ROLES.find((r) => r.id === activeId) ?? null)
+      : ([...ROLE_FAMILIES, ...MUSICIAN_ROLES].find((r) => r.id === activeId) ?? null)
   return (
     <div className="flex h-dvh w-full items-center justify-center px-6 pb-16 pt-48 lg:pl-72 lg:pt-24">
       <motion.div
@@ -376,7 +417,7 @@ function EmptyFeed({ activeId, onReset }: { activeId: string; onReset: () => voi
           <SearchX className="size-6" />
         </span>
         <h2 className="mt-4 font-display text-xl font-bold text-foreground">
-          Aún no hay {activeMeta?.label.toLowerCase() ?? "contenido"} aquí
+          {activeMeta ? `Aún no hay publicaciones en ${activeMeta.label}` : "Aún no hay contenido aquí"}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Prueba con otro filtro o vuelve al feed completo.
