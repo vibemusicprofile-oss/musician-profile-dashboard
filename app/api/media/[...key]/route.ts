@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { r2Client, R2_BUCKET_NAME } from "@/lib/r2"
 import { subidasR2Configuradas } from "@/lib/r2-config"
-import { mediaHeaders, mediaRange, safeMediaType, validMediaKey } from "@/lib/media-delivery"
+import { isModernUploadKey, mediaHeaders, mediaRange, safeMediaType, validMediaKey } from "@/lib/media-delivery"
 import { logError } from "@/lib/log"
 
 export const dynamic = "force-dynamic"
@@ -36,6 +36,16 @@ async function deliver(request: NextRequest, context: Context): Promise<Response
         }),
       },
     })
+    if (!isModernUploadKey(key)) {
+      // Una referencia publicada no autoriza a difundir una obra histórica.
+      const bearer = authorization?.match(/^Bearer (\S+)$/i)?.[1]
+      const { data: { user }, error: authError } = await supabase.auth.getUser(bearer)
+      if (authError || !user) return denied(404)
+      const { data: owned, error: ownerError } = await supabase.from("media_assets").select("key")
+        .eq("key", key).eq("owner_user_id", user.id).maybeSingle()
+      if (ownerError) return denied(503)
+      if (!owned) return denied(404)
+    }
     const { data, error } = await supabase.rpc("resolve_media_read", { p_key: key })
     if (error) return denied(503)
     if (!Array.isArray(data) || data.length !== 1) return denied(404)

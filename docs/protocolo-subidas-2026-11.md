@@ -204,3 +204,9 @@ HTTPS local soporta PUT/HEAD y condiciones, pero no valida firmas S3 ni CORS rea
 no acredita comportamiento en R2 remoto o staging. Las aserciones DB
 utilizan usuarios efímeros con JWT real;
 el acceso de administración solo provisiona/retira su propia clave efímera y usuarios.
+## Lectura de las obras históricas
+
+La ruta de entrega exige sesión verificada y fila propia de `media_assets` para cualquier clave anterior al formato de subida con dos UUID. Después consulta la autorización normal del medio. La portada, los comentarios y una referencia publicada no otorgan acceso. La ruta de compatibilidad de imágenes delega en esa misma entrega. La revisión del inventario comprobó que los 67 objetos históricos R2 pertenecen al formato anterior.
+
+El origen R2 y el depósito histórico de Supabase Storage deben seguir privados. Los operadores conservan los originales bajo acceso administrativo. Una futura publicación de una obra histórica necesita consentimiento específico de su titular y una nueva subida deliberada.
+

@@ -23,6 +23,15 @@ export function validMediaKey(key: string): boolean {
   return key.length <= 1024 && /^(images|audio|video)\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]{1,10}$/.test(key)
 }
 
+const uuidSegment = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+const modernUploadKey = new RegExp(`^(images|audio|video)/${uuidSegment}/${uuidSegment}\\.[a-z0-9]{1,10}$`)
+
+/** Las nuevas subidas almacenan propietario y archivo como UUID en la ruta.
+ * Las obras anteriores sólo se entregan al propietario verificado. */
+export function isModernUploadKey(key: string): boolean {
+  return modernUploadKey.test(key)
+}
+
 export function mediaHeaders(): Headers {
   return new Headers({
     "Cache-Control": "private, no-store, max-age=0",
