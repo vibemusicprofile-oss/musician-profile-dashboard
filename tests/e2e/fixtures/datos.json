@@ -221,6 +221,25 @@
       "created_at": "2026-02-01T12:00:00.000Z"
     },
     {
+      "id": "00000000-0000-0000-0000-000000000022",
+      "seller_id": "00000000-0000-0000-0000-000000000003",
+      "type": "merch",
+      "title": "Producto de prueba sin servicios",
+      "price": 40,
+      "currency": "PEN",
+      "images_urls": [],
+      "description": "Producto ficticio para probar el fallback de seccion.",
+      "category": "arte",
+      "product_kind": "fisico",
+      "variants": [],
+      "purchase_url": "",
+      "stock_quantity": 3,
+      "position_index": 0,
+      "is_active": true,
+      "is_featured": false,
+      "created_at": "2026-02-03T12:00:00.000Z"
+    },
+    {
       "id": "00000000-0000-0000-0000-000000000021",
       "seller_id": "00000000-0000-0000-0000-000000000002",
       "type": "merch",

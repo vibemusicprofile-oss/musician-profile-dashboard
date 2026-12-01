@@ -2,8 +2,9 @@
   - link "Volver al perfil":
     - /url: /artista_prueba
   - text: Artista de Prueba
-  - button "productos" [pressed]
-  - button "servicios"
+  - group "Secciones de la tienda":
+    - button "productos" [pressed]
+    - button "servicios"
 - main:
   - paragraph: Tienda
   - heading "Productos" [level=2]

@@ -8,7 +8,7 @@
 // salen de la tabla products/services vía fetchCatalog — la misma fuente que
 // alimenta los bloques del editor.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -52,6 +52,21 @@ import {
 type LoadingState = "loading" | "error" | "success";
 type MobileView = "productos" | "servicios";
 
+const STORE_HASH: Record<MobileView, string> = { productos: "#productos", servicios: "#servicios" };
+const subscribeToHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+};
+const readLocationHash = () => window.location.hash;
+const emptyLocationHash = () => "";
+
+function openStoreSection(section: MobileView) {
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, "", `${pathname}${search}${STORE_HASH[section]}`);
+  // replaceState no emite hashchange por sí mismo.
+  window.dispatchEvent(new Event("hashchange"));
+}
+
 // Mismo criterio que el perfil público (F10): el servidor resuelve el
 // catálogo y lo pasa como filas crudas; acá se mapean con las mismas
 // funciones que se aplicaban a la respuesta de PostgREST. `datosIniciales`
@@ -87,8 +102,23 @@ function TiendaSession({ datosIniciales, username }: { datosIniciales?: PerfilPu
   const [accent, setAccent] = useState<AccentColor>(isAccentColor(acentoInicial) ? acentoInicial : "rojo");
   const [state, setState] = useState<LoadingState>(datosIniciales ? "success" : username ? "loading" : "error");
   const [errorMessage, setErrorMessage] = useState<string | null>(username ? null : "Perfil no especificado");
-  const [view, setView] = useState<MobileView>("productos");
+  const hash = useSyncExternalStore(subscribeToHash, readLocationHash, emptyLocationHash);
+  const hasProducts = products.length > 0;
+  const hasServices = services.length > 0;
+  const requestedView: MobileView = hash === STORE_HASH.servicios ? "servicios" : "productos";
+  const view: MobileView = hasProducts && hasServices
+    ? requestedView
+    : hasProducts
+      ? "productos"
+      : hasServices
+        ? "servicios"
+        : requestedView;
   const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const sectionInHash = hash === STORE_HASH.productos || hash === STORE_HASH.servicios;
+    if (sectionInHash && requestedView !== view) openStoreSection(view);
+  }, [hash, requestedView, view]);
 
   useEffect(() => {
     // El servidor ya resolvió la tienda: nada que pedir desde el navegador.
@@ -182,9 +212,6 @@ function TiendaSession({ datosIniciales, username }: { datosIniciales?: PerfilPu
     );
   }
 
-  const hasProducts = products.length > 0;
-  const hasServices = services.length > 0;
-
   return (
     <div className={`relative min-h-screen text-foreground ${accentClassName(accent)}`}>
       <AudioReactiveBackground />
@@ -201,13 +228,13 @@ function TiendaSession({ datosIniciales, username }: { datosIniciales?: PerfilPu
 
         {/* Switch móvil Productos | Servicios (solo si hay de ambos) */}
         {hasProducts && hasServices && (
-          <div className="mx-auto mt-3 flex max-w-6xl gap-1 rounded-full border border-border bg-card/70 p-1 lg:hidden">
+          <div role="group" aria-label="Secciones de la tienda" className="mx-auto mt-3 flex max-w-6xl gap-1 rounded-full border border-border bg-card/70 p-1 lg:hidden">
             {(["productos", "servicios"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 aria-pressed={view === v}
-                onClick={() => setView(v)}
+                onClick={() => openStoreSection(v)}
                 className={`min-h-11 flex-1 rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                   view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"
                 }`}
