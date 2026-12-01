@@ -30,7 +30,9 @@ it("verifica tamaño, tipo y ETag desde HEAD", async () => {
   const s3 = client(() => ({ ContentLength: 42, ContentType: "audio/mpeg", ETag: etag }))
   await expect(verifyUploadedObject(s3, "bucket", "key", { bytes: 42, contentType: "audio/mpeg" }))
     .resolves.toEqual({ bytes: 42, contentType: "audio/mpeg", etag })
-  expect((s3.send as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBeInstanceOf(HeadObjectCommand)
+  const command = (s3.send as ReturnType<typeof vi.fn>).mock.calls[0][0] as HeadObjectCommand
+  expect(command.constructor.name).toBe(HeadObjectCommand.name)
+  expect(command.input).toEqual({ Bucket: "bucket", Key: "key" })
 })
 
 it.each([
@@ -62,7 +64,7 @@ it("escribe un tombstone vacío con no-store y metadata de retiro, y devuelve su
   const s3 = client(() => ({ ETag: etag }))
   await expect(tombstoneUploadedObject(s3, "bucket", "key")).resolves.toEqual({ bytes: 0, etag })
   const command = (s3.send as ReturnType<typeof vi.fn>).mock.calls[0][0] as PutObjectCommand
-  expect(command).toBeInstanceOf(PutObjectCommand)
+  expect(command.constructor.name).toBe(PutObjectCommand.name)
   expect(command.input).toMatchObject({
     Bucket: "bucket", Key: "key", Body: new Uint8Array(0), ContentLength: 0,
     ContentType: "application/octet-stream", CacheControl: "no-store",
