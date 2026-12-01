@@ -21,9 +21,6 @@
 // donde una dependencia falta A PROPÓSITO —el servidor local de las pruebas
 // E2E no tiene R2—, sin tener que aflojar el chequeo para producción, donde
 // "degradado" tiene que seguir siendo un fallo ruidoso.
-// SMOKE_HISTORIC_MEDIA_URLS es obligatorio: JSON con todos los medios
-// históricos de ambos perfiles como {profile, url, mediaPath}; incluye R2 y Storage.
-// Para cada uno se exige denegación a HEAD directo, /api/media y el proxy.
 
 const baseUrl = (process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "").replace(/\/$/, "")
 
@@ -39,22 +36,6 @@ if (!baseUrl) {
 }
 
 const TIMEOUT_MS = 10000
-let historicUrls = []
-try {
-  const value = process.env.SMOKE_HISTORIC_MEDIA_URLS
-  if (!value) throw new Error("ausente")
-  historicUrls = JSON.parse(value)
-  if (!Array.isArray(historicUrls) || historicUrls.length === 0 || historicUrls.some(item => {
-    if (!item || typeof item !== "object" || typeof item.profile !== "string" || !item.profile.trim() || typeof item.url !== "string" ||
-      typeof item.mediaPath !== "string" || !item.mediaPath.startsWith("/api/media/")) return true
-    const url = new URL(item.url)
-    return url.protocol !== "https:" || url.username || url.password || url.hash ||
-      item.mediaPath.includes("?") || item.mediaPath.includes("#")
-  }) || new Set(historicUrls.map(item => item.profile)).size !== 2) throw new Error("formato")
-} catch {
-  console.error("SMOKE_HISTORIC_MEDIA_URLS debe ser JSON con todos los objetos {profile, url, mediaPath} HTTPS históricos (R2 y Storage) de exactamente dos perfiles; no se puede acreditar el cierre sin inventario completo.")
-  process.exit(2)
-}
 
 async function pedir(ruta, opciones = {}) {
   const controlador = new AbortController()
@@ -123,24 +104,6 @@ await chequear("GET /api/image-proxy con host no permitido → 400", async () =>
   const res = await pedir("/api/image-proxy?url=https://host-que-no-es-el-bucket.example.com/x.png")
   return { ok: res.status === 400, detalle: `status ${res.status} (esperado 400)` }
 })
-
-for (const [index, historicMedia] of historicUrls.entries()) {
-  await chequear(`HEAD directo de medio histórico ${index + 1}/${historicUrls.length} está denegado`, async () => {
-    const response = await fetch(historicMedia.url, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) })
-    const denied = [401, 403, 404].includes(response.status) && !response.headers.has("location")
-    return { ok: denied, detalle: `status ${response.status}${response.headers.has("location") ? ", redirección inesperada" : ""}` }
-  })
-  await chequear(`HEAD anónimo de /api/media histórico ${index + 1}/${historicUrls.length} está denegado`, async () => {
-    const response = await pedir(historicMedia.mediaPath, { method: "HEAD" })
-    const denied = [401, 403, 404].includes(response.status) && !response.headers.has("location")
-    return { ok: denied, detalle: `status ${response.status}${response.headers.has("location") ? ", redirección inesperada" : ""}` }
-  })
-  await chequear(`Proxy anónimo de medio histórico ${index + 1}/${historicUrls.length} está denegado`, async () => {
-    const response = await pedir(`/api/image-proxy?url=${encodeURIComponent(historicMedia.url)}`)
-    const denied = [400, 401, 403, 404].includes(response.status) && !response.headers.has("location")
-    return { ok: denied, detalle: `status ${response.status}${response.headers.has("location") ? ", redirección inesperada" : ""}` }
-  })
-}
 
 await chequear("GET /sitemap.xml tiene entradas", async () => {
   const res = await pedir("/sitemap.xml")

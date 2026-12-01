@@ -345,28 +345,24 @@ atrás es una migración nueva, no un `down`.
 
 ## 8. Comprobaciones tras el primer despliegue
 
-Antes de cualquier despliegue o reconciliación de contenido histórico, el smoke
-requiere `SMOKE_HISTORIC_MEDIA_URLS`: un JSON con **cada archivo histórico de
-ambos perfiles** como `{profile, url, mediaPath}` (dos etiquetas de perfil
-distintas), tanto de los orígenes R2 como de Supabase Storage. `mediaPath` es su
-ruta exacta `/api/media/...`. El smoke envía
-HEAD anónimo a cada URL original y a su ruta `/api/media`, más una petición por
-el proxy; sólo acepta 401/403/404 sin redirección. Lista vacía, incompleta o sin
-inventario verificable bloquea la acreditación. Reconciliar tamaños, propiedad o referencias
-no autoriza lectura: no habilitar buckets públicos, políticas anónimas, rutas de
-origen ni accesos del proxy para recuperar medios históricos. Cada obra histórica
-requiere decisión expresa de su propietario antes de volver a publicarse; esa
-decisión tampoco habilita acceso directo al origen.
+`pnpm smoke` conserva su contrato público/staging y no consume inventarios
+privados. Para la barrera operativa de medios históricos, usa el verificador
+independiente, que sólo llama al origen de producción fijado en su allowlist y
+lee 32 keys sin atribución desde stdin:
 
-```bash
-SMOKE_HISTORIC_MEDIA_URLS='[{"profile":"perfil-a","url":"https://origen/URL-historica-1","mediaPath":"/api/media/images/legacy/1.png"},{"profile":"perfil-b","url":"https://origen/URL-historica-2","mediaPath":"/api/media/images/legacy/2.png"}]' node scripts/smoke-staging.mjs https://TU-DOMINIO
+```powershell
+Get-Content -Raw .\inventario-privado.txt | node scripts/verificar-medios-historicos-produccion.mjs
 ```
 
-Sustituye el ejemplo por el inventario completo de medios y rutas, usando dos
-etiquetas no sensibles para los perfiles y sin incluir tokens. El comando es un
-bloqueo operativo medible y debe ejecutarse contra cada destino
-desplegado; no se considera aprobado si se omite algún archivo. Para evitar que
-URLs aparezcan en logs de shell, pásalas desde un entorno protegido de ejecución.
+El archivo privado contiene una key por línea; no lleva nombres, perfiles, URLs,
+consultas ni credenciales. El programa exige exactamente 32 keys únicas y sólo
+informa cantidades. Comprueba HEAD anónimo en `/api/media` para las 32 y el proxy
+sólo para imágenes. No pases flags, URLs ni destinos en argumentos. Ejecutarlo es
+una barrera operativa, no protección del runtime: no abre permisos, no sustituye
+RLS ni impide que se publique una versión saltándose esta comprobación. La
+reconciliación de tamaño o referencias nunca autoriza lectura; toda republicación
+histórica requiere decisión expresa del propietario. No enviar URLs reales a
+staging, CI u otros destinos.
 
 Debe responder `estado: "ok"` y una `version` que **no** sea `"desarrollo"`. Si
 dice `"desarrollo"`, el build no recibió `WORKERS_CI_COMMIT_SHA` y no vas a

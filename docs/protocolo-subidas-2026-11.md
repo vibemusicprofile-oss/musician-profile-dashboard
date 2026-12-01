@@ -110,8 +110,11 @@ no habilitan lectura anónima ni republicación. Mantener denegados HEAD directo
 en R2 y Supabase Storage y el acceso al proxy para todas las URLs históricas,
 incluso después de reconciliar. Una obra sólo vuelve a publicarse tras decisión
 expresa de su propietario. Antes y después de cada despliegue, ejecutar el smoke
-con la lista completa de URLs históricas de ambos perfiles; el gate exige 401,
-403 o 404 sin redirección en HEAD directo y en el proxy.
+común sin inventario privado, y ejecutar separadamente `scripts/verificar-medios-
+historicos-produccion.mjs` con las 32 keys privadas por stdin. Esa comprobación
+de producción sólo examina `/api/media` y el proxy en imágenes, no URLs de origen.
+Es una barrera operativa; no equivale a protección de runtime ni debe apuntarse a
+staging, CI u otros destinos.
 
 ## Transporte R2 y siguiente integración
 
