@@ -6,6 +6,12 @@ Producción responde en la portada, el perfil comprobado y el estado de salud. C
 
 Los dos orígenes de medios están cerrados. La aplicación candidata exige una sesión con propiedad verificada para entregar cualquier archivo anterior al formato de carga con dos UUID. Los enlaces publicados dentro de un perfil no autorizan la difusión. Repetir el cotejo del inventario completo luego de cualquier cambio de permisos, versión de la aplicación o conciliación de filas.
 
+### Resultados que condicionan la publicación
+
+Pasaron 718 pruebas unitarias, 162 recorridos públicos, 36 comprobaciones de estructura accesible pública y 4 del editor. Pasaron también las 251 pruebas de base de datos en los 24 archivos sobre una instalación aislada en `0074`. Las 36 comparaciones visuales por píxeles siguen pendientes de referencias aprobadas.
+
+Con sesión real y cuentas ficticias pasaron 46 de 56 recorridos. Los diez fallos corresponden a cinco situaciones probadas en escritorio y móvil: entrega y revocación de medios privados, dos de moderación y dos de sesión. En todos los casos venció la espera de redirección al panel después del acceso, antes de probar la función. El fallo se reprodujo al repetir un caso solo. La compilación de Next y la compilación y prueba básica del Worker en Linux pasaron. Quedan por acreditar el recorrido autenticado del Worker actual y los teléfonos físicos.
+
 ### Orden para el lanzamiento
 
 1. Mantener la vista local con datos sintéticos para elegir nombre, revisar el reproductor, el directorio y el modelo VM. La búsqueda precisa de Indecopi del 1 de diciembre no encontró «Vimbral» en las clases vigentes 9, 35, 38, 41 y 42. El buscador fonético sí mostró «Vibra». Falta evaluar similitud, logo y titular antes de registrar una marca o comprar dominios.
