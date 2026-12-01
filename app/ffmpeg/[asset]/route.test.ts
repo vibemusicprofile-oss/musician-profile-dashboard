@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getCloudflareContext } from "@opennextjs/cloudflare"
 import { GET, HEAD } from "./route"
 
-vi.mock("@opennextjs/cloudflare", () => ({
-  getCloudflareContext: vi.fn(),
-}))
-
-const getContext = vi.mocked(getCloudflareContext)
+const getContext = vi.hoisted(() => vi.fn())
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: getContext }))
 const wasm = new Uint8Array([0, 97, 115, 109])
 
 function stream(bytes: Uint8Array): ReadableStream<Uint8Array> {

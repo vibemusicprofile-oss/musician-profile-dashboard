@@ -7,8 +7,9 @@ vi.mock("@supabase/ssr", () => ({ createServerClient: () => ({ rpc: mocks.rpc })
 vi.mock("@/lib/r2", () => ({ r2Client: { send: mocks.send }, R2_BUCKET_NAME: "private-fixture" }))
 vi.mock("@/lib/r2-config", () => ({ subidasR2Configuradas: mocks.configured }))
 vi.mock("@/lib/log", () => ({ logError: vi.fn() }))
-const context = { params: Promise.resolve({ key: ["images", "owner", "test.png"] }) }
-const request = (method = "GET", headers: Record<string, string> = {}) => new NextRequest("http://localhost/api/media/images/owner/test.png", { method, headers })
+const key = ["images", "00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002.png"]
+const context = { params: Promise.resolve({ key }) }
+const request = (method = "GET", headers: Record<string, string> = {}) => new NextRequest(`http://localhost/api/media/${key.join("/")}`, { method, headers })
 const object = () => ({ ContentType: "image/png", ContentLength: 4,
   Body: { transformToWebStream: () => new ReadableStream({ start(c) { c.enqueue(new Uint8Array([1, 2, 3, 4])); c.close() } }) } })
 
