@@ -1,7 +1,7 @@
+- button "Pausar animaciones": Pausar
 - banner:
   - link "Ir al feed principal":
     - /url: /
-    - img
   - text: Editor (3 bloques)
   - link "Volver al feed":
     - /url: /
