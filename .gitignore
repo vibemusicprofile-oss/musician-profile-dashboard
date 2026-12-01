@@ -30,6 +30,7 @@ node_modules
 /test-results/
 /blob-report/
 /.playwright/
+/tests/visual/candidatas/
 
 # Supabase CLI local (contenedores, temporales)
 /supabase/.branches/

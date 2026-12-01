@@ -68,10 +68,12 @@ for (const { ruta, nombre } of PAGINAS) {
 
   test(`${nombre} — captura de píxeles (referencia por plataforma)`, async ({ page }, testInfo) => {
     const referencia = rutaDeReferencia(testInfo.project.name, nombre)
-    test.skip(
-      !existsSync(referencia),
-      `Sin referencia aprobada para ${process.platform}. Generala con: pnpm test:visual:update`
-    )
+    if (process.env.VIBE_VISUAL_CANDIDATAS !== "1") {
+      test.skip(
+        !existsSync(referencia),
+        `Sin referencia aprobada para ${process.platform}. Genera candidatas explícitamente con: pnpm test:visual:update`
+      )
+    }
 
     await page.goto(ruta)
     await page.waitForLoadState("networkidle")
