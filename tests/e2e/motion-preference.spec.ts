@@ -68,6 +68,11 @@ test("la carátula permanece centrada en el vinilo al reproducir una pista fixtu
     body: wav,
   }))
   await page.goto("/")
+  // Este aviso aparece tras hidratar el cliente. La primera interacción
+  // deja que el navegador resuelva el intento inicial de reproducción.
+  const consent = page.getByRole("button", { name: "Solo lo necesario" })
+  await consent.click()
+  await expect(consent).toBeHidden()
 
   const vinyl = page.locator(".vimbral-vinyl-button").first()
   const artwork = vinyl.locator(".vimbral-vinyl-artwork")
