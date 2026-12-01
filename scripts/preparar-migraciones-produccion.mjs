@@ -76,7 +76,11 @@ se vuelve a comprobar dentro de cada transacción.
 Antes de aplicar en una copia aislada con psql, verifica por separado el UUID,
 nombre y organización del proyecto, confirma que el historial termina en 0017,
 que el respaldo de esa copia es restaurable y que no hay otro escritor de
-migraciones. Conserva y revisa el SQL generado. Ejemplo, sólo después de esas
+migraciones. Conserva y revisa el SQL generado. Este lote incluye la migración
+0029, que reconstruye el índice privado de referencias; no registra objetos en
+media_assets, no decide su publicación y no autoriza lecturas históricas. La
+decisión de publicación por obra y el smoke de denegación de medios siguen siendo
+requisitos independientes. Ejemplo, sólo después de esas
 verificaciones:
   node scripts/preparar-migraciones-produccion.mjs --desde 0018 --output .\\migraciones-0018-0074.sql
   psql "$env:VIBE_VERIFIED_COPY_DSN" -X -v ON_ERROR_STOP=1 -f .\\migraciones-0018-0074.sql

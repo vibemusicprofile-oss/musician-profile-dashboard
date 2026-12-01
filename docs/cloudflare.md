@@ -345,9 +345,28 @@ atrás es una migración nueva, no un `down`.
 
 ## 8. Comprobaciones tras el primer despliegue
 
+Antes de cualquier despliegue o reconciliación de contenido histórico, el smoke
+requiere `SMOKE_HISTORIC_MEDIA_URLS`: un JSON con **cada archivo histórico de
+ambos perfiles** como `{profile, url, mediaPath}` (dos etiquetas de perfil
+distintas), tanto de los orígenes R2 como de Supabase Storage. `mediaPath` es su
+ruta exacta `/api/media/...`. El smoke envía
+HEAD anónimo a cada URL original y a su ruta `/api/media`, más una petición por
+el proxy; sólo acepta 401/403/404 sin redirección. Lista vacía, incompleta o sin
+inventario verificable bloquea la acreditación. Reconciliar tamaños, propiedad o referencias
+no autoriza lectura: no habilitar buckets públicos, políticas anónimas, rutas de
+origen ni accesos del proxy para recuperar medios históricos. Cada obra histórica
+requiere decisión expresa de su propietario antes de volver a publicarse; esa
+decisión tampoco habilita acceso directo al origen.
+
 ```bash
-curl -s https://TU-DOMINIO/api/health | jq
+SMOKE_HISTORIC_MEDIA_URLS='[{"profile":"perfil-a","url":"https://origen/URL-historica-1","mediaPath":"/api/media/images/legacy/1.png"},{"profile":"perfil-b","url":"https://origen/URL-historica-2","mediaPath":"/api/media/images/legacy/2.png"}]' node scripts/smoke-staging.mjs https://TU-DOMINIO
 ```
+
+Sustituye el ejemplo por el inventario completo de medios y rutas, usando dos
+etiquetas no sensibles para los perfiles y sin incluir tokens. El comando es un
+bloqueo operativo medible y debe ejecutarse contra cada destino
+desplegado; no se considera aprobado si se omite algún archivo. Para evitar que
+URLs aparezcan en logs de shell, pásalas desde un entorno protegido de ejecución.
 
 Debe responder `estado: "ok"` y una `version` que **no** sea `"desarrollo"`. Si
 dice `"desarrollo"`, el build no recibió `WORKERS_CI_COMMIT_SHA` y no vas a

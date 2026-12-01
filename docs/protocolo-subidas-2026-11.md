@@ -105,6 +105,14 @@ supresión por esta migración. El cierre 2 sigue incompleto: faltan un ejecutor
 sin sesión, una política de retención definida, resolver cachés y URLs antiguas,
 y evidencia remota de almacenamiento.
 
+El drenaje, la reconciliación de tamaño/propiedad y el registro en `media_assets`
+no habilitan lectura anónima ni republicación. Mantener denegados HEAD directos
+en R2 y Supabase Storage y el acceso al proxy para todas las URLs históricas,
+incluso después de reconciliar. Una obra sólo vuelve a publicarse tras decisión
+expresa de su propietario. Antes y después de cada despliegue, ejecutar el smoke
+con la lista completa de URLs históricas de ambos perfiles; el gate exige 401,
+403 o 404 sin redirección en HEAD directo y en el proxy.
+
 ## Transporte R2 y siguiente integración
 
 Para nuevas subidas, firmar `If-None-Match: *`, tipo y longitud. El navegador envía

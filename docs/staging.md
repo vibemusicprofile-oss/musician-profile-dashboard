@@ -201,6 +201,16 @@ variables necesarias al build; `vars` no sustituye ese entorno. No se requiere
 subidas finalizan con rutas `/api/media/`. La corrección de ese requisito y del
 resultado de borrado sin origen histórico sigue pendiente de pruebas finales.
 
+En cualquier promoción, incluidos cambios de reconciliación, el smoke debe
+recibir el inventario completo de URLs históricas de ambos perfiles y ambos
+orígenes mediante `SMOKE_HISTORIC_MEDIA_URLS` (JSON `{profile, url, mediaPath}`,
+con dos etiquetas de perfil distintas). Comprueba
+HEAD anónimo directo a cada URL y ruta `/api/media`, además del proxy; cualquier
+respuesta distinta de 401/403/404 o una redirección falla el gate. Sin inventario completo no hay
+despliegue acreditado. Reconciliar inventario, tamaño o referencias nunca vuelve
+público un archivo ni prueba consentimiento para republicarlo. Exigir decisión
+expresa del propietario por obra antes de incorporarla a una publicación.
+
 ## Preparación y promoción
 
 1. Inventariar recursos reales y capacidad disponible; confirmar aislamiento y
