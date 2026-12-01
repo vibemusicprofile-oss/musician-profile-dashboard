@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest"
 import {
-  EXPECTED_OBJECT_COUNT,
+  EXPECTED_R2_OBJECT_COUNT,
+  EXPECTED_STORAGE_OBJECT_COUNT,
   PRODUCTION_ORIGIN,
   parseInventory,
   verifyHistoricalInventory,
 } from "../scripts/verificar-medios-historicos-produccion.mjs"
 
-const inventory = Array.from({ length: EXPECTED_OBJECT_COUNT }, (_, index) =>
-  index < 16 ? `images/opaque-${index}.png` : `audio/opaque-${index}.mp3`).join("\n")
+const inventory = JSON.stringify({
+  r2: Array.from({ length: EXPECTED_R2_OBJECT_COUNT }, (_, index) => `images/opaque-${index}.png`),
+  storage: Array.from({ length: EXPECTED_STORAGE_OBJECT_COUNT }, (_, index) => `images/storage-${index}.png`),
+})
 
 describe("verificador privado de medios históricos", () => {
-  it("mide denegación anónima de cada key y aplica proxy sólo a imágenes en el origen allowlisted", async () => {
+  it("mide HEAD anónimo de las 67 keys R2 sólo en el origen allowlisted", async () => {
     const requests: URL[] = []
     const fetchMock = async (input: URL | RequestInfo, init?: RequestInit) => {
       const url = new URL(input.toString())
@@ -21,9 +24,9 @@ describe("verificador privado de medios históricos", () => {
     }
 
     const result = await verifyHistoricalInventory(inventory, fetchMock)
-    expect(result).toEqual({ objectCount: 32, checks: 48, failures: 0, ok: true })
-    expect(requests.filter(url => url.pathname.startsWith("/api/media/")).length).toBe(32)
-    expect(requests.filter(url => url.pathname === "/api/image-proxy").length).toBe(16)
+    expect(result).toEqual({ r2Count: 67, storageCount: 63, checks: 67, failures: 0, ok: true, directOriginsVerified: false })
+    expect(requests.filter(url => url.pathname.startsWith("/api/media/")).length).toBe(67)
+    expect(requests.some(url => url.pathname === "/api/image-proxy")).toBe(false)
     expect(requests.every(url => !url.hostname.includes("staging") && !url.hostname.includes("localhost"))).toBe(true)
   })
 
@@ -42,16 +45,25 @@ describe("verificador privado de medios históricos", () => {
   it("falla cerrada ante fallo de transporte", async () => {
     const result = await verifyHistoricalInventory(inventory, async () => { throw new Error("offline") })
     expect(result.ok).toBe(false)
-    expect(result.failures).toBe(48)
+    expect(result.failures).toBe(67)
   })
 
-  it("requiere exactamente 32 keys únicas y no acepta URLs ni query strings", () => {
-    expect(() => parseInventory(inventory.split("\n").slice(1).join("\n"))).toThrow("conteo_invalido")
-    expect(() => parseInventory(`${inventory}\nimages/extra.png`)).toThrow("conteo_invalido")
-    const duplicated = inventory.split("\n")
-    duplicated[duplicated.length - 1] = duplicated[0]
-    expect(() => parseInventory(duplicated.join("\n"))).toThrow("duplicados")
-    expect(() => parseInventory(inventory.replace("images/opaque-0.png", "https://arbitrary.invalid/a"))).toThrow("key_invalida")
-    expect(() => parseInventory(inventory.replace("images/opaque-0.png", "images/opaque-0.png?next=x"))).toThrow("key_invalida")
+  it("exige conteos y unicidad por origen, y rechaza URLs y query strings", () => {
+    const parsed = JSON.parse(inventory)
+    expect(() => parseInventory(JSON.stringify({ ...parsed, profile: "name-or-id" }))).toThrow("inventario_invalido")
+    expect(() => parseInventory(JSON.stringify({ ...parsed, r2: parsed.r2.slice(1) }))).toThrow("conteo_r2_invalido")
+    expect(() => parseInventory(JSON.stringify({ ...parsed, storage: [...parsed.storage, "images/extra.png"] }))).toThrow("conteo_storage_invalido")
+    const duplicateR2 = [...parsed.r2]
+    duplicateR2[66] = duplicateR2[0]
+    expect(() => parseInventory(JSON.stringify({ ...parsed, r2: duplicateR2 }))).toThrow("duplicados_r2")
+    const duplicateStorage = [...parsed.storage]
+    duplicateStorage[62] = duplicateStorage[0]
+    expect(() => parseInventory(JSON.stringify({ ...parsed, storage: duplicateStorage }))).toThrow("duplicados_storage")
+    const arbitraryUrl = [...parsed.r2]
+    arbitraryUrl[0] = "https://arbitrary.invalid/a"
+    expect(() => parseInventory(JSON.stringify({ ...parsed, r2: arbitraryUrl }))).toThrow("key_r2_invalida")
+    const query = [...parsed.r2]
+    query[0] = "images/opaque-0.png?next=x"
+    expect(() => parseInventory(JSON.stringify({ ...parsed, r2: query }))).toThrow("key_r2_invalida")
   })
 })

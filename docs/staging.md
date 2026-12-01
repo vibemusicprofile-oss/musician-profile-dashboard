@@ -204,12 +204,14 @@ resultado de borrado sin origen histórico sigue pendiente de pruebas finales.
 El smoke común de staging no recibe URLs históricas ni inventario privado. El
 verificador `scripts/verificar-medios-historicos-produccion.mjs` está limitado a
 un origen allowlisted de producción y no debe ejecutarse contra staging, CI ni
-otro destino. Lee 32 keys sin atribución por stdin, comprueba HEAD anónimo de
-`/api/media` y el proxy para imágenes, y sólo informa conteos. Es una barrera
-operativa; no cambia permisos ni protege el runtime. Reconciliar inventario,
-tamaño o referencias nunca vuelve público un archivo ni prueba consentimiento
-para republicarlo. Exigir decisión expresa del propietario por obra antes de
-incorporarla a una publicación.
+otro destino. Lee `{r2:[67 keys], storage:[63 keys]}` sin atribución por stdin y
+comprueba HEAD anónimo de `/api/media` para las 67 keys R2. No envía GET, no
+prueba proxy ni orígenes directos; la comprobación HEAD independiente de R2 y
+Storage sigue siendo obligatoria para acreditar el cierre. Es una barrera
+operativa, no protección del runtime. Reconciliar inventario, tamaño o referencias
+nunca vuelve público un archivo ni prueba consentimiento para republicarlo.
+Exigir decisión expresa del propietario por obra antes de incorporarla a una
+publicación.
 
 ## Preparación y promoción
 

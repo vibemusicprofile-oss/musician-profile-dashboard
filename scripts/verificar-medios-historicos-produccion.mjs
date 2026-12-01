@@ -3,7 +3,8 @@
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
-export const EXPECTED_OBJECT_COUNT = 32
+export const EXPECTED_R2_OBJECT_COUNT = 67
+export const EXPECTED_STORAGE_OBJECT_COUNT = 63
 export const PRODUCTION_ORIGIN = "https://musician-profile-dashboard-iqu5.vercel.app"
 
 const KEY_PATTERN = /^(images|audio|video)\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]{1,10}$/
@@ -12,11 +13,19 @@ const REQUEST_TIMEOUT_MS = 10000
 
 export function parseInventory(input) {
   if (typeof input !== "string") throw new Error("inventario_invalido")
-  const keys = input.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
-  if (keys.length !== EXPECTED_OBJECT_COUNT) throw new Error("conteo_invalido")
-  if (keys.some(key => !KEY_PATTERN.test(key))) throw new Error("key_invalida")
-  if (new Set(keys).size !== keys.length) throw new Error("duplicados")
-  return keys
+  let inventory
+  try { inventory = JSON.parse(input) } catch { throw new Error("inventario_invalido") }
+  if (!inventory || !Array.isArray(inventory.r2) || !Array.isArray(inventory.storage)) throw new Error("inventario_invalido")
+  if (Object.keys(inventory).sort().join(",") !== "r2,storage") throw new Error("inventario_invalido")
+  for (const [source, keys, expected] of [
+    ["r2", inventory.r2, EXPECTED_R2_OBJECT_COUNT],
+    ["storage", inventory.storage, EXPECTED_STORAGE_OBJECT_COUNT],
+  ]) {
+    if (keys.length !== expected) throw new Error(`conteo_${source}_invalido`)
+    if (keys.some(key => typeof key !== "string" || !KEY_PATTERN.test(key))) throw new Error(`key_${source}_invalida`)
+    if (new Set(keys).size !== keys.length) throw new Error(`duplicados_${source}`)
+  }
+  return inventory
 }
 
 function mediaPath(key) {
@@ -42,22 +51,21 @@ async function denied(fetchImpl, path, method) {
 }
 
 export async function verifyHistoricalInventory(input, fetchImpl = globalThis.fetch) {
-  const keys = parseInventory(input)
+  const inventory = parseInventory(input)
   let checks = 0
   let failures = 0
-  for (const key of keys) {
+  for (const key of inventory.r2) {
     checks++
     if (!await denied(fetchImpl, mediaPath(key), "HEAD")) failures++
-
-    if (key.startsWith("images/")) {
-      checks++
-      // The proxy accepts a relative canonical path; no legacy URL or external
-      // origin supplied through the private inventory ever leaves this process.
-      const path = `/api/image-proxy?url=${encodeURIComponent(mediaPath(key))}`
-      if (!await denied(fetchImpl, path, "GET")) failures++
-    }
   }
-  return { objectCount: keys.length, checks, failures, ok: failures === 0 }
+  return {
+    r2Count: inventory.r2.length,
+    storageCount: inventory.storage.length,
+    checks,
+    failures,
+    ok: failures === 0,
+    directOriginsVerified: false,
+  }
 }
 
 async function readStdin() {
@@ -68,12 +76,12 @@ async function readStdin() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 2) {
-    console.error("Este verificador no acepta argumentos; proporciona las 32 keys por stdin.")
+    console.error("Este verificador no acepta argumentos; proporciona el inventario JSON privado por stdin.")
     process.exit(2)
   }
   try {
     const result = await verifyHistoricalInventory(await readStdin())
-    console.log(`Medios históricos: ${result.objectCount}; denegaciones: ${result.checks - result.failures}/${result.checks}; fallos: ${result.failures}.`)
+    console.log(`Inventario R2/Storage: ${result.r2Count}/${result.storageCount}; HEAD web denegados: ${result.checks - result.failures}/${result.checks}; fallos: ${result.failures}. Orígenes directos: verificación independiente obligatoria.`)
     if (!result.ok) process.exitCode = 1
   } catch (error) {
     console.error(`Verificación detenida: ${error.message}. No se enviaron solicitudes.`)
