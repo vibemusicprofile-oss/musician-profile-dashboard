@@ -35,16 +35,17 @@ for (const section of [
 ]) {
   test(`${section.name}: recupera resultados vacíos y conserva el filtro al cambiar de sección`, async ({ page }) => {
     const navigation = page.getByRole("navigation", { name: "Secciones de Vibe" })
+    const countAnnouncement = page.getByRole("status").filter({ hasText: /\d+ perfiles? cargados?/ })
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
-    await expect(page.getByRole("status")).toContainText(section.count)
+    await expect(countAnnouncement).toContainText(section.count)
     await page.getByRole("button", { name: section.filter }).filter({ visible: true }).click()
-    await expect(page.getByRole("status")).toContainText("0 perfiles cargados")
+    await expect(countAnnouncement).toContainText("0 perfiles cargados")
     await expect(page.getByRole("heading", { name: "No hay coincidencias para mostrar" })).toBeVisible()
     await navigation.getByRole("button", { name: "Descubrir" }).click()
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
     await expect(page.getByRole("button", { name: section.filter }).filter({ visible: true })).toHaveAttribute("aria-pressed", "true")
     await page.getByRole("button", { name: section.reset, exact: true }).click()
-    await expect(page.getByRole("status")).toContainText(section.count)
+    await expect(countAnnouncement).toContainText(section.count)
     const region = page.getByRole("region", {
       name: section.name === "Servicios" ? "Servicios musicales" : "Productos de artistas",
     })
