@@ -25,6 +25,7 @@ export function AudioReactiveBackground() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-black">
+      <div className="vimbral-layer vimbral-stage-light absolute rounded-full blur-[100px]" />
       <div
         ref={glowRef}
         className="absolute left-1/2 top-1/2 h-[140vmax] w-[140vmax] rounded-full blur-[120px]"

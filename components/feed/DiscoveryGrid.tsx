@@ -55,7 +55,7 @@ export function DiscoveryGrid({
           >
             <Link
               href={`/${p.slug}/tienda`}
-              className="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card/50 p-5 backdrop-blur transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="vimbral-layer vimbral-surface group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card/50 p-5 backdrop-blur transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <div className="flex items-center gap-3">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground text-lg font-bold text-background">

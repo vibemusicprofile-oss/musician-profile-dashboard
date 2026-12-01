@@ -342,7 +342,7 @@ export default function FeedExperience({
       ) : (
         <section aria-labelledby="discovery-title" className="h-dvh overflow-y-auto scroll-pt-48 scroll-pb-52 pb-52 pt-48 lg:scroll-pt-24 lg:pl-72 lg:pt-24">
           <div className="px-4 pb-6 sm:px-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">La comunidad de Vibe</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">La comunidad de Vimbral</p>
             <h1 id="discovery-title" className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {section === "servicios" ? "Servicios musicales" : "Productos de artistas"}
             </h1>

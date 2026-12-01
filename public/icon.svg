@@ -1,14 +1,23 @@
-<svg width="180" height="180" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Monograma Vibe: las mismas 7 barras de ecualizador en v que
-       components/logo.tsx (LogoMark), la marca que se usa en toda la app
-       (panel de edición, feed, login). Fondo negro fijo, barra central roja
-       escarlata como acento — sin variante de esquema de color. -->
-  <rect width="100" height="100" rx="22" fill="#0a0a0a" />
-  <rect x="20.08" y="30.96" width="6.12" height="40.8" rx="3.06" fill="#ffffff" />
-  <rect x="29.26" y="40.48" width="6.12" height="31.28" rx="3.06" fill="#ffffff" />
-  <rect x="38.44" y="50" width="6.12" height="21.76" rx="3.06" fill="#ffffff" />
-  <rect x="46.94" y="58.16" width="6.12" height="13.6" rx="3.06" fill="#F04433" />
-  <rect x="55.44" y="50" width="6.12" height="21.76" rx="3.06" fill="#ffffff" />
-  <rect x="64.62" y="40.48" width="6.12" height="31.28" rx="3.06" fill="#ffffff" />
-  <rect x="73.8" y="30.96" width="6.12" height="40.8" rx="3.06" fill="#ffffff" />
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 112 112" fill="none">
+  <defs>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="matrix(0 112 -112 0 56 0)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b1a1a"/>
+      <stop offset="1" stop-color="#111012"/>
+    </radialGradient>
+    <linearGradient id="coral" x1="16" x2="91" y1="21" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff947d"/>
+      <stop offset=".48" stop-color="#f45b49"/>
+      <stop offset="1" stop-color="#df3d38"/>
+    </linearGradient>
+    <filter id="glow" x="0" y="8" width="112" height="96" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <path id="v" d="M8 20h14l16 36 12-36h14L40 80h-8L8 20Z"/>
+    <path id="m" d="M44 80 58 20h11l13 24 13-24h11v60H92V48L83 65h-3L70 48l-6 32H44Z"/>
+  </defs>
+  <rect width="112" height="112" rx="25" fill="url(#halo)"/>
+  <g opacity=".38" filter="url(#glow)" fill="#f45b49"><use href="#v"/><use href="#m"/></g>
+  <g fill="#781d22" transform="translate(5 6)"><use href="#v"/><use href="#m"/></g>
+  <g fill="url(#coral)" stroke="#ffad96" stroke-linejoin="bevel" stroke-width=".8"><use href="#v"/><use href="#m"/></g>
+  <path d="m11 23 9 0 16 36-4 11L11 23Zm50 0h6l13 24-4 8-15-27Zm30 0h8L83 65h-3l-3-5 16-37Z" fill="#ffd0bd" opacity=".72"/>
 </svg>

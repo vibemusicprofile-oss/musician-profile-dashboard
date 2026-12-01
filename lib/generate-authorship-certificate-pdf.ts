@@ -60,7 +60,7 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
   doc.setFont("helvetica", "normal")
   doc.setFontSize(9)
   doc.setTextColor(120, 120, 120)
-  doc.text("Registro interno de Vibe — huella SHA-256 declarada por el usuario", pageWidth / 2, y, {
+  doc.text("Registro interno de Vimbral — huella SHA-256 declarada por el usuario", pageWidth / 2, y, {
     align: "center",
   })
 
@@ -118,7 +118,7 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
   doc.setFontSize(8)
   doc.setTextColor(130, 130, 130)
   const disclaimer = doc.splitTextToSize(
-    "Esta constancia reproduce una huella declarada y su fecha de registro en Vibe. No acredita identidad, autoría, titularidad, posesión del archivo ni fecha de creación. No es un sellado de tiempo independiente ni un registro ante INDECOPI. El nombre y el título son datos declarados; Vibe no verifica los derechos sobre la obra. Su alcance probatorio requiere evaluación profesional.",
+    "Esta constancia reproduce una huella declarada y su fecha de registro en Vimbral. No acredita identidad, autoría, titularidad, posesión del archivo ni fecha de creación. No es un sellado de tiempo independiente ni un registro ante INDECOPI. El nombre y el título son datos declarados; Vimbral no verifica los derechos sobre la obra. Su alcance probatorio requiere evaluación profesional.",
     pageWidth - margin * 2 - 20
   ) as string[]
   doc.text(disclaimer, pageWidth / 2, y, { align: "center" })

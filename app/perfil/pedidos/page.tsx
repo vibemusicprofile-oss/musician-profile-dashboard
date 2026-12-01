@@ -165,10 +165,10 @@ export default function HistorialPedidosPage() {
   if (unavailable) {
     return <LayoutAdmin><main className="mx-auto max-w-2xl space-y-5 p-4 sm:p-8">
       <h1 className="text-2xl font-bold">Pedidos</h1>
-      <p>El historial de pedidos dentro de Vibe todavía no está disponible.</p>
+      <p>El historial de pedidos dentro de Vimbral todavía no está disponible.</p>
       <div className="space-y-3 rounded-xl border bg-card p-5">
         <h2 className="font-semibold">Compras y reservas mediante enlaces externos</h2>
-        <p className="text-sm text-muted-foreground">Puedes añadir enlaces de compra a tus productos y de reserva a tus servicios. Consulta los pedidos, pagos, cancelaciones y devoluciones en el servicio al que dirige cada enlace; Vibe no los recibe automáticamente.</p>
+        <p className="text-sm text-muted-foreground">Puedes añadir enlaces de compra a tus productos y de reserva a tus servicios. Consulta los pedidos, pagos, cancelaciones y devoluciones en el servicio al que dirige cada enlace; Vimbral no los recibe automáticamente.</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/perfil/admin-merch" className="inline-flex min-h-11 items-center rounded-lg border px-4">Gestionar productos</Link>
           <Link href="/perfil/admin-servicios" className="inline-flex min-h-11 items-center rounded-lg border px-4">Gestionar servicios</Link>

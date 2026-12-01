@@ -36,7 +36,7 @@ export function FeaturedSingleBlock({ data, artistName }: { data: SingleData; ar
 
   const togglePlay = () => {
     if (url) audioEngine.toggle(url, {
-      metadata: { title: data.title || artistName || "Vibe", artist: artistName, artwork: data.cover || undefined },
+      metadata: { title: data.title || artistName || "Vimbral", artist: artistName, artwork: data.cover || undefined },
     });
   };
 

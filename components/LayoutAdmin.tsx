@@ -92,7 +92,7 @@ export default function LayoutAdmin({ children }: { children: React.ReactNode })
     { name: "Gestionar Servicios", href: "/perfil/admin-servicios", icon: Briefcase },
     { name: "Herramientas Legales", href: "/perfil/legal", icon: Scale },
     { name: "Configurar Perfil", href: "/perfil/config", icon: Settings },
-    ...(canOperate ? [{ name: "Administración de Vibe", href: "/admin", icon: Settings }] : []),
+    ...(canOperate ? [{ name: "Administración de Vimbral", href: "/admin", icon: Settings }] : []),
   ];
 
   const cerrarSesion = async () => {

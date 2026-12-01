@@ -16,7 +16,7 @@ export default async function RolesPage() {
   if (!user) redirect("/login?redirect=/admin/roles")
   if (!(await hasPlatformPermission(client, "roles"))) redirect("/admin")
   return <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-    <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de Vibe</Link>
+    <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de Vimbral</Link>
     <header><h1 className="text-3xl font-bold">Permisos del equipo</h1><p className="mt-2 text-muted-foreground">Cada cuenta tiene como máximo un rol administrativo. Cambiarlo sustituye el anterior; retirarlo conserva la cuenta y su contenido.</p></header>
     <RoleManager key={user.id} actorId={user.id} />
   </main>

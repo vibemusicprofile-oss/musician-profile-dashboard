@@ -149,7 +149,7 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
         Constancias de huella digital
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        Consulta la huella SHA-256 declarada de cada pista y su fecha de registro en Vibe.
+        Consulta la huella SHA-256 declarada de cada pista y su fecha de registro en Vimbral.
         Esta constancia no acredita autoría ni titularidad de derechos.
       </p>
 
@@ -206,7 +206,7 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
                     </button>
                     {s === "not-registered" && (
                       <p className="mt-1 text-[10px] italic text-muted-foreground">
-                        Todavía no está registrada. Vuelve a publicar tu perfil para registrar la huella en Vibe.
+                        Todavía no está registrada. Vuelve a publicar tu perfil para registrar la huella en Vimbral.
                       </p>
                     )}
                     {s === "error" && (

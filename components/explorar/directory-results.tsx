@@ -118,7 +118,7 @@ function ProfileCard({ profile }: { profile: DirectoryProfile }) {
   const [imageFailed, setImageFailed] = useState(false)
   const roles = profile.roles.map(roleLabel)
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card/50 p-4">
+    <li className="vimbral-layer vimbral-surface flex flex-col gap-3 rounded-2xl border border-border bg-card/50 p-4">
       <div className="flex items-center gap-3">
         <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-foreground text-lg font-bold text-background">
           {profile.image && !imageFailed

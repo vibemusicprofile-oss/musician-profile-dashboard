@@ -1,7 +1,7 @@
 import { SITE_NAME } from "@/lib/site"
 import { PreferenciaMetricas } from "@/components/legal/preferencia-metricas"
 
-export const metadata = { title: "Política de Cookies — Vibe" }
+export const metadata = { title: `Política de Cookies — ${SITE_NAME}` }
 
 export default function CookiesPage() {
   return (

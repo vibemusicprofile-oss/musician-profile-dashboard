@@ -26,7 +26,7 @@
 - alert
 - region "Consentimiento de analítica":
   - paragraph:
-    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vimbral se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
     - link "Leer la política de cookies":
       - /url: /legal/cookies
     - text: .
