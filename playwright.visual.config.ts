@@ -32,6 +32,7 @@ const envRelleno = {
 }
 
 const ANCHOS = [390, 768, 1024, 1440]
+const snapshotDir = process.env.VIBE_VISUAL_CANDIDATAS === "1" ? "candidatas" : "referencias"
 
 export default defineConfig({
   testDir: "./tests/visual",
@@ -55,7 +56,7 @@ export default defineConfig({
   // tiene que compararse igual en Windows y en el CI de Linux. Quien sí
   // necesita el sufijo de plataforma es la captura de píxeles, y lo lleva en
   // su propio nombre de archivo (ver tests/visual/capture.spec.ts).
-  snapshotPathTemplate: "tests/visual/referencias/{projectName}/{arg}{ext}",
+  snapshotPathTemplate: `tests/visual/${snapshotDir}/{projectName}/{arg}{ext}`,
 
   projects: ANCHOS.map((w) => ({
     name: `w${w}`,

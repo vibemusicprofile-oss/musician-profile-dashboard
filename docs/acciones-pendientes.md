@@ -319,8 +319,11 @@ Cuando lo tengas: `CUOTA_ALMACENAMIENTO_GB=<n>` y
 pnpm test:visual:update
 ```
 
-Revisa cada PNG y versiónalos. **Definen oficialmente "así se ve Vibe"**: hasta
-que existan, un cambio de color o espaciado puede colarse sin que nada lo note.
+El comando sólo genera las 36 candidatas PNG en `tests/visual/candidatas/`; no
+actualiza las instantáneas ARIA ni las referencias aprobadas. Revisa cada imagen
+y copia sólo las aprobadas a la carpeta equivalente de
+`tests/visual/referencias/` antes de versionarlas. Las candidatas se ignoran en
+Git y no cambian el gate ordinario, que omite PNG sin referencia aprobada.
 
 ## 3.3 · El contraste del color de marca — 🧠 Decisión
 
