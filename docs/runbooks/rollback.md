@@ -5,6 +5,28 @@ Basado en §7 del `PLAN_VIBE_EMPRESARIAL.md`. La regla de oro, ya aprendida en
 Por eso las migraciones destructivas van en dos pasos (expandir → contraer): es
 lo que mantiene posible el rollback de código solo.
 
+## Corte inicial de esquema 0017 → 0074
+
+Antes del corte, suspende escrituras de la aplicación y cierra cualquier ruta
+de escritura antigua a R2. Comprueba una copia de seguridad reciente y ensaya
+la restauración completa de la base y de los objetos R2 junto con sus registros
+de propiedad antes de iniciar.
+
+Aplica las migraciones con el generador offline
+`scripts/preparar-migraciones-produccion.mjs`. Revisa el SQL y verifica por
+separado el destino antes de ejecutarlo con `psql`; el generador no se conecta
+ni aplica cambios. Si la corrida se interrumpe, vuelve a comprobar el historial
+y usa `--desde NNNN` con la primera versión que falte. La guarda rechaza
+historiales con huecos o duplicados.
+
+Una vez confirmada una migración, no reviertas el esquema ni vuelvas a abrir
+escritores incompatibles con él. Continúa hacia adelante con una migración
+nueva y un cliente compatible. Restaura sólo si hay corrupción o un fallo
+irreversible y existe una copia íntegra cuya restauración se probó; pausa antes
+todos los escritores, coordina base y R2 desde el mismo punto de recuperación,
+y mantén detenido el tráfico hasta verificar ambas partes. Si no se cumplen
+esas condiciones, no restaures parcialmente: corrige hacia adelante.
+
 ## Tabla de decisión
 
 | Qué falló | Acción | Tiempo |

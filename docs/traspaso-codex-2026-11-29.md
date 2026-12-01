@@ -69,6 +69,22 @@ inicio de `NEXT_TASK.md`.
 vuelve atrás **sólo el código** y las migraciones se quedan: `0072` guarda identidades
 que no se pueden reconstruir.
 
+Para el corte completo `0017` → `0074`, suspende las escrituras y cierra las rutas
+antiguas de escritura a R2 antes de empezar. Exige una copia de seguridad de base y
+R2 con restauración completa ensayada. Genera el SQL offline con
+`scripts/preparar-migraciones-produccion.mjs`; revisa el archivo y confirma el destino
+por separado antes de ejecutarlo con `psql`. Si una corrida se interrumpe, verifica el
+historial y vuelve a generar desde la primera versión ausente con `--desde NNNN`. Cada
+operación comprueba continuidad desde `0000` y registra SQL e historial en la misma
+transacción.
+
+Después de confirmar una migración, mantén detenidos los escritores incompatibles y
+avanza con migraciones nuevas y un cliente compatible. No regreses a un cliente que
+escriba en el formato anterior. Restaura sólo ante corrupción o fallo irreversible,
+con escritores pausados y una copia íntegra ya restaurada y verificada en ensayo;
+base de datos y R2 deben volver al mismo punto. Si no se cumplen esas condiciones,
+corrige hacia adelante y no restaures una parte por separado.
+
 Mientras conviven las dos versiones, el cliente anterior puede guardar comentarios con
 la clave antigua en publicaciones ya republicadas. Hay que acortar esa ventana y
 después ejecutar `supabase/diagnosticos/comentarios_huerfanos.sql`, que sólo lee.
