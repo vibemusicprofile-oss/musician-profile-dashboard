@@ -7,6 +7,7 @@ import {
   PERFIL_FIXTURE,
   PERFIL_SUSPENDIDO,
   PRODUCTO_FIXTURE,
+  PRODUCTO_SIN_SERVICIOS_FIXTURE,
   SERVICIO_FIXTURE,
   SINGLE_FIXTURE,
 } from "./fixtures/seed"
@@ -91,6 +92,45 @@ test("la tienda del artista muestra su catálogo", async ({ page }) => {
   // alternan con un switch, así que el servicio está en el documento pero
   // oculto hasta cambiar de vista. `toBeAttached` cubre las dos.
   await expect(page.getByText(SERVICIO_FIXTURE.title).first()).toBeAttached()
+})
+
+test("la tienda móvil enlaza sus secciones, conserva el cambio al recargar y muestra ambas en escritorio", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/${PERFIL_FIXTURE.username}/tienda#servicios`)
+
+  const productos = page.getByRole("button", { name: "productos", exact: true })
+  const servicios = page.getByRole("button", { name: "servicios", exact: true })
+  const producto = page.getByText(PRODUCTO_FIXTURE.title, { exact: true }).first()
+  const servicio = page.getByText(SERVICIO_FIXTURE.title, { exact: true }).first()
+
+  await expect(servicios).toHaveAttribute("aria-pressed", "true")
+  await expect(servicio).toBeVisible()
+  await expect(producto).not.toBeVisible()
+
+  await productos.focus()
+  await page.keyboard.press("Enter")
+  await expect(page).toHaveURL(`/${PERFIL_FIXTURE.username}/tienda#productos`)
+  await expect(productos).toHaveAttribute("aria-pressed", "true")
+  await expect(productos).toBeFocused()
+  await expect(producto).toBeVisible()
+  await expect(servicio).not.toBeVisible()
+
+  await page.reload()
+  await expect(productos).toHaveAttribute("aria-pressed", "true")
+  await expect(producto).toBeVisible()
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(producto).toBeVisible()
+  await expect(servicio).toBeVisible()
+})
+
+test("la tienda móvil vuelve a la sección disponible cuando el fragmento apunta a una sección vacía", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/${PERFIL_EMBEDS.username}/tienda#servicios`)
+
+  await expect(page.getByText(PRODUCTO_SIN_SERVICIOS_FIXTURE.title, { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(`/${PERFIL_EMBEDS.username}/tienda#productos`)
+  await expect(page.getByRole("group", { name: "Secciones de la tienda" })).toHaveCount(0)
 })
 
 test("una oferta sin enlace propio lleva al perfil del artista", async ({ page }) => {

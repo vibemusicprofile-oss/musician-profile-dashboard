@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
-import { aislarRedExterna, PERFIL_FIXTURE } from "./fixtures/seed"
+import { aislarRedExterna, PERFIL_EMBEDS, PERFIL_FIXTURE, PERFIL_SUSPENDIDO } from "./fixtures/seed"
 
 test.beforeEach(async ({ page }) => {
   await aislarRedExterna(page)
@@ -30,23 +30,31 @@ test("secciones con etiquetas visibles y teclado; vuelve al feed sin perder sus 
 })
 
 for (const section of [
-  { name: "Servicios", filter: /^Producción musical/, reset: "Ver todos los servicios" },
-  { name: "Productos", filter: /^Instrumentos/, reset: "Ver todos los productos" },
+  { name: "Servicios", filter: /^Producción musical/, reset: "Ver todos los servicios", count: "1 perfil cargado" },
+  { name: "Productos", filter: /^Instrumentos/, reset: "Ver todos los productos", count: "2 perfiles cargados" },
 ]) {
   test(`${section.name}: recupera resultados vacíos y conserva el filtro al cambiar de sección`, async ({ page }) => {
     const navigation = page.getByRole("navigation", { name: "Secciones de Vibe" })
+    const countAnnouncement = page.getByRole("status").filter({ hasText: /\d+ perfil(?:es)? cargados?/ })
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
-    await expect(page.getByRole("status")).toContainText("1 perfil cargado")
+    await expect(countAnnouncement).toContainText(section.count)
     await page.getByRole("button", { name: section.filter }).filter({ visible: true }).click()
-    await expect(page.getByRole("status")).toContainText("0 perfiles cargados")
+    await expect(countAnnouncement).toContainText("0 perfiles cargados")
     await expect(page.getByRole("heading", { name: "No hay coincidencias para mostrar" })).toBeVisible()
     await navigation.getByRole("button", { name: "Descubrir" }).click()
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
     await expect(page.getByRole("button", { name: section.filter }).filter({ visible: true })).toHaveAttribute("aria-pressed", "true")
     await page.getByRole("button", { name: section.reset, exact: true }).click()
-    await expect(page.getByRole("status")).toContainText("1 perfil cargado")
-    const card = page.getByRole("region", { name: /Servicios musicales|Productos de artistas/ }).getByRole("link")
-    await expect(card).toHaveAttribute("href", `/${PERFIL_FIXTURE.username}/tienda`)
+    await expect(countAnnouncement).toContainText(section.count)
+    const region = page.getByRole("region", {
+      name: section.name === "Servicios" ? "Servicios musicales" : "Productos de artistas",
+    })
+    await expect(region.locator(`a[href="/${PERFIL_SUSPENDIDO.username}/tienda"]`)).toHaveCount(0)
+    const card = region.locator(`a[href="/${PERFIL_FIXTURE.username}/tienda"]`)
+    await expect(card).toHaveCount(1)
+    if (section.name === "Productos") {
+      await expect(region.locator(`a[href="/${PERFIL_EMBEDS.username}/tienda"]`)).toHaveCount(1)
+    }
     await card.focus()
     await page.keyboard.press("Enter")
     await expect(page).toHaveURL(new RegExp(`/${PERFIL_FIXTURE.username}/tienda$`))

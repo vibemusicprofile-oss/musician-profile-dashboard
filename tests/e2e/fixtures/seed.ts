@@ -101,6 +101,8 @@ export const SINGLE_FIXTURE = fila(
 
 export const PRODUCTO_FIXTURE = fila("products", (f) => f.seller_id === PERFIL_FIXTURE.id) as { title: string }
 
+export const PRODUCTO_SIN_SERVICIOS_FIXTURE = fila("products", (f) => f.seller_id === PERFIL_EMBEDS.id) as { title: string }
+
 export const SERVICIO_FIXTURE = fila("services", (f) => f.profile_id === PERFIL_FIXTURE.id) as { title: string }
 
 export const PISTA_FIXTURE = fila("music_feed", (f) => f.profile_id === PERFIL_FIXTURE.id) as { title: string }
