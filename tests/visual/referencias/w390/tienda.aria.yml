@@ -11,7 +11,9 @@
   - paragraph: Polera de Prueba
   - group: "Detalles del producto : Polera de Prueba"
   - paragraph: /PEN \d+\.\d+/
-  - text: Sin enlace de compra
+  - link "Ver el perfil para consultar por Polera de Prueba":
+    - /url: /artista_prueba
+    - text: Ver perfil
 - alert
 - region "Consentimiento de analítica":
   - paragraph:

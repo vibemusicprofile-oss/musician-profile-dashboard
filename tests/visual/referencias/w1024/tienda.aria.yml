@@ -9,7 +9,9 @@
   - paragraph: Polera de Prueba
   - group: "Detalles del producto : Polera de Prueba"
   - paragraph: /PEN \d+\.\d+/
-  - text: Sin enlace de compra
+  - link "Ver el perfil para consultar por Polera de Prueba":
+    - /url: /artista_prueba
+    - text: Ver perfil
   - paragraph: Trabaja conmigo
   - heading "Servicios" [level=2]
   - text: 1 servicio Clases y mentoría
@@ -17,7 +19,9 @@
   - paragraph: Servicio ficticio del artista de prueba.
   - text: /Online \d+ minutos/
   - paragraph: /PEN \d+\.00por hora/
-  - text: Sin enlace de reserva
+  - link "Ver el perfil para consultar por Clase de Prueba":
+    - /url: /artista_prueba
+    - text: Ver perfil
 - alert
 - region "Consentimiento de analítica":
   - paragraph:

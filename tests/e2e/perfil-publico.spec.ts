@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright"
 import {
   aislarRedExterna,
   HERO_FIXTURE,
+  PERFIL_EMBEDS,
   PERFIL_FIXTURE,
   PERFIL_SUSPENDIDO,
   PRODUCTO_FIXTURE,
@@ -90,6 +91,31 @@ test("la tienda del artista muestra su catálogo", async ({ page }) => {
   // alternan con un switch, así que el servicio está en el documento pero
   // oculto hasta cambiar de vista. `toBeAttached` cubre las dos.
   await expect(page.getByText(SERVICIO_FIXTURE.title).first()).toBeAttached()
+})
+
+test("una oferta sin enlace propio lleva al perfil del artista", async ({ page }) => {
+  await page.goto(`/${PERFIL_FIXTURE.username}/tienda`)
+  const enlace = page.getByRole("link", { name: `Ver el perfil para consultar por ${PRODUCTO_FIXTURE.title}` })
+  await expect(enlace).toHaveAttribute("href", `/${PERFIL_FIXTURE.username}`)
+  expect((await enlace.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+})
+
+test("cada pestaña del perfil tiene su enlace y se conserva al recargar", async ({ page }) => {
+  await page.goto(`/${PERFIL_EMBEDS.username}#publicaciones`)
+  const publicaciones = page.getByRole("button", { name: "Publicaciones", exact: true })
+  await expect(publicaciones).toHaveAttribute("aria-pressed", "true")
+  await page.reload()
+  await expect(publicaciones).toHaveAttribute("aria-pressed", "true")
+
+  const inicio = page.getByRole("button", { name: "Legado", exact: true })
+  await inicio.click()
+  await expect(inicio).toHaveAttribute("aria-pressed", "true")
+  await expect(page).toHaveURL(new RegExp(`/${PERFIL_EMBEDS.username}$`))
+
+  // Un # que no existe abre la primera pestaña.
+  await page.goto("/legal")
+  await page.goto(`/${PERFIL_EMBEDS.username}#no-existe`)
+  await expect(inicio).toHaveAttribute("aria-pressed", "true")
 })
 
 test("un username que no existe devuelve 404 de verdad", async ({ request }) => {

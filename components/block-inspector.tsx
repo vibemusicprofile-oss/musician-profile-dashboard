@@ -11,6 +11,7 @@ import {
   type ProductVariantGroup,
   newProduct,
   newService,
+  groupCategories,
   PRODUCT_CATEGORIES,
   SERVICE_CATEGORIES,
   PRICE_UNITS,
@@ -23,7 +24,7 @@ import { type AudioBitrate } from "@/lib/audio-transcode"
 import { searchPlatformSongs, type PlatformSongResult } from "@/lib/song-search"
 import { createCreditRequest, fetchVerifiedCreditStatus } from "@/lib/credit-requests"
 import { fetchOembedMetadata, detectOembedProvider, type OembedProvider } from "@/lib/oembed"
-import { MUSICIAN_ROLES } from "@/lib/musician-roles"
+import { MUSICIAN_ROLES, ROLE_FAMILIES, rolesOfFamily } from "@/lib/musician-roles"
 import { X, Trash2, Plus, Music, Play, Pause, Disc3, Rocket, ArrowLeft, Search, Move, ImagePlus, Check, AlertCircle } from "lucide-react"
 import { resolveContactChannel, CONTACT_CHANNEL_ICONS, CONTACT_CHANNEL_LABELS } from "@/lib/contact-channel"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -921,13 +922,17 @@ function RoleTagPicker({ value, onChange }: { value: string; onChange: (value: s
           </button>
         </div>
       )}
+      {ROLE_FAMILIES.map((family) => (
+      <div key={family.id} role="group" aria-label={family.label}>
+      <p aria-hidden="true" className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{family.label}</p>
       <div className="flex flex-wrap gap-2">
-        {MUSICIAN_ROLES.map((role) => {
+        {rolesOfFamily(family.id).map((role) => {
           const active = selectedLabels.includes(role.label)
           return (
             <button
               key={role.id}
               type="button"
+              aria-pressed={active}
               title={role.description}
               onClick={() => toggleRole(role.label)}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -941,6 +946,8 @@ function RoleTagPicker({ value, onChange }: { value: string; onChange: (value: s
           )
         })}
       </div>
+      </div>
+      ))}
     </div>
   )
 }
@@ -2503,8 +2510,10 @@ function MerchFields({
                   onChange={(e) => setProduct(i, { category: e.target.value })}
                   className={inputClass}
                 >
-                  {PRODUCT_CATEGORIES.map((c) => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
+                  {groupCategories(PRODUCT_CATEGORIES).map(({ group, items }) => (
+                    <optgroup key={group} label={group}>
+                      {items.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    </optgroup>
                   ))}
                 </select>
               </Field>
@@ -2714,8 +2723,10 @@ function ServiceFields({
                 onChange={(e) => setService(i, { category: e.target.value })}
                 className={inputClass}
               >
-                {SERVICE_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>{c.label}</option>
+                {groupCategories(SERVICE_CATEGORIES).map(({ group, items }) => (
+                  <optgroup key={group} label={group}>
+                    {items.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                  </optgroup>
                 ))}
               </select>
             </Field>

@@ -14,20 +14,18 @@
     - button "Productos"
   - group "Filtrar el feed":
     - button "Para ti" [pressed]
-    - button "Autor"
-    - button "Compositor"
-    - button "Arreglista"
-    - button "Director"
-    - button "Productor"
-    - button "Mezcla"
-    - button "Master"
-    - button "Músico"
+    - button "Creación"
+    - button "Interpretación"
+    - button "Producción y sonido"
+    - button "Dirección y gestión"
+    - button "Visual y digital"
     - button "Grupos"
   - button "Reproducir"
   - text: Pista Publica de Prueba
   - link "Ver perfil de Artista de Prueba":
     - /url: /artista_prueba
     - text: ""
+  - paragraph: Cantante
   - alert: No se pudo reproducir el audio. Comprueba tu conexión y vuelve a intentarlo. Si continúa, el archivo puede no estar disponible.
   - button "Reintentar reproducción"
   - text: /0:\d+/

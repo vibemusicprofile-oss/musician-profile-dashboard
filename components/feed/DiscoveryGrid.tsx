@@ -8,6 +8,8 @@
 import Link from "next/link"
 import { ArrowUpRight, SearchX, Store, Users } from "lucide-react"
 import type { DiscoveryProfile } from "@/lib/feed/discovery"
+import { productCategoryLabel, serviceCategoryLabel } from "@/lib/catalog"
+import { roleLabel } from "@/lib/musician-roles"
 
 export function DiscoveryGrid({
   profiles,
@@ -40,6 +42,7 @@ export function DiscoveryGrid({
     )
   }
 
+  const categoryLabel = kind === "productos" ? productCategoryLabel : serviceCategoryLabel
   const countWord = kind === "productos" ? ["producto", "productos"] : ["servicio", "servicios"]
 
   return (
@@ -76,6 +79,11 @@ export function DiscoveryGrid({
                   <Store className="size-3" />
                   {p.count} {p.count === 1 ? countWord[0] : countWord[1]}
                 </span>
+                {p.categories.slice(0, 3).map((category) => (
+                  <span key={category} className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+                    {categoryLabel(category)}
+                  </span>
+                ))}
               </div>
 
               <span className="mt-auto inline-flex items-center gap-1 pt-1 text-xs font-semibold text-foreground">
@@ -88,20 +96,4 @@ export function DiscoveryGrid({
       })}
     </div>
   )
-}
-
-// Etiqueta corta del rol para las tarjetas (evita depender del label completo).
-const ROLE_LABELS: Record<string, string> = {
-  autores: "Autor",
-  compositores: "Compositor",
-  arreglistas: "Arreglista",
-  directores: "Director",
-  productores: "Productor",
-  mezclas: "Mezcla",
-  masters: "Master",
-  musicos: "Músico",
-}
-
-function roleLabel(id: string): string {
-  return ROLE_LABELS[id] ?? id
 }

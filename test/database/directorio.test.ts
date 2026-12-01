@@ -54,6 +54,27 @@ describe("directorio público", () => {
   }
   const ids = async (filtros: Record<string, unknown>) => (await buscar(filtros)).map(fila => fila.profile_id)
 
+  // 0074: un filtro general incluye sus especialidades, nunca al revés.
+  it("una familia o un rol general incluye sus especialidades", async () => {
+    const dj = await preparar("Wara Ficticia", { roles: ["djs"], ciudad: "Tacna, Perú" })
+    const visual = await preparar("Vito Ficticio", { roles: ["xr-3d"], ciudad: "Piura, Perú" })
+    try {
+      expect(await ids({ p_rol: "musicos" })).toEqual(expect.arrayContaining([dj.profileId, profesora.profileId]))
+      const soloDj = await ids({ p_rol: "djs" })
+      expect(soloDj).toContain(dj.profileId)
+      expect(soloDj).not.toContain(profesora.profileId)
+      const familia = await ids({ p_rol: "familia-visual" })
+      expect(familia).toContain(visual.profileId)
+      expect(familia).not.toContain(dj.profileId)
+      expect(await ids({ p_rol: "familia-inventada" })).toEqual([])
+
+      const inventado = await dj.supabase.from("profiles").update({ musician_roles: ["inventado"] }).eq("id", dj.profileId!)
+      expect(inventado.error?.code).toBe("23514")
+    } finally {
+      await limpiarUsuarios(dj, visual)
+    }
+  })
+
   it("filtra por rol, ciudad sin tildes y género", async () => {
     expect(await ids({ p_rol: "productores", p_ciudad: "lima" })).toContain(productor.profileId)
     expect(await ids({ p_rol: "productores" })).not.toContain(profesora.profileId)

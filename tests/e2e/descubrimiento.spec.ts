@@ -70,6 +70,46 @@ test("las áreas nuevas de descubrimiento pasan axe con contraste y WCAG 2.2 AA"
   expect(warnings).toEqual([])
 })
 
+test("los roles se filtran en dos pasos, también con teclado", async ({ page }) => {
+  const filtro = (name: RegExp) => page.getByRole("button", { name }).filter({ visible: true })
+  // Quien es Cantante aparece en su familia y en Músico, pero no en DJ.
+  await filtro(/^Interpretación/).focus()
+  await page.keyboard.press("Enter")
+  await expect(filtro(/^Interpretación/)).toHaveAttribute("aria-pressed", "true")
+  await expect(filtro(/^Interpretación/)).toBeFocused()
+  await expect(page.getByRole("button", { name: "Reproducir", exact: true }).first()).toBeVisible()
+
+  await filtro(/^Músico/).click()
+  await expect(page.getByRole("button", { name: "Reproducir", exact: true }).first()).toBeVisible()
+
+  await filtro(/^DJ/).click()
+  await expect(page.getByRole("heading", { name: "Todavía no hay contenido de DJ" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Ver todos en el directorio" })).toHaveAttribute("href", "/explorar?rol=djs")
+
+  // Volver a tocar el rol sube a su familia, no al inicio.
+  await filtro(/^DJ/).click()
+  await expect(filtro(/^Interpretación/)).toHaveAttribute("aria-pressed", "true")
+  await filtro(/^(Todo el feed|Volver)/).click()
+  await expect(filtro(/^Visual y digital/)).toBeVisible()
+})
+
+test("el directorio acepta una familia y un rol general", async ({ page }) => {
+  const perfil = page.getByRole("link", { name: "Ver el perfil de Artista de Prueba" })
+  for (const rol of ["familia-interpretacion", "musicos", "cantantes"]) {
+    await page.goto(`/explorar?rol=${rol}`)
+    await expect(page.getByRole("combobox", { name: "Rol" })).toHaveValue(rol)
+    await expect(perfil).toBeVisible()
+  }
+  // La referencia ARIA no incluye las opciones que van dentro de <optgroup>.
+  for (const [campo, grupos, opciones] of [["Rol", 5, 30], ["Servicio", 7, 20]] as const) {
+    const selector = page.getByRole("combobox", { name: campo })
+    await expect(selector.locator("optgroup")).toHaveCount(grupos)
+    await expect(selector.locator("option")).toHaveCount(opciones)
+  }
+  await page.goto("/explorar?rol=djs")
+  await expect(page.getByRole("heading", { name: "No hay coincidencias" })).toBeVisible()
+})
+
 test("en un móvil bajo el disco y los controles quedan debajo de los filtros", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 667 })
   await page.getByRole("button", { name: "Solo lo necesario", exact: true }).click()

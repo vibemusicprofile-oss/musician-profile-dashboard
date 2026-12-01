@@ -60,27 +60,56 @@ export type CatalogService = {
   isFeatured: boolean
 }
 
+// Los ids ya guardados no cambian: sólo se agregan rubros. `group` ordena los
+// selectores y el panel del feed; no se guarda en la base.
 export const PRODUCT_CATEGORIES = [
-  { id: "ropa", label: "Ropa y textil" },
-  { id: "musica-fisica", label: "Música física (vinilos, CDs, casetes)" },
-  { id: "accesorios", label: "Accesorios" },
-  { id: "instrumentos", label: "Instrumentos y equipo" },
-  { id: "arte", label: "Arte y coleccionables" },
-  { id: "digital", label: "Productos digitales (samples, partituras, presets)" },
-  { id: "entradas", label: "Entradas y experiencias" },
-  { id: "otro", label: "Otro" },
+  { id: "musica-fisica", group: "Música", label: "Música física (vinilos, CDs, casetes)" },
+  { id: "musica-digital", group: "Música", label: "Música en descarga" },
+  { id: "beats", group: "Para crear", label: "Beats e instrumentales" },
+  { id: "samples", group: "Para crear", label: "Samples, loops y presets" },
+  { id: "partituras", group: "Para crear", label: "Partituras y cifrados" },
+  { id: "cursos", group: "Para crear", label: "Cursos y material de estudio" },
+  { id: "digital", group: "Para crear", label: "Otros productos digitales" },
+  { id: "instrumentos", group: "Equipo", label: "Instrumentos y equipo" },
+  { id: "accesorios", group: "Equipo", label: "Accesorios" },
+  { id: "ropa", group: "Merch y experiencias", label: "Ropa y textil" },
+  { id: "arte", group: "Merch y experiencias", label: "Arte y coleccionables" },
+  { id: "entradas", group: "Merch y experiencias", label: "Entradas y experiencias" },
+  { id: "otro", group: "Más", label: "Otro" },
 ] as const
 
 export const SERVICE_CATEGORIES = [
-  { id: "clases", label: "Clases y mentoría" },
-  { id: "produccion", label: "Producción musical" },
-  { id: "mezcla-master", label: "Mezcla y masterización" },
-  { id: "composicion", label: "Composición y arreglos" },
-  { id: "sesion", label: "Músico de sesión / grabación" },
-  { id: "shows", label: "Shows en vivo y eventos" },
-  { id: "alquiler", label: "Alquiler de equipo o sala" },
-  { id: "otro", label: "Otro" },
+  { id: "clases", group: "Aprender", label: "Clases y mentoría" },
+  { id: "composicion", group: "Crear", label: "Composición y arreglos" },
+  { id: "letras-toplines", group: "Crear", label: "Letras y toplines" },
+  { id: "beats-medida", group: "Crear", label: "Beats a medida" },
+  { id: "produccion", group: "Grabar y producir", label: "Producción musical" },
+  { id: "grabacion", group: "Grabar y producir", label: "Grabación y edición" },
+  { id: "sesion", group: "Grabar y producir", label: "Músico de sesión / grabación" },
+  { id: "mezcla-master", group: "Grabar y producir", label: "Mezcla y masterización" },
+  { id: "audio-medios", group: "Grabar y producir", label: "Audio para video, juegos y pódcast" },
+  { id: "shows", group: "En vivo", label: "Shows en vivo y eventos" },
+  { id: "sonido-vivo", group: "En vivo", label: "Sonido e iluminación en vivo" },
+  { id: "alquiler", group: "En vivo", label: "Alquiler de equipo o sala" },
+  { id: "diseno", group: "Imagen y digital", label: "Portadas e identidad visual" },
+  { id: "foto-video", group: "Imagen y digital", label: "Foto y videoclips" },
+  { id: "motion-3d", group: "Imagen y digital", label: "Motion, 3D y realidad extendida" },
+  { id: "web", group: "Imagen y digital", label: "Web y experiencias interactivas" },
+  { id: "lanzamiento", group: "Carrera", label: "Lanzamiento y promoción" },
+  { id: "gestion", group: "Carrera", label: "Management y booking" },
+  { id: "otro", group: "Más", label: "Otro" },
 ] as const
+
+/** Agrupa las opciones sin cambiar su orden, para `<optgroup>` y títulos. */
+export function groupCategories<T extends { group: string }>(items: readonly T[]): { group: string; items: T[] }[] {
+  const groups: { group: string; items: T[] }[] = []
+  for (const item of items) {
+    const current = groups.find((entry) => entry.group === item.group)
+    if (current) current.items.push(item)
+    else groups.push({ group: item.group, items: [item] })
+  }
+  return groups
+}
 
 export const PRICE_UNITS = [
   { id: "proyecto", label: "por proyecto" },
@@ -107,7 +136,10 @@ export const DURATION_UNITS = [
 // Categorías de servicio que SÍ tienen un entregable con plazo (producción,
 // mezcla, composición...). Solo en estas se muestra el campo "tiempo de
 // entrega"; en clases, shows en vivo o alquiler no tiene sentido.
-export const DELIVERY_CATEGORIES = ["produccion", "mezcla-master", "composicion", "otro"] as const
+export const DELIVERY_CATEGORIES = [
+  "produccion", "mezcla-master", "composicion", "letras-toplines", "beats-medida", "grabacion",
+  "sesion", "audio-medios", "diseno", "foto-video", "motion-3d", "web", "lanzamiento", "otro",
+] as const
 
 export function productCategoryLabel(id: string): string {
   return PRODUCT_CATEGORIES.find((c) => c.id === id)?.label ?? id

@@ -16,7 +16,7 @@ export type AccentColor = "rojo" | "morado" | "azul" | "verde"
 export const ACCENT_STORAGE_KEY = "amplitude-accent"
 
 export const ACCENT_OPTIONS: { id: AccentColor; label: string; swatch: string; className: string }[] = [
-  { id: "rojo", label: "Rojo neón", swatch: "#ff2440", className: "" },
+  { id: "rojo", label: "Rojo Vibe", swatch: "#f04433", className: "" },
   { id: "morado", label: "Morado eléctrico", swatch: "#a855f7", className: "accent-morado" },
   { id: "azul", label: "Azul eléctrico", swatch: "#3b82f6", className: "accent-azul" },
   { id: "verde", label: "Verde neón", swatch: "#22c55e", className: "accent-verde" },
