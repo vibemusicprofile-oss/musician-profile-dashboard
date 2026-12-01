@@ -552,6 +552,13 @@
   }
 }
 
+@media (min-width: 1024px) {
+  html:has([aria-label="Consentimiento de analítica"]) .vimbral-motion-toggle {
+    top: 4.5rem;
+    bottom: auto;
+  }
+}
+
 @keyframes vimbral-record-spin {
   to { transform: rotateZ(360deg); }
 }
