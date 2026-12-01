@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url"
 
 // Separar sentencias respetando comentarios, identificadores, cadenas y cuerpos
 // dollar-quoted. No confundir un COMMIT dentro de una función con el externo.
-function sentencias(sql) {
+export function analizarSentenciasMigracion(sql) {
   const result = []
   let start = 0, visible = "", i = 0
   while (i < sql.length) {
@@ -59,7 +59,7 @@ export function prepararMigracionStaging(version, name, sql) {
   if (!/^\d{4}$/.test(version) || Number(version) < 1 || !/^[a-z0-9_]+$/.test(name)) {
     throw new Error("Identificador de migración inválido")
   }
-  const statements = sentencias(sql)
+  const statements = analizarSentenciasMigracion(sql)
   const first = statements[0], last = statements.at(-1)
   if (first?.command !== "begin" || last?.command !== "commit" || statements.length < 3) {
     throw new Error("La migración debe tener una única transacción BEGIN/COMMIT explícita")
@@ -81,6 +81,57 @@ begin
 end;
 $vibe_history_guard$;
 ${sql.slice(first.end, last.start)}
+insert into supabase_migrations.schema_migrations(version, name, statements)
+values ('${version}', '${name}', array[${literal(sql)}]);
+commit;
+`
+}
+
+const CONTROL_TRANSACCIONAL = /^(?:begin|start\s+transaction|commit|end|rollback|abort|savepoint|release|prepare\s+transaction|set\s+(?:local\s+)?(?:transaction|standard_conforming_strings))\b/
+
+// Compila una sola operación de producción. El caller debe entregar el SQL
+// leído desde un archivo rastreado e inalterado en HEAD (ver el CLI hermano).
+export function prepararMigracionProduccion(version, name, sql) {
+  if (!/^\d{4}$/.test(version) || !/^[a-z0-9_]+$/.test(name)) {
+    throw new Error("Identificador de migración inválido")
+  }
+  const statements = analizarSentenciasMigracion(sql)
+  const first = statements[0], last = statements.at(-1)
+  let body
+  if (first?.command === "begin" && last?.command === "commit") {
+    if (statements.length < 3) throw new Error("La transacción explícita está vacía")
+    body = sql.slice(first.end, last.start)
+  } else {
+    if (statements.length === 0 || statements.some(item => CONTROL_TRANSACCIONAL.test(item.command))) {
+      throw new Error("SQL vacío o con control de transacción no permitido")
+    }
+    body = sql
+  }
+  if (statements.some((item, index) =>
+    (index !== 0 || first?.command !== "begin") && CONTROL_TRANSACCIONAL.test(item.command) &&
+      !(index === statements.length - 1 && item.command === "commit")
+  )) throw new Error("Control de transacción interno no permitido")
+
+  const previous = String(Number(version) - 1).padStart(4, "0")
+  const expectedCount = Number(version)
+  const literal = value => "'" + value.replaceAll("'", "''") + "'"
+  return `begin;
+set local lock_timeout = '5s';
+set local standard_conforming_strings = on;
+select pg_advisory_xact_lock(hashtextextended('vibe/production/migrations', 0));
+do $vibe_history_guard$
+begin
+  if (select count(*) <> ${expectedCount}
+      or count(distinct version) <> count(*)
+      or count(*) filter (where version !~ '^[0-9]{4}$') <> 0
+      or min(version) is distinct from '0000'
+      or max(version) is distinct from '${previous}'
+      from supabase_migrations.schema_migrations) then
+    raise exception 'Historial de producción cambiado; no se aplica ${version}';
+  end if;
+end;
+$vibe_history_guard$;
+${body}
 insert into supabase_migrations.schema_migrations(version, name, statements)
 values ('${version}', '${name}', array[${literal(sql)}]);
 commit;
