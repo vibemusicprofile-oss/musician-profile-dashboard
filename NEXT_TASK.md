@@ -1,4 +1,20 @@
-## Estado vigente — auditoría del 27 de noviembre desarrollada (2026-11-29)
+## Revisión privada del 1 de diciembre de 2026
+
+La entrega anterior está guardada en Git. El PR 34 pasó sus seis controles sobre `7d7aabb`. La rama local `codex/vimbral-revision-privada` añade la propuesta de marca Vimbral, el monograma VM tridimensional, las superficies interactivas y el control persistente de movimiento. El repositorio remoto es público. La vista de revisión utiliza una pista sintetizada y una carátula creada para la demostración.
+
+Producción responde en la portada, el perfil comprobado y el estado de salud. Conserva la base en `0017`. Staging está activo en `0074` con cero perfiles y cuentas. La copia cifrada de la base y ambos inventarios de medios se restauró en aislamiento. Una referencia histórica ya faltaba en su origen antes del cierre. El inventario privado y el comprobante quedan fuera de Git.
+
+Los dos orígenes de medios están cerrados. La aplicación candidata exige una sesión con propiedad verificada para entregar cualquier archivo anterior al formato de carga con dos UUID. Los enlaces publicados dentro de un perfil no autorizan la difusión. Repetir el cotejo del inventario completo luego de cualquier cambio de permisos, versión de la aplicación o conciliación de filas.
+
+### Orden para el lanzamiento
+
+1. Mantener la vista local con datos sintéticos para elegir nombre, revisar el reproductor, el directorio y el modelo VM. La búsqueda precisa de Indecopi del 1 de diciembre no encontró «Vimbral» en las clases vigentes 9, 35, 38, 41 y 42. El buscador fonético sí mostró «Vibra». Falta evaluar similitud, logo y titular antes de registrar una marca o comprar dominios.
+2. Cerrar las pruebas de editor, moderación, reportes, subidas y privacidad con cuentas ficticias. Comprobar iPhone y Android físicos, reproducción en pantalla bloqueada, conexión lenta, teclado y movimiento reducido. Las comparaciones visuales de píxeles requieren aprobación humana.
+3. Ensayar la versión completa en staging con acceso restringido, exclusivamente con material ficticio. Verificar que un visitante y otra cuenta no acceden a los medios protegidos ni mediante un enlace antiguo. Validar bloqueo efectivo de escrituras y recuperación con los controles administrativos antes de programar la ventana.
+4. En la ventana aprobada, bloquear escrituras, tomar la copia final, comprobar integridad y aplicar las migraciones en orden. Retirar la versión antigua antes de permitir escrituras sobre el esquema nuevo. Validar portada, salud, perfil, protección de medios y una subida sintética en el mismo despliegue. Una vuelta atrás debe usar una versión compatible con el nuevo esquema.
+5. Antes del piloto, fijar titular, canal de soporte y textos legales. Probar con participantes que autoricen expresamente usar su material. Medir búsqueda, llegada al perfil y reproducción con consentimiento. Evaluar búsqueda semántica cuando las búsquedas reales muestren qué consultas fallan; usar WebCodecs sólo tras comparar tiempos de conversión y compatibilidad en los teléfonos del piloto.
+
+## Historial de la auditoría del 27 de noviembre (2026-11-29)
 
 Rama `claude/vibe-music-audit-e0a811` sobre `71ec3dd`, con los cambios **sin commit**.
 Nada desplegado ni migrado en remoto. Detalle, orden de despliegue y trabajo pendiente:
