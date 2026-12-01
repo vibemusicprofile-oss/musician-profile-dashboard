@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { prepararMigracionStaging } from "../scripts/preparar-migracion-staging.mjs"
+import { prepararMigracionProduccion, prepararMigracionStaging } from "../scripts/preparar-migracion-staging.mjs"
+import { prepararLoteProduccion } from "../scripts/preparar-migraciones-produccion.mjs"
 
 describe("preparación cerrada de migraciones de staging", () => {
   it("acepta comentarios, cadenas y funciones con palabras de transacción", () => {
@@ -30,5 +31,36 @@ COMMIT; -- comentario final`
     expect(() => prepararMigracionStaging("71", "ejemplo", "begin; select 1; commit;")).toThrow()
     expect(() => prepararMigracionStaging("0000", "ejemplo", "begin; select 1; commit;")).toThrow()
     expect(() => prepararMigracionStaging("0071", "nombre'; --", "begin; select 1; commit;")).toThrow()
+  })
+})
+
+describe("preparación offline de migraciones de producción", () => {
+  it("envuelve una migración histórica sin transacción en una operación guardada", () => {
+    const sql = prepararMigracionProduccion("0018", "historica", "create table ejemplo(id int);\n")
+    expect(sql.match(/^begin;$/gm)).toHaveLength(1)
+    expect(sql.match(/^commit;$/gm)).toHaveLength(1)
+    expect(sql).toContain("set local lock_timeout = '5s';")
+    expect(sql).toContain("pg_advisory_xact_lock")
+    expect(sql).toContain("distinct from '0017'")
+    expect(sql).toContain("values ('0018', 'historica', array['create table ejemplo(id int);\n'])")
+  })
+
+  it("conserva una envoltura existente y rechaza control transaccional interno", () => {
+    const sql = prepararMigracionProduccion("0018", "envoltura", "begin; select 1; commit;")
+    expect(sql.match(/^begin;$/gm)).toHaveLength(1)
+    expect(sql).toContain("select 1;")
+    expect(() => prepararMigracionProduccion("0018", "salida", "create table x(id int); commit;" )).toThrow()
+    expect(() => prepararMigracionProduccion("0018", "salto", "begin; savepoint x; commit;" )).toThrow()
+  })
+
+  it("exige exactamente las 57 versiones consecutivas en orden", () => {
+    const migrations = Array.from({ length: 57 }, (_, index) => ({
+      version: String(index + 18).padStart(4, "0"), name: `m_${index}`, sql: "select 1;",
+    }))
+    const batch = prepararLoteProduccion(migrations)
+    expect(batch.match(/^\\echo Aplicando /gm)).toHaveLength(57)
+    expect(batch.match(/^begin;$/gm)).toHaveLength(57)
+    expect(() => prepararLoteProduccion(migrations.slice(1))).toThrow()
+    expect(() => prepararLoteProduccion([migrations[1], migrations[0], ...migrations.slice(2)])).toThrow()
   })
 })

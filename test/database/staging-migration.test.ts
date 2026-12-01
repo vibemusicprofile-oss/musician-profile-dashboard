@@ -4,7 +4,7 @@ import { execFile, execFileSync } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { promisify } from "node:util"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
-import { prepararMigracionStaging } from "../../scripts/preparar-migracion-staging.mjs"
+import { prepararMigracionProduccion, prepararMigracionStaging } from "../../scripts/preparar-migracion-staging.mjs"
 
 const exec = promisify(execFile)
 const container = "supabase_db_vibe"
@@ -60,6 +60,15 @@ describe("migración e historial atómicos en Postgres", () => {
 
   it("deshace todo y no registra una migración con fallo SQL", () => {
     expect(() => sql(prepararMigracionStaging("0001", "fallida", "begin; create table migration_probe(value text); select 1 / 0; commit;"))).toThrow()
+    expect(sql("select to_regclass('migration_probe') is null")).toBe("t")
+    expect(sql("select max(version) from supabase_migrations.schema_migrations")).toBe("0000")
+  })
+
+  it("producción también revierte DDL e historial juntos si una migración raw falla", () => {
+    const prepared = prepararMigracionProduccion(
+      "0001", "fallida_produccion", "create table migration_probe(value text); select 1 / 0;",
+    )
+    expect(() => sql(prepared)).toThrow()
     expect(sql("select to_regclass('migration_probe') is null")).toBe("t")
     expect(sql("select max(version) from supabase_migrations.schema_migrations")).toBe("0000")
   })
