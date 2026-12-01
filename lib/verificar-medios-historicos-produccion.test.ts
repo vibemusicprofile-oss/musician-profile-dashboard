@@ -13,6 +13,14 @@ const inventory = JSON.stringify({
 })
 
 describe("verificador privado de medios históricos", () => {
+  it("admite rutas de Storage anteriores al esquema de R2 y rechaza URLs", () => {
+    const parsed = JSON.parse(inventory)
+    parsed.storage[0] = "sesiones de muestra/Toma (1).wav"
+    expect(parseInventory(JSON.stringify(parsed)).storage[0]).toBe(parsed.storage[0])
+    parsed.storage[0] = "https://example.invalid/material"
+    expect(() => parseInventory(JSON.stringify(parsed))).toThrow("key_storage_invalida")
+  })
+
   it("mide HEAD anónimo de las 67 keys R2 sólo en el origen allowlisted", async () => {
     const requests: URL[] = []
     const fetchMock = async (input: URL | RequestInfo, init?: RequestInit) => {

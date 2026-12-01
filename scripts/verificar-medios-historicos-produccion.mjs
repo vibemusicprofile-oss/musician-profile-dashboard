@@ -22,7 +22,13 @@ export function parseInventory(input) {
     ["storage", inventory.storage, EXPECTED_STORAGE_OBJECT_COUNT],
   ]) {
     if (keys.length !== expected) throw new Error(`conteo_${source}_invalido`)
-    if (keys.some(key => typeof key !== "string" || !KEY_PATTERN.test(key))) throw new Error(`key_${source}_invalida`)
+    // Storage admite rutas anteriores al esquema de R2. Sus nombres se cotejan
+    // localmente y nunca se incorporan a las peticiones de este verificador.
+    if (keys.some(key => typeof key !== "string" || !key.trim() || key.length > 1024 ||
+      (source === "r2" ? !KEY_PATTERN.test(key) :
+        /[:?#\\]/u.test(key) || key.split("/").some(part => !part || part === "." || part === "..")))) {
+      throw new Error(`key_${source}_invalida`)
+    }
     if (new Set(keys).size !== keys.length) throw new Error(`duplicados_${source}`)
   }
   return inventory
