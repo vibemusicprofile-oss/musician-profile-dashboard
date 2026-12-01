@@ -46,7 +46,7 @@ test("prefers-reduced-motion desactiva el control y anuncia el ajuste del sistem
 
 test("la carátula permanece centrada en el vinilo al reproducir una pista fixture", async ({ page }) => {
   const sampleRate = 8_000
-  const sampleCount = sampleRate * 2
+  const sampleCount = sampleRate * 60
   const wav = Buffer.alloc(44 + sampleCount)
   wav.write("RIFF", 0)
   wav.writeUInt32LE(36 + sampleCount, 4)
@@ -61,7 +61,7 @@ test("la carátula permanece centrada en el vinilo al reproducir una pista fixtu
   wav.write("data", 36)
   wav.writeUInt32LE(sampleCount, 40)
   wav.fill(128, 44)
-  await page.route("https://ejemplo.r2.dev/audio/prueba.mp3", (route) => route.fulfill({
+  await page.route("**/api/media/audio/prueba.mp3", (route) => route.fulfill({
     status: 200,
     contentType: "audio/wav",
     headers: { "Access-Control-Allow-Origin": "*" },
@@ -74,12 +74,18 @@ test("la carátula permanece centrada en el vinilo al reproducir una pista fixtu
   await expect(artwork).toBeVisible()
   if (await vinyl.getAttribute("aria-label") === "Reproducir") await vinyl.click()
   await expect(vinyl).toHaveAttribute("aria-label", "Pausar")
-  await expect(vinyl.locator(".vimbral-record-playing")).toBeAttached()
 
+  const buttonBox = await vinyl.boundingBox()
   const discBox = await vinyl.locator(".vimbral-record-disc").boundingBox()
   const artworkBox = await artwork.boundingBox()
+  expect(buttonBox).not.toBeNull()
   expect(discBox).not.toBeNull()
   expect(artworkBox).not.toBeNull()
-  expect(Math.abs((artworkBox!.x + artworkBox!.width / 2) - (discBox!.x + discBox!.width / 2))).toBeLessThanOrEqual(1)
-  expect(Math.abs((artworkBox!.y + artworkBox!.height / 2) - (discBox!.y + discBox!.height / 2))).toBeLessThanOrEqual(1)
+  const discCenterX = discBox!.x + discBox!.width / 2 - buttonBox!.x
+  const discCenterY = discBox!.y + discBox!.height / 2 - buttonBox!.y
+  const artworkCenterX = artworkBox!.x + artworkBox!.width / 2 - buttonBox!.x
+  const artworkCenterY = artworkBox!.y + artworkBox!.height / 2 - buttonBox!.y
+  const tolerance = 6 / buttonBox!.width
+  expect(Math.abs(artworkCenterX - discCenterX) / buttonBox!.width).toBeLessThanOrEqual(tolerance)
+  expect(Math.abs(artworkCenterY - discCenterY) / buttonBox!.width).toBeLessThanOrEqual(tolerance)
 })

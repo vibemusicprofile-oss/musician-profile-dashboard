@@ -1,3 +1,4 @@
+- button "Pausar animaciones"
 - main:
   - link "Ir al feed principal":
     - /url: /

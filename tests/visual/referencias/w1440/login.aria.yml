@@ -1,9 +1,9 @@
+- button "Pausar animaciones"
 - link "Volver al feed":
   - /url: /
 - banner:
   - link "Ir al feed principal":
     - /url: /
-    - img
   - heading "Bienvenido a Vimbral" [level=1]
   - paragraph: Ingresa para gestionar tu música y productos.
 - text: Correo Electrónico
