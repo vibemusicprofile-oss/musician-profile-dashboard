@@ -35,7 +35,7 @@ for (const section of [
 ]) {
   test(`${section.name}: recupera resultados vacíos y conserva el filtro al cambiar de sección`, async ({ page }) => {
     const navigation = page.getByRole("navigation", { name: "Secciones de Vibe" })
-    const countAnnouncement = page.getByRole("status").filter({ hasText: /\d+ perfiles? cargados?/ })
+    const countAnnouncement = page.getByRole("status").filter({ hasText: /\d+ perfil(?:es)? cargados?/ })
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
     await expect(countAnnouncement).toContainText(section.count)
     await page.getByRole("button", { name: section.filter }).filter({ visible: true }).click()
