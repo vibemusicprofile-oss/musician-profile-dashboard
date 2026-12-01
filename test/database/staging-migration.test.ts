@@ -73,6 +73,34 @@ describe("migración e historial atómicos en Postgres", () => {
     expect(sql("select max(version) from supabase_migrations.schema_migrations")).toBe("0000")
   })
 
+  it("permite reanudar después de un historial continuo y registra sólo la siguiente", () => {
+    sql(`insert into supabase_migrations.schema_migrations
+      select lpad(n::text, 4, '0'), 'previa', array['previa']
+      from generate_series(1, 59) as n`)
+    sql(prepararMigracionProduccion("0060", "reintento", "create table migration_probe(value text);"))
+    expect(sql("select count(*) from supabase_migrations.schema_migrations")).toBe("61")
+    expect(sql("select max(version) from supabase_migrations.schema_migrations")).toBe("0060")
+    expect(sql("select to_regclass('migration_probe') is not null")).toBe("t")
+  })
+
+  it("rechaza reanudar ante huecos o versiones duplicadas en el historial", () => {
+    sql(`insert into supabase_migrations.schema_migrations
+      select lpad(n::text, 4, '0'), 'previa', array['previa']
+      from generate_series(1, 57) as n;
+      insert into supabase_migrations.schema_migrations values ('0059', 'previa', array['previa']);`)
+    const next = prepararMigracionProduccion("0060", "no_continua", "create table migration_probe(value text);")
+    expect(() => sql(next)).toThrow()
+    expect(sql("select to_regclass('migration_probe') is null")).toBe("t")
+
+    sql("truncate supabase_migrations.schema_migrations; insert into supabase_migrations.schema_migrations values ('0000', 'baseline', array['baseline']);")
+    sql(`insert into supabase_migrations.schema_migrations
+      select lpad(n::text, 4, '0'), 'previa', array['previa']
+      from generate_series(1, 59) as n`)
+    sql("alter table supabase_migrations.schema_migrations drop constraint schema_migrations_pkey; insert into supabase_migrations.schema_migrations values ('0059', 'duplicada', array['duplicada']);")
+    expect(() => sql(next)).toThrow()
+    expect(sql("select to_regclass('migration_probe') is null")).toBe("t")
+  })
+
   it("rechaza una versión fuera de orden antes de modificar el esquema", () => {
     expect(() => sql(prepararMigracionStaging("0002", "adelantada", "begin; create table migration_probe(value text); commit;"))).toThrow()
     expect(sql("select to_regclass('migration_probe') is null")).toBe("t")

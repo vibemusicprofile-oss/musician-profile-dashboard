@@ -113,6 +113,7 @@ export function prepararMigracionProduccion(version, name, sql) {
   )) throw new Error("Control de transacción interno no permitido")
 
   const previous = String(Number(version) - 1).padStart(4, "0")
+  const expectedCount = Number(version)
   const literal = value => "'" + value.replaceAll("'", "''") + "'"
   return `begin;
 set local lock_timeout = '5s';
@@ -120,7 +121,12 @@ set local standard_conforming_strings = on;
 select pg_advisory_xact_lock(hashtextextended('vibe/production/migrations', 0));
 do $vibe_history_guard$
 begin
-  if (select max(version) from supabase_migrations.schema_migrations) is distinct from '${previous}' then
+  if (select count(*) <> ${expectedCount}
+      or count(distinct version) <> count(*)
+      or count(*) filter (where version !~ '^[0-9]{4}$') <> 0
+      or min(version) is distinct from '0000'
+      or max(version) is distinct from '${previous}'
+      from supabase_migrations.schema_migrations) then
     raise exception 'Historial de producción cambiado; no se aplica ${version}';
   end if;
 end;

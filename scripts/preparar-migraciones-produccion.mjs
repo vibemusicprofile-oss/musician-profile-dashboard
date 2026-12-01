@@ -41,34 +41,44 @@ function controlledMigrations() {
   })
 }
 
-export function prepararLoteProduccion(migrations) {
+export function prepararLoteProduccion(migrations, desde = "0018") {
   if (migrations.length !== LAST - FIRST + 1) throw new Error("Se requieren exactamente 57 migraciones")
+  if (!/^\d{4}$/.test(desde) || Number(desde) < FIRST || Number(desde) > LAST) {
+    throw new Error("--desde debe ser una versión entre 0018 y 0074")
+  }
   let output = "\\set ON_ERROR_STOP on\n"
   for (let index = 0; index < migrations.length; index++) {
     const migration = migrations[index]
     const expectedVersion = String(FIRST + index).padStart(4, "0")
     if (migration.version !== expectedVersion) throw new Error(`Orden discontinuo: se esperaba ${expectedVersion}`)
-    output += `\\echo Aplicando ${migration.version}_${migration.name}\n`
-    output += prepararMigracionProduccion(migration.version, migration.name, migration.sql)
+    // Analiza las 57 fuentes en cada corrida, incluso las anteriores al reinicio.
+    const prepared = prepararMigracionProduccion(migration.version, migration.name, migration.sql)
+    if (Number(migration.version) >= Number(desde)) {
+      output += `\\echo Aplicando ${migration.version}_${migration.name}\n`
+      output += prepared
+    }
   }
   return output
 }
 
 function usage() {
-  return `Uso: node scripts/preparar-migraciones-produccion.mjs [--output archivo.sql]
+  return `Uso: node scripts/preparar-migraciones-produccion.mjs [--desde NNNN] [--output archivo.sql]
 
 Prepara, sin conexión ni credenciales, las migraciones controladas 0018–0074.
 Requiere que los SQL de migración locales coincidan con HEAD. Cada migración
 tiene su propia transacción, lock_timeout de 5 segundos, lock asesor y guarda
-que exige que el historial termine en la versión anterior. Ante error, esa
-migración y su fila de historial se revierten; psql se detiene.
+que exige un historial sin duplicados ni huecos desde 0000 hasta la versión
+anterior. Ante error, esa migración y su fila de historial se revierten;
+psql se detiene. Tras una interrupción, --desde NNNN genera sólo esa versión
+y las siguientes; las 57 fuentes siguen validándose y el historial continuo
+se vuelve a comprobar dentro de cada transacción.
 
 Antes de aplicar en una copia aislada con psql, verifica por separado el UUID,
 nombre y organización del proyecto, confirma que el historial termina en 0017,
 que el respaldo de esa copia es restaurable y que no hay otro escritor de
 migraciones. Conserva y revisa el SQL generado. Ejemplo, sólo después de esas
 verificaciones:
-  node scripts/preparar-migraciones-produccion.mjs --output .\\migraciones-0018-0074.sql
+  node scripts/preparar-migraciones-produccion.mjs --desde 0018 --output .\\migraciones-0018-0074.sql
   psql "$env:VIBE_VERIFIED_COPY_DSN" -X -v ON_ERROR_STOP=1 -f .\\migraciones-0018-0074.sql
 
 La herramienta nunca conecta, consulta destinos, realiza respaldos ni aplica SQL.`
@@ -79,12 +89,18 @@ if (process.argv[1] && resolve(process.argv[1]) === scriptPath) {
   if (args.includes("--help") || args.includes("-h")) {
     process.stdout.write(usage() + "\n")
   } else {
-    let outputFile
-    if (args.length) {
-      if (args.length !== 2 || args[0] !== "--output") throw new Error(usage())
-      outputFile = resolve(args[1])
+    let outputFile, desde = "0018", desdeDefinido = false
+    for (let index = 0; index < args.length; index++) {
+      if (args[index] === "--output" && !outputFile && args[index + 1]) {
+        outputFile = resolve(args[++index])
+      } else if (args[index] === "--desde" && !desdeDefinido && args[index + 1]) {
+        desde = args[++index]
+        desdeDefinido = true
+      } else {
+        throw new Error(usage())
+      }
     }
-    const sql = prepararLoteProduccion(controlledMigrations())
+    const sql = prepararLoteProduccion(controlledMigrations(), desde)
     if (outputFile) writeFileSync(outputFile, sql, { encoding: "utf8", flag: "wx" })
     else process.stdout.write(sql)
   }
