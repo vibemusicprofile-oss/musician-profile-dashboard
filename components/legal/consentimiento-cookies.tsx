@@ -95,7 +95,7 @@ export function ConsentimientoCookies() {
       >
         <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Usamos métricas de uso anónimas y agregadas para saber qué partes de Vimbral se usan. No hay
+            Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe Matiz se usan. No hay
             publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.{" "}
             <Link href="/legal/cookies" className="underline underline-offset-2 hover:text-foreground">
               Leer la política de cookies

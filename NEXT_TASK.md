@@ -1,4 +1,8 @@
-## Portada publicada en la cuenta de Vibe
+## Vibe Matiz — entrada al feed
+
+La raíz de Cloudflare redirige al feed existente mediante una regla 302. La biblioteca privada se mantiene en /biblioteca. El nombre en el feed alojado en Vercel depende del despliegue de la aplicación.
+
+## Despliegue anterior de la portada
 
 La dirección pública es https://vibe.vibemusicprofile.workers.dev. Sirve la portada tridimensional y la biblioteca de Storage con Workers Static Assets. El registro, el panel y el feed todavía enlazan a la aplicación existente durante el traslado. Este despliegue carece de credenciales administrativas, bindings de R2 y capacidad para escribir en los archivos. La biblioteca mantiene la sesión en memoria y accede a Storage directamente con la sesión del propietario.
 

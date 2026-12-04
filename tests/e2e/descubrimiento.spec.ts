@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test("secciones con etiquetas visibles y teclado; vuelve al feed sin perder sus capacidades", async ({ page }) => {
-  const navigation = page.getByRole("navigation", { name: "Secciones de Vimbral" })
+  const navigation = page.getByRole("navigation", { name: "Secciones de Vibe Matiz" })
   const services = navigation.getByRole("button", { name: "Servicios", exact: true })
   await expect(services).toHaveText("Servicios")
   await services.focus()
@@ -41,7 +41,7 @@ for (const section of [
   { name: "Productos", filter: /^Instrumentos/, reset: "Ver todos los productos", count: "2 perfiles cargados" },
 ]) {
   test(`${section.name}: recupera resultados vacíos y conserva el filtro al cambiar de sección`, async ({ page }) => {
-    const navigation = page.getByRole("navigation", { name: "Secciones de Vimbral" })
+    const navigation = page.getByRole("navigation", { name: "Secciones de Vibe Matiz" })
     const countAnnouncement = page.getByRole("status").filter({ hasText: /\d+ perfil(?:es)? cargados?/ })
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
     await expect(countAnnouncement).toContainText(section.count)
@@ -73,9 +73,9 @@ test("las áreas nuevas de descubrimiento pasan axe con contraste y WCAG 2.2 AA"
   page.on("pageerror", (error) => warnings.push(error.message))
   page.on("console", (message) => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()) })
   for (const name of ["Servicios", "Productos"]) {
-    await page.getByRole("navigation", { name: "Secciones de Vimbral" }).getByRole("button", { name, exact: true }).click()
+    await page.getByRole("navigation", { name: "Secciones de Vibe Matiz" }).getByRole("button", { name, exact: true }).click()
     const { violations } = await new AxeBuilder({ page })
-      .include('nav[aria-label="Secciones de Vimbral"]')
+      .include('nav[aria-label="Secciones de Vibe Matiz"]')
       .include('[aria-label="Filtrar el feed"]')
       .include('[aria-labelledby="discovery-title"]')
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

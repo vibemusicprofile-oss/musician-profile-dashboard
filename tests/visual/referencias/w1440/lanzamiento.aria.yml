@@ -10,8 +10,8 @@
       - listitem:
         - link "Spotify":
           - /url: https://open.spotify.com/track/prueba
-  - region "Escuchar en Vimbral":
-    - heading "Escuchar en Vimbral" [level=2]
+  - region "Escuchar en Vibe Matiz":
+    - heading "Escuchar en Vibe Matiz" [level=2]
     - list:
       - listitem:
         - button "Reproducir Cancion de Prueba"
@@ -20,7 +20,7 @@
 - alert
 - region "Consentimiento de analítica":
   - paragraph:
-    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vimbral se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe Matiz se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
     - link "Leer la política de cookies":
       - /url: /legal/cookies
     - text: .

@@ -54,46 +54,45 @@
 
   /* Negro escenario: el mismo fondo del ícono. Cada nivel sube un paso para
      que las tarjetas se distingan sin depender de sombras. */
-  --background: #0a0a0a;
-  --foreground: #f6f3ef;
+  --background: oklch(0.09 0.002 60);
+  --foreground: oklch(0.96 0.004 80);
 
-  --card: #151413;
-  --card-foreground: #f6f3ef;
-  --popover: #1a1918;
-  --popover-foreground: #f6f3ef;
+  --card: oklch(0.13 0.004 60);
+  --card-foreground: oklch(0.96 0.004 80);
+  --popover: oklch(0.12 0.004 60);
+  --popover-foreground: oklch(0.96 0.004 80);
 
-  /* Rojo del ícono (#f04433). El texto encima es oscuro: con blanco quedaba en
-     3,9:1 y no llegaba a AA. lib/theme-contrast.test.ts lo comprueba. */
-  --primary: #f04433;
+  /* Acento escarlata del feed original. */
+  --primary: oklch(0.635 0.29 26);
   --primary-foreground: #0a0a0a;
 
-  --secondary: #24221f;
-  --secondary-foreground: #f6f3ef;
-  --muted: #1e1c1a;
+  --secondary: oklch(0.19 0.004 60);
+  --secondary-foreground: oklch(0.96 0.004 80);
+  --muted: oklch(0.17 0.003 60);
   --muted-foreground: #a8a29b;
-  --accent: #3a1813;
-  --accent-foreground: #fff1ee;
+  --accent: oklch(0.2 0.07 26);
+  --accent-foreground: oklch(0.96 0.02 26);
 
   --destructive: #ff6b5c;
 
-  --border: #34312e;
+  --border: oklch(0.22 0.006 60);
   --input: #6b6661;
-  --ring: #f04433;
+  --ring: oklch(0.635 0.29 26);
 
-  --chart-1: #f04433;
+  --chart-1: oklch(0.635 0.29 26);
   --chart-2: oklch(0.7 0.13 90);
   --chart-3: oklch(0.6 0.1 40);
   --chart-4: oklch(0.5 0.06 60);
   --chart-5: oklch(0.4 0.03 60);
 
-  --sidebar: #0f0e0e;
-  --sidebar-foreground: #f6f3ef;
-  --sidebar-primary: #f04433;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #24221f;
-  --sidebar-accent-foreground: #f6f3ef;
-  --sidebar-border: #34312e;
-  --sidebar-ring: #f04433;
+  --sidebar: oklch(0.1 0.003 60);
+  --sidebar-foreground: oklch(0.96 0.004 80);
+  --sidebar-primary: oklch(0.635 0.29 26);
+  --sidebar-primary-foreground: oklch(0.99 0.005 26);
+  --sidebar-accent: oklch(0.19 0.004 60);
+  --sidebar-accent-foreground: oklch(0.96 0.004 80);
+  --sidebar-border: oklch(0.22 0.006 60);
+  --sidebar-ring: oklch(0.635 0.29 26);
 }
 
 /* Tema claro opcional — el oscuro (:root de arriba) sigue siendo el
@@ -110,7 +109,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.01 60);
 
-  --primary: #c92a1b;
+  --primary: oklch(0.575 0.24 20);
   --primary-foreground: #ffffff;
 
   --secondary: oklch(0.95 0.006 60);
@@ -124,9 +123,9 @@
 
   --border: oklch(0.88 0.006 60);
   --input: oklch(0.88 0.006 60);
-  --ring: #c92a1b;
+  --ring: oklch(0.58 0.24 20);
 
-  --chart-1: #c92a1b;
+  --chart-1: oklch(0.58 0.24 20);
   --chart-2: oklch(0.6 0.15 90);
   --chart-3: oklch(0.5 0.1 40);
   --chart-4: oklch(0.45 0.06 60);
@@ -134,12 +133,12 @@
 
   --sidebar: oklch(0.97 0.004 60);
   --sidebar-foreground: oklch(0.18 0.01 60);
-  --sidebar-primary: #c92a1b;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: oklch(0.58 0.24 20);
+  --sidebar-primary-foreground: oklch(0.99 0.005 20);
   --sidebar-accent: oklch(0.93 0.03 20);
   --sidebar-accent-foreground: oklch(0.3 0.05 20);
   --sidebar-border: oklch(0.88 0.006 60);
-  --sidebar-ring: #c92a1b;
+  --sidebar-ring: oklch(0.58 0.24 20);
 }
 
 /* ─── Acentos eléctricos alternativos ──────────────────────────────────────
@@ -461,7 +460,7 @@
     0 0 0 1px color-mix(in oklch, var(--border) 80%, transparent) inset;
 }
 
-/* Capas de escenario Vimbral: profundidad por interacción y movimiento CSS
+/* Capas de escenario Vibe Matiz: profundidad por interacción y movimiento CSS
    que se puede detener desde el control global del layout. */
 .vimbral-layer {
   transform-style: preserve-3d;
@@ -529,7 +528,7 @@
 }
 
 @media (max-width: 639px) {
-  body:has(nav[aria-label="Secciones de Vimbral"]) .vimbral-motion-toggle {
+  body:has(nav[aria-label="Secciones de Vibe Matiz"]) .vimbral-motion-toggle {
     right: auto;
     left: 1rem;
   }
@@ -540,7 +539,7 @@
 }
 
 @media (min-width: 640px) {
-  body:has(nav[aria-label="Secciones de Vimbral"]) .vimbral-motion-toggle {
+  body:has(nav[aria-label="Secciones de Vibe Matiz"]) .vimbral-motion-toggle {
     top: 4.5rem;
     bottom: auto;
   }

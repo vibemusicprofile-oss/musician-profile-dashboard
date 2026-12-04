@@ -348,7 +348,7 @@ export default function ConfigPerfilPage() {
               />
             </div>
             <p id="username-help" className="mt-1 text-xs text-muted-foreground">
-              Entre 3 y 30 caracteres: solo minúsculas, números y guión bajo. Es único en Vimbral y es
+              Entre 3 y 30 caracteres: solo minúsculas, números y guión bajo. Es único en Vibe Matiz y es
               la dirección de tu página.{" "}
               {usernameOriginal && username.trim().toLowerCase() !== usernameOriginal && (
                 <span className="text-amber-500">
@@ -480,7 +480,7 @@ export default function ConfigPerfilPage() {
         <BlockedProfilesSettings />
         <AccountStorageSummary />
         {/* Derechos sobre los datos personales: exportación y borrado.
-            Ley 29733 y GDPR — no existía ningún mecanismo, y Vimbral almacena
+            Ley 29733 y GDPR — no existía ningún mecanismo, y Vibe Matiz almacena
             DNIs para la Licencia Express. */}
         <div className="mt-6">
           {ownerUserId && <ZonaDatosPersonales key={ownerUserId} ownerUserId={ownerUserId} displayName={displayName} />}

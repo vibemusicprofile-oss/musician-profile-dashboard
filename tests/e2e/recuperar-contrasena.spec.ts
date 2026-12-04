@@ -18,7 +18,7 @@ import { aislarRedExterna } from "./fixtures/seed"
 // Las reglas puras —longitud mínima, coincidencia, forma de la URL de
 // retorno— se prueban sin navegador en `lib/recuperar-contrasena.test.ts`.
 
-const MENSAJE_NEUTRO = /Si ese correo tiene una cuenta en Vimbral/
+const MENSAJE_NEUTRO = /Si ese correo tiene una cuenta en Vibe Matiz/
 
 test.beforeEach(async ({ page }) => {
   await aislarRedExterna(page)

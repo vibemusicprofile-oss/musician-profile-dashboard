@@ -138,7 +138,7 @@ export default function DashboardPage() {
     <LayoutAdmin>
       <div className="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-          <div><p className="text-sm text-muted-foreground">Tu espacio en Vimbral</p><h1 className="mt-1 text-3xl font-bold">{perfil?.display_name || "Tu panel"}</h1><p className="mt-2 text-sm text-muted-foreground">Da forma a tu perfil, comparte tu trabajo y gestiona tu actividad.</p></div>
+          <div><p className="text-sm text-muted-foreground">Tu espacio en Vibe Matiz</p><h1 className="mt-1 text-3xl font-bold">{perfil?.display_name || "Tu panel"}</h1><p className="mt-2 text-sm text-muted-foreground">Da forma a tu perfil, comparte tu trabajo y gestiona tu actividad.</p></div>
           <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground"><Palette aria-hidden="true" className="size-4" />Editar mi página</Link>
         </header>
         <section aria-labelledby="acciones-heading" className="space-y-3">

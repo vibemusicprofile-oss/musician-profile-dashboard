@@ -80,7 +80,7 @@ export default function MaintenancePage() {
   }, [refresh])
 
   return <main className="mx-auto max-w-3xl space-y-6 px-5 py-10">
-    <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de Vimbral</Link>
+    <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de Vibe Matiz</Link>
     <header><h1 className="text-2xl font-bold">Estado del mantenimiento</h1><p className="mt-2 text-sm text-muted-foreground">Resumen de la base de datos, sin identidades ni nombres de archivos. Consultar no inicia ni reintenta trabajos.</p></header>
     <button type="button" disabled={busy} onClick={() => void refresh()} className="min-h-11 rounded-lg border border-border px-4 disabled:opacity-50">Actualizar estado</button>
     {busy && <p role="status">Consultando…</p>}

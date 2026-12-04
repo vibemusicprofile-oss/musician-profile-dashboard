@@ -1,7 +1,7 @@
 - banner:
   - link "Ir al feed principal":
     - /url: /
-    - text: Vimbral
+    - text: Vibe Matiz
   - link "Volver al feed":
     - /url: /
   - navigation:
@@ -18,13 +18,13 @@
 - main:
   - complementary "Estado de los documentos legales":
     - paragraph: Documentos en preparación
-    - paragraph: Estos textos son borradores para el lanzamiento de Vimbral en Perú. Falta confirmar al titular responsable, los plazos de conservación y las condiciones para menores de edad, y completar la revisión legal. No representan una política definitiva de lanzamiento.
+    - paragraph: Estos textos son borradores para el lanzamiento de Vibe Matiz en Perú. Falta confirmar al titular responsable, los plazos de conservación y las condiciones para menores de edad, y completar la revisión legal. No representan una política definitiva de lanzamiento.
   - article:
     - heading "Términos y Condiciones" [level=1]
     - paragraph: /Versión del \d+-\d+-\d+/
-    - paragraph: "Este borrador describe las condiciones propuestas para Vimbral: el sitio web, el editor de perfiles, el feed, la tienda y los servicios asociados. La versión definitiva deberá identificar al titular responsable y las condiciones aprobadas antes del lanzamiento público."
-    - heading "1. Qué es Vimbral" [level=2]
-    - paragraph: Vimbral es una plataforma para que músicos de cualquier rubro (autores, compositores, arreglistas, directores, productores, ingenieros de mezcla, intérpretes y grupos) publiquen su música, su trayectoria y sus publicaciones, vendan productos y ofrezcan servicios, y para que cualquier persona descubra ese contenido.
+    - paragraph: "Este borrador describe las condiciones propuestas para Vibe Matiz: el sitio web, el editor de perfiles, el feed, la tienda y los servicios asociados. La versión definitiva deberá identificar al titular responsable y las condiciones aprobadas antes del lanzamiento público."
+    - heading "1. Qué es Vibe Matiz" [level=2]
+    - paragraph: Vibe Matiz es una plataforma para que músicos de cualquier rubro (autores, compositores, arreglistas, directores, productores, ingenieros de mezcla, intérpretes y grupos) publiquen su música, su trayectoria y sus publicaciones, vendan productos y ofrezcan servicios, y para que cualquier persona descubra ese contenido.
     - heading "2. Tu cuenta" [level=2]
     - list:
       - listitem: /Mientras se definen las autorizaciones y medidas de protección que requiere la participación de menores de edad, crear una cuenta exige declarar que tienes \d+ años o más\. Guardamos la fecha, la versión de estos documentos y esa declaración como constancia\. Para vender productos o servicios se requiere capacidad legal para contratar\./
@@ -32,11 +32,11 @@
       - listitem: La información de tu perfil debe ser veraz. No puedes hacerte pasar por otra persona, artista o agrupación.
       - listitem: Los perfiles de grupo musical son gestionados por su creador y por los integrantes que él invite; el creador responde por la página del grupo.
     - heading "3. Tu contenido y tus derechos" [level=2]
-    - paragraph: Todo lo que subas (música, letras, fotos, videos, textos, portadas) sigue siendo tuyo. Vimbral no reclama la propiedad de tu obra.
+    - paragraph: Todo lo que subas (música, letras, fotos, videos, textos, portadas) sigue siendo tuyo. Vibe Matiz no reclama la propiedad de tu obra.
     - list:
       - listitem:
         - strong: "Licencia limitada a la plataforma:"
-        - text: al publicar contenido nos otorgas una licencia mundial, no exclusiva, gratuita y revocable para alojarlo, reproducirlo, transformarlo técnicamente (compresión, miniaturas, transcodificación) y mostrarlo dentro de Vimbral, con el único fin de operar el servicio. Esta licencia termina cuando eliminas el contenido o tu cuenta, salvo copias técnicas temporales.
+        - text: al publicar contenido nos otorgas una licencia mundial, no exclusiva, gratuita y revocable para alojarlo, reproducirlo, transformarlo técnicamente (compresión, miniaturas, transcodificación) y mostrarlo dentro de Vibe Matiz, con el único fin de operar el servicio. Esta licencia termina cuando eliminas el contenido o tu cuenta, salvo copias técnicas temporales.
       - listitem:
         - strong: "Declaración de titularidad:"
         - text: declaras que el contenido que subes es de tu autoría o que cuentas con todas las licencias y autorizaciones necesarias (incluidas las de coautores, intérpretes, productores fonográficos y sellos) para publicarlo.
@@ -46,9 +46,9 @@
     - heading "4. Tienda, servicios y pagos" [level=2]
     - list:
       - listitem:
-        - text: Vimbral funciona como una
+        - text: Vibe Matiz funciona como una
         - strong: vitrina
-        - text: ": los artistas publican productos y servicios con sus precios y enlaces de compra o reserva externos. Salvo que se indique lo contrario, Vimbral"
+        - text: ": los artistas publican productos y servicios con sus precios y enlaces de compra o reserva externos. Salvo que se indique lo contrario, Vibe Matiz"
         - strong: no procesa pagos, no interviene en la transacción y no es parte del contrato
         - text: entre artista y comprador.
       - listitem: El artista es el único responsable de la veracidad de sus ofertas, del cumplimiento de las entregas, de las garantías, devoluciones y de sus obligaciones tributarias.
@@ -63,11 +63,11 @@
     - heading "6. Retiro de contenido y terminación" [level=2]
     - paragraph: Podemos retirar contenido o suspender cuentas que infrinjan estos Términos, las Normas de Comunidad o la ley, con o sin aviso previo según la gravedad. Tú puedes eliminar tu contenido o tu cuenta cuando quieras. Aplicamos una política de infractores reincidentes en materia de derechos de autor.
     - heading "7. Propiedad de la plataforma" [level=2]
-    - paragraph: Vimbral es el nombre provisional del proyecto. Su disponibilidad y protección como marca están pendientes de evaluación; este documento no afirma que exista una marca registrada. El software, los diseños y los recursos de terceros mantienen sus licencias correspondientes.
+    - paragraph: Vibe Matiz es el nombre del proyecto. Su disponibilidad y protección como marca están pendientes de evaluación; este documento no afirma que exista una marca registrada. El software, los diseños y los recursos de terceros mantienen sus licencias correspondientes.
     - heading "8. Descargo de responsabilidad" [level=2]
     - paragraph: La plataforma se ofrece “tal cual” y “según disponibilidad”. En la medida máxima permitida por la ley, no garantizamos disponibilidad ininterrumpida ni ausencia de errores, y no respondemos por pérdidas derivadas de transacciones entre usuarios, contenido de terceros o causas fuera de nuestro control razonable.
     - heading "9. Cambios a estos Términos" [level=2]
-    - paragraph: Podemos actualizar estos Términos. Si el cambio es sustancial, lo anunciaremos en la plataforma con anticipación razonable. Seguir usando Vimbral después de la actualización implica tu aceptación.
+    - paragraph: Podemos actualizar estos Términos. Si el cambio es sustancial, lo anunciaremos en la plataforma con anticipación razonable. Seguir usando Vibe Matiz después de la actualización implica tu aceptación.
     - heading /\d+\. Ley aplicable y contacto/ [level=2]
     - paragraph:
       - text: "Estos Términos se rigen por las leyes de la Perú, sin perjuicio de las protecciones de consumidor que te correspondan en tu país de residencia. Consultas:"
@@ -78,7 +78,7 @@
 - alert
 - region "Consentimiento de analítica":
   - paragraph:
-    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vimbral se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe Matiz se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
     - link "Leer la política de cookies":
       - /url: /legal/cookies
     - text: .
