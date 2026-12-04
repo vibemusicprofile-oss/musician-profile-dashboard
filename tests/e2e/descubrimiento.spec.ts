@@ -33,7 +33,7 @@ test("el feed sustituye una portada inaccesible por un estado visible", async ({
   await page.route("**/api/media/images/single-prueba.png", route => route.fulfill({ status: 404 }))
   await page.goto("/")
   await expect(page.getByText("Portada no disponible", { exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Reproducir", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Reproducir", exact: true }).filter({ hasText: "Portada no disponible" })).toBeVisible()
 })
 
 for (const section of [
