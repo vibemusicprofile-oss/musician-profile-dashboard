@@ -20,7 +20,17 @@ export function safeMediaType(value: unknown): value is string {
 }
 
 export function validMediaKey(key: string): boolean {
+  if (key.startsWith("storage/assets/")) {
+    const objectKey = key.slice("storage/assets/".length)
+    return objectKey.length > 0 && objectKey.length <= 900
+      && objectKey.split("/").every(segment => segment.length > 0 && segment !== "." && segment !== ".."
+        && !/[\\\\\u0000-\u001f\u007f]/.test(segment))
+  }
   return key.length <= 1024 && /^(images|audio|video)\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]{1,10}$/.test(key)
+}
+
+export function isHistoricalStorageKey(key: string): boolean {
+  return key.startsWith("storage/assets/") && validMediaKey(key)
 }
 
 const uuidSegment = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"

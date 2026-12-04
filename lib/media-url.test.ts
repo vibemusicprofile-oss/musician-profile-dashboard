@@ -15,6 +15,15 @@ it("traduce el origen histórico configurado y conserva enlaces externos y embed
   expect(mediaKeyFromUrl("https://attacker@media.example/prefix/images/user/photo.png")).toBeNull()
   expect(mediaUrl("blob:temporary-preview")).toBe("blob:temporary-preview")
 })
+it("proxyfica URLs públicas históricas del bucket assets con una ruta interna", () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co")
+  const original = "https://project.supabase.co/storage/v1/object/public/assets/audio/obra antigua/Toma (1).wav"
+  expect(mediaUrl(original)).toBe("/api/media/storage/assets/audio/obra antigua/Toma (1).wav")
+  expect(mediaUrl("https://other.supabase.co/storage/v1/object/public/assets/audio/a.wav"))
+    .toContain("https://other.supabase.co/")
+  expect(mediaUrl("https://project.supabase.co/storage/v1/object/public/other/audio/a.wav"))
+    .toContain("https://project.supabase.co/")
+})
 it("compara enlaces antiguos y nuevos por el mismo archivo para no retirarlo al publicar", () => {
   vi.stubEnv("NEXT_PUBLIC_R2_PUBLIC_URL", "https://media.example")
   expect(collectMediaUrls(["https://media.example/audio/user/song.mp3", "/api/media/audio/user/song.mp3"])).toEqual(new Set(["/api/media/audio/user/song.mp3"]))

@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { r2Client, R2_BUCKET_NAME } from "@/lib/r2"
 import { subidasR2Configuradas } from "@/lib/r2-config"
-import { isModernUploadKey, mediaHeaders, mediaRange, safeMediaType, validMediaKey } from "@/lib/media-delivery"
+import { isHistoricalStorageKey, isModernUploadKey, mediaHeaders, mediaRange, safeMediaType, validMediaKey } from "@/lib/media-delivery"
 import { logError } from "@/lib/log"
 
 export const dynamic = "force-dynamic"
@@ -17,7 +17,7 @@ async function deliver(request: NextRequest, context: Context): Promise<Response
     if (!validMediaKey(key)) return denied(404)
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    if (!url || !anonKey || !subidasR2Configuradas()) return denied(503)
+    if (!url || !anonKey || (!isHistoricalStorageKey(key) && !subidasR2Configuradas())) return denied(503)
     // <img>/<audio> no envían Bearer: se usa la misma sesión SSR del editor.
     // PostgREST valida el JWT; nunca se confía en un user_id proporcionado.
     const authorization = request.headers.get("authorization")
@@ -36,6 +36,47 @@ async function deliver(request: NextRequest, context: Context): Promise<Response
         }),
       },
     })
+    if (isHistoricalStorageKey(key)) {
+      // Las URLs históricas de Storage se traducen a este proxy. El endpoint
+      // authenticated de Supabase aplica storage.objects RLS con la sesión
+      // verificada; nunca se consulta /object/public ni se devuelve el origen.
+      const bearer = authorization?.match(/^Bearer (\S+)$/i)?.[1]
+      const { data: { user }, error: authError } = await supabase.auth.getUser(bearer)
+      if (authError || !user) return denied(404)
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      const accessToken = bearer ?? session?.access_token
+      if (!accessToken || (!bearer && sessionError)) return denied(404)
+      const objectKey = key.slice("storage/assets/".length)
+      const storageUrl = new URL(url)
+      storageUrl.pathname = `${storageUrl.pathname.replace(/\/+$/, "")}/storage/v1/object/authenticated/assets/${objectKey.split("/").map(encodeURIComponent).join("/")}`
+      storageUrl.search = ""
+      const upstream = await fetch(storageUrl, {
+        method: request.method,
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${accessToken}`,
+          ...(request.method === "GET" && request.headers.has("range") ? { Range: request.headers.get("range")! } : {}),
+        },
+        cache: "no-store",
+        redirect: "manual",
+        signal: request.signal,
+      })
+      if (upstream.status !== 200 && upstream.status !== 206) return denied(upstream.status >= 500 ? 503 : 404)
+      const contentType = upstream.headers.get("content-type")
+      if (!safeMediaType(contentType)) return denied(404)
+      const contentLength = upstream.headers.get("content-length")
+      if (contentLength && (!/^\d+$/.test(contentLength) || Number(contentLength) <= 0)) return denied(404)
+      const responseHeaders = new Headers(headers)
+      responseHeaders.set("Content-Type", contentType)
+      if (contentLength) responseHeaders.set("Content-Length", contentLength)
+      responseHeaders.set("Accept-Ranges", "bytes")
+      const contentRange = upstream.headers.get("content-range")
+      if (upstream.status === 206 && contentRange && /^bytes \d+-\d+\/\d+$/.test(contentRange)) responseHeaders.set("Content-Range", contentRange)
+      else if (upstream.status === 206) return denied(404)
+      const response = new NextResponse(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers: responseHeaders })
+      refreshed.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
+      return response
+    }
     if (!isModernUploadKey(key)) {
       // Una referencia publicada no autoriza a difundir una obra histórica.
       const bearer = authorization?.match(/^Bearer (\S+)$/i)?.[1]

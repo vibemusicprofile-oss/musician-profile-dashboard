@@ -143,6 +143,7 @@ export const dictionaries: Record<Locale, Dict> = {
 
     feed_seek_aria: "Progreso de la canción",
     audio_playback_error: "No se pudo reproducir el audio. Comprueba tu conexión y vuelve a intentarlo. Si continúa, el archivo puede no estar disponible.",
+    feed_cover_unavailable: "Portada no disponible",
     audio_playback_retry: "Reintentar reproducción",
     feed_like_aria_add: "Guardar canción",
     feed_like_aria_remove: "Quitar de guardados",
@@ -406,6 +407,7 @@ export const dictionaries: Record<Locale, Dict> = {
 
     feed_seek_aria: "Song progress",
     audio_playback_error: "The audio could not be played. Check your connection and try again. If it keeps failing, the file may be unavailable.",
+    feed_cover_unavailable: "Cover unavailable",
     audio_playback_retry: "Retry playback",
     feed_like_aria_add: "Save song",
     feed_like_aria_remove: "Remove from saved",

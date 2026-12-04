@@ -11,8 +11,18 @@ export function mediaKeyFromUrl(value: unknown, legacyBase = process.env.NEXT_PU
   }
   try {
     const target = new URL(value)
-    if (target.username || target.password || target.protocol !== "https:") return null
-    if (!legacyBase) return null
+    if (target.username || target.password) return null
+    const supabaseBase = process.env.NEXT_PUBLIC_SUPABASE_URL
+    if (supabaseBase) {
+      const base = new URL(supabaseBase)
+      const prefix = `${base.pathname.replace(/\/+$/, "")}/storage/v1/object/public/assets/`
+      if (target.origin === base.origin && target.protocol === base.protocol && target.pathname.startsWith(prefix)) {
+        const objectKey = decodeURIComponent(target.pathname.slice(prefix.length))
+        const key = `storage/assets/${objectKey}`
+        return validMediaKey(key) ? key : null
+      }
+    }
+    if (target.protocol !== "https:" || !legacyBase) return null
     const base = new URL(legacyBase)
     const prefix = `${base.pathname.replace(/\/+$/, "")}/`
     if (target.origin !== base.origin || !target.pathname.startsWith(prefix)) return null

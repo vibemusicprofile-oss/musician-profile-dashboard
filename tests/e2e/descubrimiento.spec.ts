@@ -29,6 +29,13 @@ test("secciones con etiquetas visibles y teclado; vuelve al feed sin perder sus 
   }
 })
 
+test("el feed sustituye una portada inaccesible por un estado visible", async ({ page }) => {
+  await page.route("**/api/media/images/single-prueba.png", route => route.fulfill({ status: 404 }))
+  await page.goto("/")
+  await expect(page.getByText("Portada no disponible", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Reproducir", exact: true })).toBeVisible()
+})
+
 for (const section of [
   { name: "Servicios", filter: /^Producción musical/, reset: "Ver todos los servicios", count: "1 perfil cargado" },
   { name: "Productos", filter: /^Instrumentos/, reset: "Ver todos los productos", count: "2 perfiles cargados" },

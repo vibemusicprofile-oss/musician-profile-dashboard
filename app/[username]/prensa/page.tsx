@@ -70,7 +70,7 @@ export default async function PrensaPage({ params }: Props) {
       <header className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center">
         {kit.image && (
           <span className="relative size-28 shrink-0 overflow-hidden rounded-2xl border border-border sm:size-36">
-            <Image src={kit.image} alt={`Retrato de ${kit.name}`} fill sizes="144px" className="object-cover" />
+            <Image src={kit.image} alt={`Retrato de ${kit.name}`} fill sizes="144px" unoptimized className="object-cover" />
           </span>
         )}
         <div className="min-w-0 space-y-2">
@@ -135,7 +135,7 @@ export default async function PrensaPage({ params }: Props) {
             {kit.photos.map((photo, index) => (
               <li key={photo.url} className="space-y-2">
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted">
-                  <Image src={photo.url} alt={photo.caption ?? `${kit.name}, foto de prensa ${index + 1}`} fill sizes="(max-width: 640px) 100vw, 360px" className="object-contain" />
+                  <Image src={photo.url} alt={photo.caption ?? `${kit.name}, foto de prensa ${index + 1}`} fill sizes="(max-width: 640px) 100vw, 360px" unoptimized className="object-contain" />
                 </span>
                 {photo.caption && <p className="text-sm text-muted-foreground">{photo.caption}</p>}
                 <a href={photo.url} download aria-label={`Descargar foto ${index + 1}`} className={`gap-2 text-sm ${ENLACE}`}>

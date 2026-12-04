@@ -122,7 +122,7 @@ function ProfileCard({ profile }: { profile: DirectoryProfile }) {
       <div className="flex items-center gap-3">
         <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-foreground text-lg font-bold text-background">
           {profile.image && !imageFailed
-            ? <Image src={profile.image} alt="" fill sizes="56px" className="object-cover" onError={() => setImageFailed(true)} />
+            ? <Image src={profile.image} alt="" fill sizes="56px" unoptimized className="object-cover" onError={() => setImageFailed(true)} />
             : <span aria-hidden="true">{profile.displayName.charAt(0).toUpperCase()}</span>}
         </span>
         <div className="min-w-0">

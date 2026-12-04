@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Music2, Play } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 
 interface VinylCoverProps {
   coverImageUrl?: string;
@@ -19,6 +20,8 @@ export default function VinylCover({
   isPlaying,
   onTap,
 }: VinylCoverProps) {
+  const { t } = useLocale();
+  const [coverFailed, setCoverFailed] = useState(false);
   const [phase, setPhase] = useState<Phase>(isActive ? "entering" : "idle");
   const wasActive = useRef(isActive);
 
@@ -59,16 +62,20 @@ export default function VinylCover({
           <span className="absolute inset-[16%] rounded-full border-[5px] border-primary/90 bg-primary shadow-[0_0_20px_color-mix(in_oklch,var(--primary)_45%,transparent)]" />
           <span className="absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background/75" />
         </div>
-        {coverImageUrl ? (
+        {coverImageUrl && !coverFailed ? (
           <img
             src={coverImageUrl}
             alt=""
+            onError={() => setCoverFailed(true)}
             className="vimbral-layer vimbral-vinyl-artwork absolute left-1/2 top-1/2 z-10 size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary/80 object-cover shadow-xl ring-2 ring-black/70"
             draggable={false}
           />
         ) : (
           <div className="vimbral-layer absolute left-1/2 top-1/2 z-10 flex size-[62%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-primary/80 bg-primary text-primary-foreground shadow-xl">
-            <Music2 aria-hidden="true" className="size-8" />
+            <span className="flex flex-col items-center gap-1 text-center text-[10px] font-semibold leading-tight">
+              <Music2 aria-hidden="true" className="size-8" />
+              {coverFailed && <span>{t("feed_cover_unavailable")}</span>}
+            </span>
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 rounded-full ring-4 ring-inset ring-background/25" />
