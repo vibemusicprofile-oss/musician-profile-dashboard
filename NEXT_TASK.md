@@ -1,4 +1,12 @@
-## Revisión privada del 1 de diciembre de 2026
+## Estado del 4 de diciembre de 2026
+
+El alta de la aplicación pública volvió a funcionar. La prueba recorrió el formulario público, la recepción de la confirmación en el buzón de prueba, el enlace de confirmación, el login y la llegada al editor. Se configuró el remitente SMTP de la cuenta del proyecto y se retiró el trigger de la instalación histórica que creaba un perfil sin el username obligatorio. La candidata confirmó el registro y el panel en escritorio y móvil, y pasaron los diez recorridos autenticados que fallaban el 1 de diciembre.
+
+En producción se aplicaron por separado las correcciones idempotentes de 0075 y 0076 sobre el esquema anterior. Se comprobó la política de Storage con el contexto de la cuenta de subida, una cuenta autenticada distinta y el rol anónimo. El bucket sigue privado. Los medios de R2 anteriores a la comprobación de propiedad deberán conciliarse en la copia privada antes del cambio de versión. El acceso dentro del perfil publicado sigue pendiente de despliegue y prueba por el titular.
+
+El despliegue histórico de Vercel sigue sirviendo tráfico. Para el corte se necesita retirar o impedir escrituras de sus versiones antiguas, incluso cuando se accede por sus enlaces de despliegue. El acceso al proyecto Vercel no se verificó con la cuenta de Vibe. Queda pendiente tomar una copia bajo bloqueo de escrituras y migrar en orden desde 0017, incluyendo la conciliación de las dos correcciones ya aplicadas. Los detalles privados de las verificaciones quedan fuera del repositorio.
+
+## Historial de la revisión privada del 1 de diciembre de 2026
 
 La entrega anterior está guardada en Git. El PR 34 pasó sus seis controles sobre `7d7aabb`. La rama local `codex/vimbral-revision-privada` añade la propuesta de marca Vimbral, el monograma VM tridimensional, las superficies interactivas y el control persistente de movimiento. El repositorio remoto es público. La vista de revisión utiliza una pista sintetizada y una carátula creada para la demostración.
 
