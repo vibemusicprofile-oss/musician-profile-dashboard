@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process"
 import { prepararMigracionProduccion } from "./preparar-migracion-staging.mjs"
 
 const FIRST = 18
-const LAST = 74
+const LAST = 76
 const scriptPath = fileURLToPath(import.meta.url)
 const root = resolve(dirname(scriptPath), "..")
 const migrationDir = join(root, "supabase", "migrations")
@@ -21,13 +21,13 @@ function controlledMigrations() {
     const match = /^supabase\/migrations\/(\d{4})_([a-z0-9_]+)\.sql$/.exec(path)
     if (match && Number(match[1]) >= FIRST && Number(match[1]) <= LAST) expected.set(match[1], { path, name: match[2] })
   }
-  if (expected.size !== LAST - FIRST + 1) throw new Error("HEAD no contiene exactamente las 57 migraciones 0018–0074")
+  if (expected.size !== LAST - FIRST + 1) throw new Error("HEAD no contiene exactamente las 59 migraciones 0018–0076")
 
   const checkedIn = readdirSync(migrationDir).filter(file => /^\d{4}_[a-z0-9_]+\.sql$/.test(file) &&
     Number(file.slice(0, 4)) >= FIRST && Number(file.slice(0, 4)) <= LAST).sort()
   const expectedFiles = [...expected.values()].map(({ path }) => path.split("/").at(-1)).sort()
   if (checkedIn.length !== expectedFiles.length || checkedIn.some((file, index) => file !== expectedFiles[index])) {
-    throw new Error("Los archivos locales 0018–0074 no coinciden exactamente con el conjunto rastreado en HEAD")
+    throw new Error("Los archivos locales 0018–0076 no coinciden exactamente con el conjunto rastreado en HEAD")
   }
   execFileSync("git", ["diff", "--quiet", "HEAD", "--", "supabase/migrations"], { cwd: root, stdio: "ignore" })
 
@@ -42,16 +42,16 @@ function controlledMigrations() {
 }
 
 export function prepararLoteProduccion(migrations, desde = "0018") {
-  if (migrations.length !== LAST - FIRST + 1) throw new Error("Se requieren exactamente 57 migraciones")
+  if (migrations.length !== LAST - FIRST + 1) throw new Error("Se requieren exactamente 59 migraciones")
   if (!/^\d{4}$/.test(desde) || Number(desde) < FIRST || Number(desde) > LAST) {
-    throw new Error("--desde debe ser una versión entre 0018 y 0074")
+    throw new Error("--desde debe ser una versión entre 0018 y 0076")
   }
   let output = "\\set ON_ERROR_STOP on\n"
   for (let index = 0; index < migrations.length; index++) {
     const migration = migrations[index]
     const expectedVersion = String(FIRST + index).padStart(4, "0")
     if (migration.version !== expectedVersion) throw new Error(`Orden discontinuo: se esperaba ${expectedVersion}`)
-    // Analiza las 57 fuentes en cada corrida, incluso las anteriores al reinicio.
+    // Analiza las 59 fuentes en cada corrida, incluso las anteriores al reinicio.
     const prepared = prepararMigracionProduccion(migration.version, migration.name, migration.sql)
     if (Number(migration.version) >= Number(desde)) {
       output += `\\echo Aplicando ${migration.version}_${migration.name}\n`
@@ -64,13 +64,13 @@ export function prepararLoteProduccion(migrations, desde = "0018") {
 function usage() {
   return `Uso: node scripts/preparar-migraciones-produccion.mjs [--desde NNNN] [--output archivo.sql]
 
-Prepara, sin conexión ni credenciales, las migraciones controladas 0018–0074.
+Prepara, sin conexión ni credenciales, las migraciones controladas 0018–0076.
 Requiere que los SQL de migración locales coincidan con HEAD. Cada migración
 tiene su propia transacción, lock_timeout de 5 segundos, lock asesor y guarda
 que exige un historial sin duplicados ni huecos desde 0000 hasta la versión
 anterior. Ante error, esa migración y su fila de historial se revierten;
 psql se detiene. Tras una interrupción, --desde NNNN genera sólo esa versión
-y las siguientes; las 57 fuentes siguen validándose y el historial continuo
+y las siguientes; las 59 fuentes siguen validándose y el historial continuo
 se vuelve a comprobar dentro de cada transacción.
 
 Antes de aplicar en una copia aislada con psql, verifica por separado el UUID,
@@ -82,8 +82,8 @@ media_assets, no decide su publicación y no autoriza lecturas históricas. La
 decisión de publicación por obra y el smoke de denegación de medios siguen siendo
 requisitos independientes. Ejemplo, sólo después de esas
 verificaciones:
-  node scripts/preparar-migraciones-produccion.mjs --desde 0018 --output .\\migraciones-0018-0074.sql
-  psql "$env:VIBE_VERIFIED_COPY_DSN" -X -v ON_ERROR_STOP=1 -f .\\migraciones-0018-0074.sql
+  node scripts/preparar-migraciones-produccion.mjs --desde 0018 --output .\\migraciones-0018-0076.sql
+  psql "$env:VIBE_VERIFIED_COPY_DSN" -X -v ON_ERROR_STOP=1 -f .\\migraciones-0018-0076.sql
 
 La herramienta nunca conecta, consulta destinos, realiza respaldos ni aplica SQL.`
 }

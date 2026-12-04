@@ -53,27 +53,27 @@ describe("preparación offline de migraciones de producción", () => {
     expect(() => prepararMigracionProduccion("0018", "salto", "begin; savepoint x; commit;" )).toThrow()
   })
 
-  it("exige exactamente las 57 versiones consecutivas en orden", () => {
-    const migrations = Array.from({ length: 57 }, (_, index) => ({
+  it("exige exactamente las 59 versiones consecutivas en orden", () => {
+    const migrations = Array.from({ length: 59 }, (_, index) => ({
       version: String(index + 18).padStart(4, "0"), name: `m_${index}`, sql: "select 1;",
     }))
     const batch = prepararLoteProduccion(migrations)
-    expect(batch.match(/^\\echo Aplicando /gm)).toHaveLength(57)
-    expect(batch.match(/^begin;$/gm)).toHaveLength(57)
+    expect(batch.match(/^\\echo Aplicando /gm)).toHaveLength(59)
+    expect(batch.match(/^begin;$/gm)).toHaveLength(59)
     expect(() => prepararLoteProduccion(migrations.slice(1))).toThrow()
     expect(() => prepararLoteProduccion([migrations[1], migrations[0], ...migrations.slice(2)])).toThrow()
   })
 
   it("reanuda desde una versión explícita y exige un inicio válido", () => {
-    const migrations = Array.from({ length: 57 }, (_, index) => ({
+    const migrations = Array.from({ length: 59 }, (_, index) => ({
       version: String(index + 18).padStart(4, "0"), name: `m_${index}`, sql: "select 1;",
     }))
     const retry = prepararLoteProduccion(migrations, "0060")
-    expect(retry.match(/^\\echo Aplicando /gm)).toHaveLength(15)
+    expect(retry.match(/^\\echo Aplicando /gm)).toHaveLength(17)
     expect(retry).toContain("count(*) <> 60")
     expect(retry).toContain("max(version) is distinct from '0059'")
     expect(() => prepararLoteProduccion(migrations, "0017")).toThrow()
-    expect(() => prepararLoteProduccion(migrations, "0075")).toThrow()
+    expect(() => prepararLoteProduccion(migrations, "0077")).toThrow()
     expect(() => prepararLoteProduccion(migrations, "60")).toThrow()
 
     const malformedEarlierSource = migrations.map(item => ({ ...item }))
