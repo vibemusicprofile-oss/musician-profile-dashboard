@@ -68,6 +68,7 @@ allowBuilds:
 
 patchedDependencies:
   '@ffmpeg/ffmpeg': patches/@ffmpeg__ffmpeg.patch
+  '@opennextjs/aws@4.1.15': patches/@opennextjs__aws@4.1.15.patch
 
 minimumReleaseAgeExclude:
   - '@next/env@16.4.5'

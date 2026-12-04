@@ -25,7 +25,7 @@
     "db:lint": "supabase db lint --level warning --fail-on error",
     "db:verify": "node scripts/verify-db.mjs",
     "smoke": "node scripts/smoke-staging.mjs",
-    "cf:build": "opennextjs-cloudflare build",
+    "cf:build": "opennextjs-cloudflare build && node scripts/incluir-biblioteca-worker.mjs",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:test": "node scripts/probar-worker-local.mjs",
     "cf:test:auth": "node scripts/probar-worker-autenticado.mjs",

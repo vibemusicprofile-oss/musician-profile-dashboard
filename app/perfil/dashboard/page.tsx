@@ -143,6 +143,9 @@ export default function DashboardPage() {
         </header>
         <section aria-labelledby="acciones-heading" className="space-y-3">
           <h2 id="acciones-heading" className="text-lg font-semibold">¿Qué quieres hacer?</h2>
+          {/* Este enlace abre el documento independiente servido por Workers. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" href="/biblioteca">Abrir mi biblioteca privada</a>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               { href: "/perfil/config", title: "Personalizar mi perfil", description: "Tu nombre, roles musicales y apariencia.", Icon: Settings },

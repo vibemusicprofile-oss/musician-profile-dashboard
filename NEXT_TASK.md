@@ -1,3 +1,9 @@
+## Vibe Matiz en Cloudflare — comprobación del 4 de diciembre de 2026
+
+La aplicación completa está activa en el Worker privado vibe-staging, versión 1b276809-3811-4848-8bed-b861833be475. Cloudflare informó 25 019,44 KiB sin comprimir y arranque de 23 ms. Se verificaron el despliegue al 100 % en staging y la ausencia de acceso público a su subdominio. El paquete incorpora la biblioteca privada y usa enlaces internos al panel. El ensayo local comprobó el documento, su política de acceso, los assets, la caché, el perfil y el estado de salud con dependencias simuladas.
+
+Producción sigue en 0017 y la raíz del Worker público sigue redirigiendo al feed anterior. El correo corporativo carece de cuenta en Vercel. Para ejecutar el corte autorizado se necesita el control del proyecto anterior, verificar el bloqueo de escrituras de sus despliegues, obtener la copia cifrada final y ensayar las migraciones sobre esa copia. El respaldo histórico se comprobó de nuevo y la base de pruebas sigue separada. El inventario y los datos de personas quedan fuera de Git.
+
 ## Vibe Matiz — entrada al feed
 
 La raíz de Cloudflare redirige al feed existente mediante una regla 302. La biblioteca privada se mantiene en /biblioteca. El nombre en el feed alojado en Vercel depende del despliegue de la aplicación.
