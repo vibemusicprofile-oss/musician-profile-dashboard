@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Mi biblioteca privada · Vimbral</title>
+    <link rel="stylesheet" href="/vibe.css" />
+    <script type="module" src="/biblioteca.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="marca" href="/">Vimbral</a
+      ><a href="https://musician-profile-dashboard-iqu5.vercel.app/dashboard"
+        >Mi panel</a
+      >
+    </header>
+    <main class="biblioteca">
+      <h1>Mi biblioteca privada</h1>
+      <form id="acceso" method="post">
+        <p>
+          Entra con tu cuenta de Vibe para abrir tus imágenes y canciones
+          históricas.
+        </p>
+        <label
+          >Correo electrónico<input
+            name="email"
+            type="email"
+            autocomplete="username"
+            required /></label
+        ><label
+          >Contraseña<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button class="principal" type="submit" disabled>
+          Entrar a mi biblioteca
+        </button>
+      </form>
+      <button id="salir" hidden>Cerrar sesión</button>
+      <p id="estado" role="status" aria-live="polite"></p>
+      <section id="reproductor" aria-label="Archivo abierto"></section>
+      <ul id="lista"></ul>
+    </main>
+  </body>
+</html>

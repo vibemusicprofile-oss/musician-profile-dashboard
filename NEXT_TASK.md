@@ -1,3 +1,9 @@
+## Portada publicada en la cuenta de Vibe
+
+La dirección pública es https://vibe.vibemusicprofile.workers.dev. Sirve la portada tridimensional y la biblioteca de Storage con Workers Static Assets. El registro, el panel y el feed todavía enlazan a la aplicación existente durante el traslado. Este despliegue carece de credenciales administrativas, bindings de R2 y capacidad para escribir en los archivos. La biblioteca mantiene la sesión en memoria y accede a Storage directamente con la sesión del propietario.
+
+Para publicar esta fase, proporcionar la clave de navegador en `VIBE_SUPABASE_PUBLISHABLE_KEY`, ejecutar `node cloudflare/preparar-portada.mjs` y desplegar con `wrangler deploy --profile vibe --config cloudflare/wrangler.portada.json`. Publicar el Worker completo bajo el mismo nombre reemplazará esta versión; antes de hacerlo hay que conservar la ruta de biblioteca y comprobar las escrituras antiguas, la política de costes y la compatibilidad de la base.
+
 ## Estado del 4 de diciembre de 2026
 
 El alta de la aplicación pública volvió a funcionar. La prueba recorrió el formulario público, la recepción de la confirmación en el buzón de prueba, el enlace de confirmación, el login y la llegada al editor. Se configuró el remitente SMTP de la cuenta del proyecto y se retiró el trigger de la instalación histórica que creaba un perfil sin el username obligatorio. La candidata confirmó el registro y el panel en escritorio y móvil, y pasaron los diez recorridos autenticados que fallaban el 1 de diciembre.
