@@ -10,6 +10,7 @@
 // Los ítems del panel lateral se arman acá y se pasan al FeedSidebar genérico.
 
 import { useMemo, useState, useTransition, type ComponentType } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import {
@@ -35,7 +36,7 @@ import {
   Download,
   Ticket,
 } from "lucide-react"
-import type { FeedItem, MixedFeedCursor } from "@/lib/feed/publicPosts"
+import type { FeedItem, FeedSource, MixedFeedCursor } from "@/lib/feed/publicPosts"
 import type { DiscoveryProfile } from "@/lib/feed/discovery"
 import {
   GROUPS_FILTER_ID,
@@ -52,6 +53,7 @@ import { useDiscoveryPages } from "@/hooks/use-discovery-pages"
 import { useFeedPages } from "@/hooks/use-feed-pages"
 
 const EMPTY_PROFILES: DiscoveryProfile[] = []
+const SOURCE_LABELS: Record<FeedSource, string> = { tracks: "canciones", posts: "publicaciones" }
 const NO_MORE_FEED: MixedFeedCursor = { tracks: { cursor: null, more: false }, posts: { cursor: null, more: false } }
 
 // Íconos por rol — Productor lleva el diamante (Gem) y Master el disco (Disc3).
@@ -88,6 +90,11 @@ const PRODUCT_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   otro: Package,
 }
 
+/** "todos" y "tienda" muestran la sección completa; el resto es un rubro. */
+function categoryOf(filterId: string): string | null {
+  return filterId === "todos" || filterId === "tienda" ? null : filterId
+}
+
 function itemRoles(item: FeedItem) {
   return item.kind === "track" ? item.track.roles : item.post.roles
 }
@@ -100,6 +107,7 @@ export default function FeedExperience({
   isSampleFeed,
   serviceProviders: suppliedServices = EMPTY_PROFILES,
   productSellers: suppliedProducts = EMPTY_PROFILES,
+  discoverySeed,
   unavailable = {},
   pagination = NO_MORE_FEED,
 }: {
@@ -107,21 +115,22 @@ export default function FeedExperience({
   isSampleFeed: boolean
   serviceProviders?: DiscoveryProfile[]
   productSellers?: DiscoveryProfile[]
+  discoverySeed: string
   unavailable?: Partial<Record<FeedSection, boolean>>
   pagination?: MixedFeedCursor
 }) {
   const router = useRouter()
   const [refreshing, startRefresh] = useTransition()
-  const servicesPage = useDiscoveryPages(suppliedServices, "servicios")
-  const productsPage = useDiscoveryPages(suppliedProducts, "productos")
+  const [section, setSection] = useState<FeedSection>("roles")
+  // Un id de filtro por sección; "todos" = sin filtrar (all).
+  const [filters, setFilters] = useState<Record<FeedSection, string>>({ roles: "todos", servicios: "todos", productos: "todos" })
+  const servicesPage = useDiscoveryPages(suppliedServices, "servicios", discoverySeed, categoryOf(filters.servicios))
+  const productsPage = useDiscoveryPages(suppliedProducts, "productos", discoverySeed, categoryOf(filters.productos))
   const feedPage = useFeedPages(suppliedItems, pagination)
   const { blockedIds, loading: blocksLoading, failed: blocksFailed, ready: blocksReady, reload: reloadBlocks } = useProfileBlocks()
   const items = useMemo(() => feedPage.items.filter(item => !blockedIds.has(item.kind === "track" ? item.track.profileId : item.post.profileId)), [feedPage.items, blockedIds])
   const serviceProviders = useMemo(() => servicesPage.profiles.filter(profile => !blockedIds.has(profile.profileId)), [servicesPage.profiles, blockedIds])
   const productSellers = useMemo(() => productsPage.profiles.filter(profile => !blockedIds.has(profile.profileId)), [productsPage.profiles, blockedIds])
-  const [section, setSection] = useState<FeedSection>("roles")
-  // Un id de filtro por sección; "todos" = sin filtrar (all).
-  const [filters, setFilters] = useState<Record<FeedSection, string>>({ roles: "todos", servicios: "todos", productos: "todos" })
   const activeId = filters[section]
   const setActiveId = (id: string) => setFilters((previous) => ({ ...previous, [section]: id }))
 
@@ -181,17 +190,6 @@ export default function FeedExperience({
     return items.filter((item) => itemRoles(item).includes(feedFilter as never))
   }, [items, feedFilter])
 
-  // ── Descubrimiento filtrado por categoría ────────────────────────────────
-  const filteredServices = useMemo(() => {
-    if (activeId === "todos") return serviceProviders
-    return serviceProviders.filter((p) => p.categories.includes(activeId))
-  }, [serviceProviders, activeId])
-
-  const filteredProducts = useMemo(() => {
-    if (activeId === "todos" || activeId === "tienda") return productSellers
-    return productSellers.filter((p) => p.categories.includes(activeId))
-  }, [productSellers, activeId])
-
   // ── Conteos para las losetas del panel ───────────────────────────────────
   const counts = useMemo(() => {
     const c: Partial<Record<string, number>> = {}
@@ -201,25 +199,25 @@ export default function FeedExperience({
         c[role.id] = items.filter((item) => itemRoles(item).includes(role.id)).length
       }
       c[GROUPS_FILTER_ID] = items.filter(itemIsGroup).length
-    } else if (section === "servicios") {
-      c.todos = serviceProviders.length
-      for (const cat of SERVICE_CATEGORIES) {
-        c[cat.id] = serviceProviders.filter((p) => p.categories.includes(cat.id)).length
-      }
     } else {
-      c.todos = productSellers.length
-      for (const cat of PRODUCT_CATEGORIES) {
-        c[cat.id] = productSellers.filter((p) => p.categories.includes(cat.id)).length
+      // Sólo con el listado completo: contar lo descargado diría "0" en rubros
+      // que sí tienen perfiles en páginas posteriores.
+      const { profiles, more } = section === "servicios" ? servicesPage.all : productsPage.all
+      if (more) return c
+      const visible = profiles.filter((p) => !blockedIds.has(p.profileId))
+      c.todos = visible.length
+      for (const cat of section === "servicios" ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES) {
+        c[cat.id] = visible.filter((p) => p.categories.includes(cat.id)).length
       }
-      c.tienda = productSellers.length
+      if (section === "productos") c.tienda = visible.length
     }
     return c
-  }, [section, items, serviceProviders, productSellers])
+  }, [section, items, servicesPage.all, productsPage.all, blockedIds])
 
   const showVerticalFeed = section === "roles"
   const isFiltered = activeId !== "todos" && activeId !== "tienda"
   const activeLabel = navItems.find((item) => item.id === activeId)?.label
-  const resultCount = section === "servicios" ? filteredServices.length : filteredProducts.length
+  const resultCount = section === "servicios" ? serviceProviders.length : productSellers.length
   const discoveryPage = section === "servicios" ? servicesPage : productsPage
 
   const waitingForBlocks = blocksLoading || blocksFailed
@@ -228,17 +226,33 @@ export default function FeedExperience({
     <p className="text-sm text-muted-foreground">{feedPage.more
       ? "Carga más canciones y publicaciones. Se mantendrá el filtro que elegiste."
       : "Puedes cambiar de filtro o actualizar para buscar nuevas publicaciones."}</p>
-    {feedPage.error && <p role="alert" className="text-sm text-destructive">{feedPage.error}</p>}
     {feedPage.more && <button type="button" disabled={feedPage.loading || refreshing} onClick={() => void feedPage.loadMore()}
       className="min-h-11 rounded-xl border px-5 font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary">
-      {feedPage.loading ? "Cargando…" : feedPage.error ? "Reintentar" : "Cargar más contenido"}
+      {feedPage.loading ? "Cargando…" : "Cargar más contenido"}
     </button>}
+    {feedFilter !== null && <Link href={`/explorar?rol=${feedFilter}`}
+      className="inline-flex min-h-11 items-center rounded-xl border px-5 font-semibold focus-visible:outline-2 focus-visible:outline-primary">
+      Ver todos en el directorio
+    </Link>}
     <button type="button" disabled={feedPage.loading || refreshing} onClick={() => startRefresh(() => router.refresh())}
       className="min-h-11 rounded-xl border px-5 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary">
       {refreshing ? "Actualizando…" : "Actualizar feed"}
     </button>
     {feedPage.loading && <p role="status">Buscando más contenido…</p>}
   </div> : undefined
+  // Va fuera del feed y no en su pie: quien mira la primera pantalla tiene que
+  // saber que falta una parte sin recorrer todo el contenido.
+  const sourceNotice = !isSampleFeed && showVerticalFeed && !unavailable.roles && feedPage.failed.length > 0 ? (
+    <div role="status" aria-busy={feedPage.loading}
+      className="absolute inset-x-4 top-44 z-40 mx-auto flex w-fit max-w-full items-center justify-center gap-1 rounded-2xl border border-border bg-card/95 pl-4 pr-1 text-xs shadow-lg sm:text-sm backdrop-blur-xl lg:left-72 lg:right-80 lg:top-20 xl:right-96">
+      <span>No pudimos cargar {feedPage.failed.length === 2 ? "más contenido" : `las ${SOURCE_LABELS[feedPage.failed[0]]}`}.</span>
+      <button type="button" disabled={feedPage.loading}
+        onClick={() => void feedPage.loadMore(feedPage.failed.length === 1 ? feedPage.failed[0] : undefined)}
+        className="min-h-11 shrink-0 rounded-lg px-3 font-semibold underline underline-offset-4 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary">
+        {feedPage.loading ? "Cargando…" : "Reintentar"}
+      </button>
+    </div>
+  ) : null
   const preferencesNotice = waitingForBlocks ? (
     <section className="mx-auto max-w-xl px-6 pt-40" aria-label="Preferencias del feed">
       {blocksLoading ? <p role="status">Cargando tus preferencias del feed…</p> : <div role="alert">
@@ -261,6 +275,7 @@ export default function FeedExperience({
         heading={section === "roles" ? "Explora" : section === "servicios" ? "Servicios" : "Productos"}
       />
 
+      {sourceNotice}
       {unavailable[section] ? (
         <section aria-labelledby="section-unavailable-title" className="flex min-h-dvh items-center justify-center px-6 pb-32 pt-48 lg:pl-72 lg:pt-24">
           <div className="max-w-md space-y-4 text-center" aria-busy={refreshing}>
@@ -307,24 +322,24 @@ export default function FeedExperience({
                 </button>
               )}
             </div>
-            {discoveryPage.more && <p className="text-xs text-muted-foreground">Los filtros y sus conteos corresponden a los perfiles cargados. Puedes cargar más abajo.</p>}
             <button type="button" disabled={refreshing || discoveryPage.loading} onClick={() => startRefresh(() => router.refresh())}
               className="mt-2 min-h-11 rounded-lg px-3 text-sm underline underline-offset-4 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary">
               {refreshing ? "Actualizando listado…" : "Actualizar listado"}
             </button>
           </div>
-          {section === "servicios" ? (
+          {/* Vacío sólo si la base ya respondió y no queda nada por cargar. */}
+          {resultCount === 0 && (discoveryPage.loading || discoveryPage.error || discoveryPage.more) ? null : section === "servicios" ? (
             <DiscoveryGrid
-              profiles={filteredServices}
+              profiles={serviceProviders}
               kind="servicios"
-              emptyLabel={discoveryPage.more ? "No hay coincidencias entre los perfiles cargados. Carga más perfiles para seguir explorando." : "No hay perfiles visibles que coincidan con este servicio."}
+              emptyLabel="No hay perfiles visibles que coincidan con este servicio."
               onReset={isFiltered ? () => setActiveId("todos") : undefined}
             />
           ) : (
             <DiscoveryGrid
-              profiles={filteredProducts}
+              profiles={productSellers}
               kind="productos"
-              emptyLabel={discoveryPage.more ? "No hay coincidencias entre los perfiles cargados. Carga más perfiles para seguir explorando." : "No hay tiendas visibles que coincidan aquí."}
+              emptyLabel="No hay tiendas visibles que coincidan aquí."
               onReset={isFiltered ? () => setActiveId("todos") : undefined}
             />
           )}

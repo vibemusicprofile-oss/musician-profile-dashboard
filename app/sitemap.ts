@@ -1,7 +1,13 @@
 import type { MetadataRoute } from "next"
 import { createServerSupabase } from "@/lib/supabase-server"
 import { SITE_URL } from "@/lib/site"
-import { logError } from "@/lib/log"
+import { logError, logWarn } from "@/lib/log"
+
+// PostgREST corta cada respuesta en `max_rows` (1000) aunque se pida más y sin
+// avisar, así que se recorre por páginas. El tope deja margen bajo las 50.000
+// direcciones que admite un archivo de sitemap.
+const PERFILES_POR_PAGINA = 1000
+const MAXIMO_PERFILES = 45_000
 
 // Sitemap dinámico: lista los perfiles públicos para que Google los descubra
 // sin tener que rastrear enlace por enlace. Se consulta en cada petición para
@@ -11,6 +17,7 @@ export const dynamic = "force-dynamic"
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const estaticas: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/explorar`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/legal`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/legal/terminos`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/legal/privacidad`, changeFrequency: "yearly", priority: 0.2 },
@@ -18,6 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/legal/comunidad`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/legal/cookies`, changeFrequency: "yearly", priority: 0.2 },
   ]
+
+  const vistos = new Set<string>()
+  const dinamicas: MetadataRoute.Sitemap = []
 
   try {
     const supabase = createServerSupabase()
@@ -30,32 +40,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // rastree justo después de haberlo bajado. Si la columna no estuviera
     // disponible, el `select` falla entero y se cae al `catch` de abajo, que
     // sirve las rutas estáticas — nunca perfiles sin filtrar.
-    const { data: perfiles } = await supabase
-      .from("profiles")
-      .select("username, is_suspended, profile_blocks!inner(id)")
-      .not("username", "is", null)
-      .limit(5000)
+    //
+    // supabase-js NO lanza cuando la consulta falla: devuelve `error` con
+    // `data: null`. Sin mirarlo, el sitemap perdía todos los perfiles y nadie
+    // se enteraba.
+    let ultimo: string | undefined
+    while (vistos.size < MAXIMO_PERFILES) {
+      let consulta = supabase
+        .from("profiles")
+        .select("username, is_suspended, profile_blocks!inner(id)")
+        .not("username", "is", null)
+        .order("username", { ascending: true })
+        .limit(PERFILES_POR_PAGINA)
+      if (ultimo) consulta = consulta.gt("username", ultimo)
+      const { data: perfiles, error } = await consulta
+      if (error) throw error
 
-    const vistos = new Set<string>()
-    const dinamicas: MetadataRoute.Sitemap = []
+      // Se avanza hasta una página vacía y no hasta una "incompleta": el
+      // servidor puede tener configurado un tope menor al que se pide.
+      const siguiente = (perfiles?.at(-1) as { username?: string } | undefined)?.username
+      if (!siguiente || siguiente === ultimo) break
+      ultimo = siguiente
 
-    for (const fila of perfiles ?? []) {
-      const { username, is_suspended: suspendido } = fila as { username?: string; is_suspended?: boolean }
-      if (!username || vistos.has(username) || suspendido === true) continue
-      vistos.add(username)
+      for (const fila of perfiles ?? []) {
+        const { username, is_suspended: suspendido } = fila as { username?: string; is_suspended?: boolean }
+        if (!username || vistos.has(username) || suspendido === true) continue
+        vistos.add(username)
 
-      dinamicas.push({
-        url: `${SITE_URL}/${username}`,
-        changeFrequency: "weekly",
-        priority: 0.8,
-      })
+        dinamicas.push({
+          url: `${SITE_URL}/${username}`,
+          changeFrequency: "weekly",
+          priority: 0.8,
+        })
+      }
     }
-
-    return [...estaticas, ...dinamicas]
+    if (vistos.size >= MAXIMO_PERFILES) {
+      logWarn("sitemap", "se alcanzó el tope de perfiles; hace falta dividir el sitemap", { total: vistos.size })
+    }
   } catch (error) {
-    // Un sitemap parcial es mucho mejor que un 500: si Supabase no responde,
-    // se sirven al menos las rutas estáticas.
-    logError("sitemap", "no se pudieron listar los perfiles", error)
-    return estaticas
+    // Un sitemap parcial es mucho mejor que un 500: se sirven las rutas
+    // estáticas y los perfiles que sí se pudieron leer.
+    logError("sitemap", "no se pudieron listar todos los perfiles", error, { total: vistos.size })
   }
+  return [...estaticas, ...dinamicas]
 }

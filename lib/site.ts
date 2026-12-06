@@ -21,7 +21,26 @@ export const SITE_NAME = "Vibe"
 //
 // Queda entonces: la variable, o localhost. Si falta en producción, las
 // tarjetas sociales apuntarían a localhost, y por eso el smoke la verifica.
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+const ORIGEN_LOCAL = "http://localhost:3000"
+
+/**
+ * Deja el valor configurado en un origen sin barra final. Una barra de más en
+ * la variable hacía que robots.txt anunciara `//sitemap.xml`, una dirección que
+ * los buscadores no encuentran.
+ *
+ * Fuera de la máquina local se exige HTTPS. Un valor inservible cae a localhost,
+ * que el smoke de despliegue detecta, en vez de publicar enlaces malformados.
+ */
+export function normalizarOrigen(valor: string | undefined): string {
+  let url: URL
+  try { url = new URL((valor ?? "").trim()) } catch { return ORIGEN_LOCAL }
+  if (url.username || url.password) return ORIGEN_LOCAL
+  const esLocal = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+  if (url.protocol === "http:" && !esLocal) url.protocol = "https:"
+  return url.protocol === "https:" || url.protocol === "http:" ? url.origin : ORIGEN_LOCAL
+}
+
+export const SITE_URL = normalizarOrigen(process.env.NEXT_PUBLIC_SITE_URL)
 export const LEGAL_CONTACT_EMAIL = "vibemusicprofile@gmail.com"
 export const LEGAL_LAST_UPDATE = "6 de noviembre de 2026"
 export const LEGAL_JURISDICTION = "Perú";

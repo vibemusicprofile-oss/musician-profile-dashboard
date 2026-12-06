@@ -2,6 +2,9 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { fetchProfileMeta, fetchPublicProfilePage } from "@/lib/supabase-server"
 import { SITE_NAME } from "@/lib/site"
+import { JsonLd } from "@/components/json-ld"
+import { publicPressKit } from "@/lib/public-presentation"
+import { profileJsonLd } from "@/lib/structured-data"
 import { PerfilPublicoClient } from "./profile-client"
 
 // Server Component: existe para darle al perfil público lo que un Client
@@ -93,5 +96,10 @@ export default async function PerfilPublicoPage({ params }: Props) {
   // siempre y el navegador carga el perfil como lo hacía antes de F10.
   if (resultado.estado === "sin-servidor") return <PerfilPublicoClient />
 
-  return <PerfilPublicoClient datosIniciales={resultado.datos} />
+  return (
+    <>
+      <JsonLd data={profileJsonLd(publicPressKit(resultado.datos))} />
+      <PerfilPublicoClient datosIniciales={resultado.datos} />
+    </>
+  )
 }

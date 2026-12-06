@@ -35,6 +35,9 @@ const PAGINAS: { ruta: string; nombre: string }[] = [
   { ruta: "/", nombre: "feed" },
   { ruta: `/${PERFIL_FIXTURE.username}`, nombre: "perfil-publico" },
   { ruta: `/${PERFIL_FIXTURE.username}/tienda`, nombre: "tienda" },
+  { ruta: "/explorar", nombre: "explorar" },
+  { ruta: `/${PERFIL_FIXTURE.username}/prensa`, nombre: "prensa" },
+  { ruta: `/${PERFIL_FIXTURE.username}/lanzamiento/grabacion-de-prueba`, nombre: "lanzamiento" },
 ]
 
 /**

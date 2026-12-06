@@ -10,6 +10,9 @@ import { type Block, type BlockType, type TracksData, type CreditsData, BLOCK_LI
 import { type CatalogProduct, type CatalogService, fetchCatalog, rowToProduct, rowToService } from "@/lib/catalog";
 import type { PerfilPublicoInicial } from "@/lib/supabase-server";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
+import { ProfileActions } from "@/components/profile/profile-actions";
+import { buildPressKit, isPressKitReady } from "@/lib/press-kit";
+import { resolvePrimaryAction } from "@/lib/primary-action";
 import { AskAboutBlock } from "@/components/blocks/ask-about-block";
 import { ProfileSkeleton } from "@/components/blocks/skeletons";
 import { accentClassName, isAccentColor, type AccentColor } from "@/lib/theme";
@@ -330,6 +333,16 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
   const albumCovers = tracksData?.albums.map((a) => a.cover).filter(Boolean) ?? [];
   const creditsCount = (blocks.find((b) => b.type === "credits")?.data as CreditsData | undefined)?.credits.length ?? 0;
 
+  // El mismo criterio que usa la página del kit: nunca enlaza a un 404.
+  const pressKit = buildPressKit({
+    username,
+    displayName: datosIniciales?.profile.displayName ?? "",
+    bio: datosIniciales?.profile.bio ?? "",
+    profileType: isBand ? "band" : "artist",
+  }, blocks);
+  const hasPressKit = isPressKitReady(pressKit);
+  const artistName = pressKit.name;
+
   // Orden estrictamente igual al de blocks[] (ya viene ordenado por
   // position_index desde la consulta) — nunca se fuerza un tipo de bloque
   // a una posición fija, para que el orden del editor/dashboard se respete
@@ -367,6 +380,7 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
         shareUrl={shareUrl}
         albumCovers={albumCovers}
         creditsCount={creditsCount}
+        artistName={artistName}
       />
     );
 
@@ -413,6 +427,12 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
             )}
           </div>
         )}
+
+        <ProfileActions
+          action={resolvePrimaryAction(username, blocks, services)}
+          artistName={artistName}
+          pressKitHref={hasPressKit ? `/${username}/prensa` : undefined}
+        />
 
         {/* Botón a Merch y servicios: antes era un chip grande en color de
             acento, flotando solo entre el hero y las pestañas — competía

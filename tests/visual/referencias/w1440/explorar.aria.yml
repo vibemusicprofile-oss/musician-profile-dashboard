@@ -1,0 +1,78 @@
+- main:
+  - link "Ir al feed principal":
+    - /url: /
+    - text: Vibe
+  - link "Volver a escuchar":
+    - /url: /
+  - heading "Encuentra músicos y servicios" [level=1]
+  - paragraph: "Escribe lo que necesitas o usa los filtros. Por ejemplo: productor de cumbia en Lima."
+  - search "Directorio":
+    - text: Qué buscas
+    - searchbox "Qué buscas"
+    - button "Buscar"
+    - text: Ciudad o región
+    - textbox "Ciudad o región":
+      - /placeholder: Lima
+    - text: Rol
+    - combobox "Rol":
+      - option "Todos" [selected]
+      - option "Autor"
+      - option "Compositor"
+      - option "Arreglista"
+      - option "Director"
+      - option "Productor"
+      - option "Mezcla"
+      - option "Master"
+      - option "Músico"
+      - option "Grupos musicales"
+    - text: Género
+    - textbox "Género":
+      - /placeholder: Rock, cumbia…
+    - text: Servicio
+    - combobox "Servicio":
+      - option "Todos" [selected]
+      - option "Clases y mentoría"
+      - option "Producción musical"
+      - option "Mezcla y masterización"
+      - option "Composición y arreglos"
+      - option "Músico de sesión / grabación"
+      - option "Shows en vivo y eventos"
+      - option "Alquiler de equipo o sala"
+      - option "Otro"
+    - text: Modalidad
+    - combobox "Modalidad":
+      - option "Todas" [selected]
+      - option "Presencial"
+      - option "En línea"
+  - region "Perfiles para descubrir":
+    - heading "Perfiles para descubrir" [level=2]
+    - status: 2 perfiles
+    - list:
+      - listitem:
+        - heading "Artista de Prueba" [level=3]
+        - paragraph: Lima, Peru
+        - paragraph: En vivo desde la suite de pruebas
+        - list "Géneros y servicios":
+          - listitem: Clases y mentoría
+        - link "Ver el perfil de Artista de Prueba":
+          - /url: /artista_prueba
+          - text: Ver perfil
+        - link "Ver los servicios de Artista de Prueba":
+          - /url: /artista_prueba/tienda
+          - text: Servicios
+      - listitem:
+        - heading "Artista De Embeds De Prueba" [level=3]
+        - paragraph: Lima, Peru
+        - paragraph: Clips externos bajo la CSP
+        - link "Ver el perfil de Artista De Embeds De Prueba":
+          - /url: /embeds_prueba
+          - text: Ver perfil
+- alert
+- region "Consentimiento de analítica":
+  - paragraph:
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - link "Leer la política de cookies":
+      - /url: /legal/cookies
+    - text: .
+  - button "Solo lo necesario"
+  - button "Aceptar métricas"
