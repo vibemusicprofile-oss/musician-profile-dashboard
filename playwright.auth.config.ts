@@ -27,6 +27,7 @@ delete process.env.NO_COLOR
 // comportamiento de Cloudflare. Auth, base, rate limit, RLS y API son reales.
 
 const PORT = Number(process.env.E2E_AUTH_PORT ?? 3200)
+const R2_PORT = Number(process.env.E2E_R2_PORT ?? 54998)
 const baseURL = `http://127.0.0.1:${PORT}`
 const CI = !!process.env.CI
 
@@ -47,7 +48,7 @@ const anonKey = process.env.SUPABASE_TEST_ANON_KEY ?? ""
 // comprobación fail-closed (lib/r2-config.ts) y la prueba de subida no
 // probaría la subida, sino el fail-closed. Ese caso tiene su propia prueba.
 const entornoR2 = {
-  R2_ENDPOINT: "https://127.0.0.1:54998",
+  R2_ENDPOINT: `https://127.0.0.1:${R2_PORT}`,
   R2_ACCESS_KEY_ID: "clave-de-prueba-sin-valor-real",
   R2_SECRET_ACCESS_KEY: "secreto-de-prueba-sin-valor-real",
   R2_BUCKET_NAME: "vibe-e2e",
@@ -87,7 +88,7 @@ export default defineConfig({
 
   webServer: [{
     command: "node tests/e2e-auth/fixtures/servidor-r2.mjs",
-    url: "https://127.0.0.1:54998/health",
+    url: `https://127.0.0.1:${R2_PORT}/health`,
     ignoreHTTPSErrors: true,
     reuseExistingServer: false,
   }, {
@@ -100,6 +101,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 180_000,
     env: {
+      E2E_R2_PORT: String(R2_PORT),
       NEXT_PUBLIC_SUPABASE_URL: urlSupabase,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
       NEXT_PUBLIC_SITE_URL: baseURL,

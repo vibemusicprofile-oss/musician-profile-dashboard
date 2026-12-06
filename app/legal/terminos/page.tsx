@@ -1,7 +1,7 @@
 import { LEGAL_CONTACT_EMAIL, LEGAL_JURISDICTION, SITE_NAME } from "@/lib/site"
 import { LEGAL_VERSIONS } from "@/lib/legal-acceptance"
 
-export const metadata = { title: "Términos y Condiciones — Vibe" }
+export const metadata = { title: `Términos y Condiciones — ${SITE_NAME}` }
 
 export default function TerminosPage() {
   return (
@@ -86,7 +86,7 @@ export default function TerminosPage() {
 
       <h2>7. Propiedad de la plataforma</h2>
       <p>
-        {SITE_NAME} es el nombre provisional del proyecto. Su disponibilidad y protección como marca
+        {SITE_NAME} es el nombre del proyecto. Su disponibilidad y protección como marca
         están pendientes de evaluación; este documento no afirma que exista una marca registrada.
         El software, los diseños y los recursos de terceros mantienen sus licencias correspondientes.
       </p>

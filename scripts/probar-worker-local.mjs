@@ -19,7 +19,7 @@ const server = createTestHarness({ workers: [{ configPath: "wrangler.jsonc", var
   // y ocultaría el 503 propio de las dependencias que se comprueba abajo.
   ANONYMOUS_RATE_LIMIT_KEY: rateLimitKey, ANONYMOUS_RATE_LIMIT_KEY_ID: "smoke_local",
 } }] })
-const fixture = fork("tests/e2e/fixtures/servidor-supabase.mjs", ["54999"], { stdio: ["ignore", "ignore", "inherit", "ipc"],
+const fixture = fork("tests/e2e/fixtures/servidor-supabase.mjs", [process.env.E2E_SUPABASE_PORT ?? "54999"], { stdio: ["ignore", "ignore", "inherit", "ipc"],
   env: { ...process.env, ANONYMOUS_RATE_LIMIT_KEY: rateLimitKey, ANONYMOUS_RATE_LIMIT_KEY_ID: "smoke_local" } })
 async function updateProfile(version, suspended = false) {
   const ack = once(fixture, "message", { signal: AbortSignal.timeout(10000) })
@@ -28,7 +28,7 @@ async function updateProfile(version, suspended = false) {
 }
 try {
   assert.equal((await once(fixture, "message", { signal: AbortSignal.timeout(10000) }))[0].type, "ready")
-  await server.listen()
+  const { url } = await server.listen()
   const worker = server.getWorker()
   const env = await worker.getEnv()
   // Mismo esquema que populate-cache de OpenNext 1.20.6, exclusivamente local.
@@ -48,6 +48,18 @@ try {
   assert.equal((await asset.arrayBuffer()).byteLength, wasm.length)
   const unchanged = await worker.fetch("/ffmpeg/ffmpeg-core.wasm", { headers: { "If-None-Match": asset.headers.get("etag") } })
   assert.equal(unchanged.status, 304)
+  const library = await fetch(new URL("/biblioteca", url), { redirect: "manual" })
+  assert.equal(library.status, 200)
+  assert.match(library.headers.get("content-type"), /text\/html/)
+  assert.equal(library.headers.get("cache-control"), "no-store")
+  assert.match(library.headers.get("content-security-policy"), /form-action 'none'/)
+  const libraryHtml = await library.text()
+  assert.match(libraryHtml, /Mi biblioteca privada/)
+  assert.match(libraryHtml, /href="\/dashboard"/)
+  assert.doesNotMatch(libraryHtml, /vercel\.app/)
+  for (const name of ["biblioteca.js", "conexion.js", "biblioteca.css"]) {
+    assert.equal((await fetch(new URL("/biblioteca-assets/" + name, url))).status, 200)
+  }
   const legal = await worker.fetch("/legal")
   assert.equal(legal.status, 200)
   assert.match(legal.headers.get("content-security-policy"), /nonce-/)

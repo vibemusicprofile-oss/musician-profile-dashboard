@@ -345,9 +345,29 @@ atrás es una migración nueva, no un `down`.
 
 ## 8. Comprobaciones tras el primer despliegue
 
-```bash
-curl -s https://TU-DOMINIO/api/health | jq
+`pnpm smoke` conserva su contrato público/staging y no consume inventarios
+privados. Para la barrera operativa de medios históricos, usa el verificador
+independiente, que sólo llama al origen de producción fijado en su allowlist y
+lee por stdin el inventario privado `{r2:[67 keys], storage:[63 keys]}` sin
+atribución por perfil:
+
+```powershell
+Get-Content -Raw .\inventario-privado.txt | node scripts/verificar-medios-historicos-produccion.mjs
 ```
+
+El JSON sólo contiene keys; no lleva nombres, IDs de perfiles, URLs, consultas ni
+credenciales. Se exigen 67 keys R2 y 63 Storage, únicas dentro de cada origen.
+Comprueba HEAD anónimo en `/api/media` para las 67 keys R2, sin enviar peticiones
+GET. Los 63 Storage se incluyen para controlar la completitud del inventario;
+este verificador no prueba acceso directo a R2/Storage ni el proxy. **Antes de
+acreditar el cierre también es obligatoria una verificación HEAD independiente
+de ambos orígenes directos**, con su destino real allowlisted; ese procedimiento
+no debe recibir destinos por argumento ni ejecutarse contra staging, CI u otros.
+No pasar flags ni URLs a este programa. Ejecutarlo es una barrera operativa, no
+protección del runtime: no abre permisos, no sustituye RLS ni impide publicar una
+versión saltándose esta comprobación. Reconciliar tamaño o referencias nunca
+autoriza lectura; toda republicación histórica requiere decisión expresa del
+propietario.
 
 Debe responder `estado: "ok"` y una `version` que **no** sea `"desarrollo"`. Si
 dice `"desarrollo"`, el build no recibió `WORKERS_CI_COMMIT_SHA` y no vas a

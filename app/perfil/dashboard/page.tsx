@@ -138,11 +138,14 @@ export default function DashboardPage() {
     <LayoutAdmin>
       <div className="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-          <div><p className="text-sm text-muted-foreground">Tu espacio en Vibe</p><h1 className="mt-1 text-3xl font-bold">{perfil?.display_name || "Tu panel"}</h1><p className="mt-2 text-sm text-muted-foreground">Da forma a tu perfil, comparte tu trabajo y gestiona tu actividad.</p></div>
+          <div><p className="text-sm text-muted-foreground">Tu espacio en Vibe Matiz</p><h1 className="mt-1 text-3xl font-bold">{perfil?.display_name || "Tu panel"}</h1><p className="mt-2 text-sm text-muted-foreground">Da forma a tu perfil, comparte tu trabajo y gestiona tu actividad.</p></div>
           <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground"><Palette aria-hidden="true" className="size-4" />Editar mi página</Link>
         </header>
         <section aria-labelledby="acciones-heading" className="space-y-3">
           <h2 id="acciones-heading" className="text-lg font-semibold">¿Qué quieres hacer?</h2>
+          {/* Este enlace abre el documento independiente servido por Workers. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" href="/biblioteca">Abrir mi biblioteca privada</a>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               { href: "/perfil/config", title: "Personalizar mi perfil", description: "Tu nombre, roles musicales y apariencia.", Icon: Settings },

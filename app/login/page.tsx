@@ -74,7 +74,7 @@ function LoginForm() {
       return;
     }
     if (!perfilPendiente && isRegistering && !declaracion) {
-      setErrorMensaje("Por ahora Vibe sólo admite cuentas de personas mayores de edad. Confirma que tienes 18 años o más.");
+      setErrorMensaje("Por ahora Vibe Matiz sólo admite cuentas de personas mayores de edad. Confirma que tienes 18 años o más.");
       return;
     }
     if (sending.current) return;

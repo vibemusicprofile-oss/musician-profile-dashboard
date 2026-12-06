@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test("secciones con etiquetas visibles y teclado; vuelve al feed sin perder sus capacidades", async ({ page }) => {
-  const navigation = page.getByRole("navigation", { name: "Secciones de Vibe" })
+  const navigation = page.getByRole("navigation", { name: "Secciones de Vibe Matiz" })
   const services = navigation.getByRole("button", { name: "Servicios", exact: true })
   await expect(services).toHaveText("Servicios")
   await services.focus()
@@ -29,12 +29,19 @@ test("secciones con etiquetas visibles y teclado; vuelve al feed sin perder sus 
   }
 })
 
+test("el feed sustituye una portada inaccesible por un estado visible", async ({ page }) => {
+  await page.route("**/api/media/images/single-prueba.png", route => route.fulfill({ status: 404 }))
+  await page.goto("/")
+  await expect(page.getByText("Portada no disponible", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Reproducir", exact: true }).filter({ hasText: "Portada no disponible" })).toBeVisible()
+})
+
 for (const section of [
   { name: "Servicios", filter: /^Producción musical/, reset: "Ver todos los servicios", count: "1 perfil cargado" },
   { name: "Productos", filter: /^Instrumentos/, reset: "Ver todos los productos", count: "2 perfiles cargados" },
 ]) {
   test(`${section.name}: recupera resultados vacíos y conserva el filtro al cambiar de sección`, async ({ page }) => {
-    const navigation = page.getByRole("navigation", { name: "Secciones de Vibe" })
+    const navigation = page.getByRole("navigation", { name: "Secciones de Vibe Matiz" })
     const countAnnouncement = page.getByRole("status").filter({ hasText: /\d+ perfil(?:es)? cargados?/ })
     await navigation.getByRole("button", { name: section.name, exact: true }).click()
     await expect(countAnnouncement).toContainText(section.count)
@@ -66,9 +73,9 @@ test("las áreas nuevas de descubrimiento pasan axe con contraste y WCAG 2.2 AA"
   page.on("pageerror", (error) => warnings.push(error.message))
   page.on("console", (message) => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()) })
   for (const name of ["Servicios", "Productos"]) {
-    await page.getByRole("navigation", { name: "Secciones de Vibe" }).getByRole("button", { name, exact: true }).click()
+    await page.getByRole("navigation", { name: "Secciones de Vibe Matiz" }).getByRole("button", { name, exact: true }).click()
     const { violations } = await new AxeBuilder({ page })
-      .include('nav[aria-label="Secciones de Vibe"]')
+      .include('nav[aria-label="Secciones de Vibe Matiz"]')
       .include('[aria-label="Filtrar el feed"]')
       .include('[aria-labelledby="discovery-title"]')
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

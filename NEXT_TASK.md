@@ -1,4 +1,50 @@
-## Estado vigente — auditoría del 27 de noviembre desarrollada (2026-11-29)
+## Vibe Matiz en Cloudflare — comprobación del 4 de diciembre de 2026
+
+La aplicación completa está activa en el Worker privado vibe-staging, versión 1b276809-3811-4848-8bed-b861833be475. Cloudflare informó 25 019,44 KiB sin comprimir y arranque de 23 ms. Se verificaron el despliegue al 100 % en staging y la ausencia de acceso público a su subdominio. El paquete incorpora la biblioteca privada y usa enlaces internos al panel. El ensayo local comprobó el documento, su política de acceso, los assets, la caché, el perfil y el estado de salud con dependencias simuladas.
+
+Producción sigue en 0017 y la raíz del Worker público sigue redirigiendo al feed anterior. El correo corporativo carece de cuenta en Vercel. Para ejecutar el corte autorizado se necesita el control del proyecto anterior, verificar el bloqueo de escrituras de sus despliegues, obtener la copia cifrada final y ensayar las migraciones sobre esa copia. El respaldo histórico se comprobó de nuevo y la base de pruebas sigue separada. El inventario y los datos de personas quedan fuera de Git.
+
+## Vibe Matiz — entrada al feed
+
+La raíz de Cloudflare redirige al feed existente mediante una regla 302. La biblioteca privada se mantiene en /biblioteca. El nombre en el feed alojado en Vercel depende del despliegue de la aplicación.
+
+## Despliegue anterior de la portada
+
+La dirección pública es https://vibe.vibemusicprofile.workers.dev. Sirve la portada tridimensional y la biblioteca de Storage con Workers Static Assets. El registro, el panel y el feed todavía enlazan a la aplicación existente durante el traslado. Este despliegue carece de credenciales administrativas, bindings de R2 y capacidad para escribir en los archivos. La biblioteca mantiene la sesión en memoria y accede a Storage directamente con la sesión del propietario.
+
+Para publicar esta fase, proporcionar la clave de navegador en `VIBE_SUPABASE_PUBLISHABLE_KEY`, ejecutar `node cloudflare/preparar-portada.mjs` y desplegar con `wrangler deploy --profile vibe --config cloudflare/wrangler.portada.json`. Publicar el Worker completo bajo el mismo nombre reemplazará esta versión; antes de hacerlo hay que conservar la ruta de biblioteca y comprobar las escrituras antiguas, la política de costes y la compatibilidad de la base.
+
+## Estado del 4 de diciembre de 2026
+
+El alta de la aplicación pública volvió a funcionar. La prueba recorrió el formulario público, la recepción de la confirmación en el buzón de prueba, el enlace de confirmación, el login y la llegada al editor. Se configuró el remitente SMTP de la cuenta del proyecto y se retiró el trigger de la instalación histórica que creaba un perfil sin el username obligatorio. La candidata confirmó el registro y el panel en escritorio y móvil, y pasaron los diez recorridos autenticados que fallaban el 1 de diciembre.
+
+En producción se aplicaron por separado las correcciones idempotentes de 0075 y 0076 sobre el esquema anterior. Se comprobó la política de Storage con el contexto de la cuenta de subida, una cuenta autenticada distinta y el rol anónimo. El bucket sigue privado. Los medios de R2 anteriores a la comprobación de propiedad deberán conciliarse en la copia privada antes del cambio de versión. El acceso dentro del perfil publicado sigue pendiente de despliegue y prueba por el titular.
+
+El despliegue histórico de Vercel sigue sirviendo tráfico. Para el corte se necesita retirar o impedir escrituras de sus versiones antiguas, incluso cuando se accede por sus enlaces de despliegue. El acceso al proyecto Vercel no se verificó con la cuenta de Vibe. Queda pendiente tomar una copia bajo bloqueo de escrituras y migrar en orden desde 0017, incluyendo la conciliación de las dos correcciones ya aplicadas. Los detalles privados de las verificaciones quedan fuera del repositorio.
+
+## Historial de la revisión privada del 1 de diciembre de 2026
+
+La entrega anterior está guardada en Git. El PR 34 pasó sus seis controles sobre `7d7aabb`. La rama local `codex/vimbral-revision-privada` añade la propuesta de marca Vimbral, el monograma VM tridimensional, las superficies interactivas y el control persistente de movimiento. El repositorio remoto es público. La vista de revisión utiliza una pista sintetizada y una carátula creada para la demostración.
+
+Producción responde en la portada, el perfil comprobado y el estado de salud. Conserva la base en `0017`. Staging está activo en `0074` con cero perfiles y cuentas. La copia cifrada de la base y ambos inventarios de medios se restauró en aislamiento. Una referencia histórica ya faltaba en su origen antes del cierre. El inventario privado y el comprobante quedan fuera de Git.
+
+Los dos orígenes de medios están cerrados. La aplicación candidata exige una sesión con propiedad verificada para entregar cualquier archivo anterior al formato de carga con dos UUID. Los enlaces publicados dentro de un perfil no autorizan la difusión. Repetir el cotejo del inventario completo luego de cualquier cambio de permisos, versión de la aplicación o conciliación de filas.
+
+### Resultados que condicionan la publicación
+
+Pasaron 718 pruebas unitarias, 162 recorridos públicos, 36 comprobaciones de estructura accesible pública y 4 del editor. Pasaron también las 251 pruebas de base de datos en los 24 archivos sobre una instalación aislada en `0074`. Las 36 comparaciones visuales por píxeles siguen pendientes de referencias aprobadas.
+
+Con sesión real y cuentas ficticias pasaron 46 de 56 recorridos. Los diez fallos corresponden a cinco situaciones probadas en escritorio y móvil: entrega y revocación de medios privados, dos de moderación y dos de sesión. En todos los casos venció la espera de redirección al panel después del acceso, antes de probar la función. El fallo se reprodujo al repetir un caso solo. La compilación de Next y la compilación y prueba básica del Worker en Linux pasaron. Quedan por acreditar el recorrido autenticado del Worker actual y los teléfonos físicos.
+
+### Orden para el lanzamiento
+
+1. Mantener la vista local con datos sintéticos para elegir nombre, revisar el reproductor, el directorio y el modelo VM. La búsqueda precisa de Indecopi del 1 de diciembre no encontró «Vimbral» en las clases vigentes 9, 35, 38, 41 y 42. El buscador fonético sí mostró «Vibra». Falta evaluar similitud, logo y titular antes de registrar una marca o comprar dominios.
+2. Cerrar las pruebas de editor, moderación, reportes, subidas y privacidad con cuentas ficticias. Comprobar iPhone y Android físicos, reproducción en pantalla bloqueada, conexión lenta, teclado y movimiento reducido. Las comparaciones visuales de píxeles requieren aprobación humana.
+3. Ensayar la versión completa en staging con acceso restringido, exclusivamente con material ficticio. Verificar que un visitante y otra cuenta no acceden a los medios protegidos ni mediante un enlace antiguo. Validar bloqueo efectivo de escrituras y recuperación con los controles administrativos antes de programar la ventana.
+4. En la ventana aprobada, bloquear escrituras, tomar la copia final, comprobar integridad y aplicar las migraciones en orden. Retirar la versión antigua antes de permitir escrituras sobre el esquema nuevo. Validar portada, salud, perfil, protección de medios y una subida sintética en el mismo despliegue. Una vuelta atrás debe usar una versión compatible con el nuevo esquema.
+5. Antes del piloto, fijar titular, canal de soporte y textos legales. Probar con participantes que autoricen expresamente usar su material. Medir búsqueda, llegada al perfil y reproducción con consentimiento. Evaluar búsqueda semántica cuando las búsquedas reales muestren qué consultas fallan; usar WebCodecs sólo tras comparar tiempos de conversión y compatibilidad en los teléfonos del piloto.
+
+## Historial de la auditoría del 27 de noviembre (2026-11-29)
 
 Rama `claude/vibe-music-audit-e0a811` sobre `71ec3dd`, con los cambios **sin commit**.
 Nada desplegado ni migrado en remoto. Detalle, orden de despliegue y trabajo pendiente:

@@ -1,14 +1,15 @@
+- button "Pausar animaciones"
 - main:
   - link "Ir al feed principal":
     - /url: /
-    - text: Vibe
+    - text: Vibe Matiz
   - link "Encontrar músicos y servicios":
     - /url: /explorar
   - link "Iniciar Sesión":
     - /url: /login
   - link "Registrarse":
     - /url: /login?modo=registro
-  - navigation "Secciones de Vibe":
+  - navigation "Secciones de Vibe Matiz":
     - button "Descubrir" [pressed]
     - button "Servicios"
     - button "Productos"
@@ -52,7 +53,7 @@
 - alert
 - region "Consentimiento de analítica":
   - paragraph:
-    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe Matiz se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
     - link "Leer la política de cookies":
       - /url: /legal/cookies
     - text: .

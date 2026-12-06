@@ -19,6 +19,7 @@ overrides:
 
 patchedDependencies:
   '@ffmpeg/ffmpeg': 8724d818bea58da80800ec0f3f30915a646e12eddfd71729282e0150ffdbc27c
+  '@opennextjs/aws@4.1.15': 609bc527bba3bdd43e895cfea0d0a367e214825d8e203730e43b53664555b59d
 
 importers:
 
@@ -5828,7 +5829,7 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@opennextjs/aws@4.1.15(next@16.4.5(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@opennextjs/aws@4.1.15(patch_hash=609bc527bba3bdd43e895cfea0d0a367e214825d8e203730e43b53664555b59d)(next@16.4.5(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@aws-sdk/client-cloudfront': 3.984.0
@@ -5855,7 +5856,7 @@ snapshots:
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
-      '@opennextjs/aws': 4.1.15(next@16.4.5(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@opennextjs/aws': 4.1.15(patch_hash=609bc527bba3bdd43e895cfea0d0a367e214825d8e203730e43b53664555b59d)(next@16.4.5(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       ci-info: 4.4.0
       cloudflare: 4.5.0
       comment-json: 4.6.2

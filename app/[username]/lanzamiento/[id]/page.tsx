@@ -62,7 +62,7 @@ export default async function LanzamientoPage(props: Props) {
       <JsonLd data={releaseJsonLd(kit, release)} />
       {release.cover && (
         <span className="relative mx-auto block aspect-square w-full max-w-xs overflow-hidden rounded-2xl border border-border shadow-xl">
-          <Image src={release.cover} alt={`Portada de ${release.title}`} fill priority sizes="320px" className="object-cover" />
+          <Image src={release.cover} alt={`Portada de ${release.title}`} fill priority sizes="320px" unoptimized className="object-cover" />
         </span>
       )}
       <header className="text-center">

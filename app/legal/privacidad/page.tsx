@@ -1,7 +1,7 @@
 import { LEGAL_CONTACT_EMAIL, LEGAL_JURISDICTION, SITE_NAME } from "@/lib/site"
 import { LEGAL_VERSIONS } from "@/lib/legal-acceptance"
 
-export const metadata = { title: "Política de Privacidad — Vibe" }
+export const metadata = { title: `Política de Privacidad — ${SITE_NAME}` }
 
 export default function PrivacidadPage() {
   return (

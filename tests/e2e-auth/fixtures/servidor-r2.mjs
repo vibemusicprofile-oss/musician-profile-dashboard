@@ -98,6 +98,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   if (!cert || !key) { process.stderr.write("R2_FIXTURE_TLS_CERT y R2_FIXTURE_TLS_KEY son obligatorios\n"); process.exitCode = 1 }
   else {
     const server = createR2FixtureServer({ tls: { cert: readFileSync(cert), key: readFileSync(key) } })
-    server.listen(54998, "127.0.0.1", () => process.stdout.write("Fixture R2 HTTPS listo en loopback\n"))
+    const port = Number(process.env.E2E_R2_PORT ?? 54998)
+    server.listen(port, "127.0.0.1", () => process.stdout.write("Fixture R2 HTTPS listo en loopback\n"))
   }
 }

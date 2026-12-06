@@ -106,7 +106,7 @@ export function Logo({
       className={cn("inline-flex flex-col items-start leading-none", className)}
     >
       <span className="bg-linear-to-r from-foreground from-40% to-primary bg-clip-text font-display text-xl font-extrabold tracking-tight text-transparent">
-        Vibe
+        Vibe Matiz
       </span>
       <PulseUnderline className={cn("mt-0.5 ml-0.5", markClassName)} />
     </Link>

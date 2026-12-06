@@ -3,7 +3,7 @@
 // real que revises (notificaciones de derechos de autor, privacidad, soporte)
 // y LEGAL_JURISDICTION si operas desde otro país.
 
-export const SITE_NAME = "Vibe"
+export const SITE_NAME = "Vibe Matiz"
 
 // URL canónica del sitio. Next.js la necesita para resolver a absolutas las
 // rutas relativas de los metadatos (Open Graph, canonical, sitemap): las

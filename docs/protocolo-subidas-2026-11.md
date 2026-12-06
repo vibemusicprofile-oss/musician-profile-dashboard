@@ -105,6 +105,19 @@ supresión por esta migración. El cierre 2 sigue incompleto: faltan un ejecutor
 sin sesión, una política de retención definida, resolver cachés y URLs antiguas,
 y evidencia remota de almacenamiento.
 
+El drenaje, la reconciliación de tamaño/propiedad y el registro en `media_assets`
+no habilitan lectura anónima ni republicación. Mantener denegados HEAD directos
+en R2 y Supabase Storage y el acceso al proxy para todas las URLs históricas,
+incluso después de reconciliar. Una obra sólo vuelve a publicarse tras decisión
+expresa de su propietario. Antes y después de cada despliegue, ejecutar el smoke
+común sin inventario privado, y ejecutar separadamente
+`scripts/verificar-medios-historicos-produccion.mjs` con
+`{r2:[67 keys], storage:[63 keys]}` por stdin. Esa comprobación de producción
+sólo examina por HEAD `/api/media` para las 67 keys R2; no hace GET ni prueba
+proxy u orígenes directos. La verificación HEAD independiente de R2 y Storage
+sigue siendo obligatoria. Es una barrera operativa, no protección de runtime ni
+debe apuntarse a staging, CI u otros destinos.
+
 ## Transporte R2 y siguiente integración
 
 Para nuevas subidas, firmar `If-None-Match: *`, tipo y longitud. El navegador envía
@@ -191,3 +204,8 @@ HTTPS local soporta PUT/HEAD y condiciones, pero no valida firmas S3 ni CORS rea
 no acredita comportamiento en R2 remoto o staging. Las aserciones DB
 utilizan usuarios efímeros con JWT real;
 el acceso de administración solo provisiona/retira su propia clave efímera y usuarios.
+## Lectura de las obras históricas
+
+La ruta de entrega exige sesión verificada y fila propia de `media_assets` para cualquier clave anterior al formato de subida con dos UUID. Después consulta la autorización normal del medio. La portada, los comentarios y una referencia publicada no otorgan acceso. La ruta de compatibilidad de imágenes delega en esa misma entrega. La revisión del inventario comprobó que los 67 objetos históricos R2 pertenecen al formato anterior.
+
+El origen R2 y el depósito histórico de Supabase Storage deben seguir privados. Los operadores conservan los originales bajo acceso administrativo. Una futura publicación de una obra histórica necesita consentimiento específico de su titular y una nueva subida deliberada.

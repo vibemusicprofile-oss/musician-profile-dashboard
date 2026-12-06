@@ -13,7 +13,7 @@
 // con un código distinto de 0 para que el CI no lo dé por bueno.
 
 import { spawnSync } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 const cliSupabase = fileURLToPath(new URL("../node_modules/supabase/dist/supabase.js", import.meta.url))
@@ -66,6 +66,13 @@ function correr(args, { ocultarSalida = false, descripcion } = {}) {
   }
 }
 
+const config = readFileSync("supabase/config.toml", "utf8")
+const project = /^project_id\s*=\s*"([^"]+)"/m.exec(config)?.[1]
+const hostedRunner = process.env.GITHUB_ACTIONS === "true" && process.env.RUNNER_ENVIRONMENT === "github-hosted"
+if (!hostedRunner && !/^vibe[_-](?:ensayo|qa|auth_signup)[_-][a-z0-9_-]+$/i.test(project ?? "")) {
+  console.error("La reconstrucción requiere una copia con un project_id desechable. Se protege la base local existente.")
+  process.exit(1)
+}
 comprobarDocker()
 
 // `supabase start` imprime las claves locales aunque termine bien. Se silencia

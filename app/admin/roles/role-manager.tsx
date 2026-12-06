@@ -101,7 +101,7 @@ export default function RoleManager({ actorId }: { actorId: string }) {
         setSelection(null); setDirectory(null); setHistory(null)
         if (result.error) {
           setError(result.error.code === "PT409"
-            ? "El rol cambió desde tu consulta o el cambio dejaría a Vibe sin administrador principal. Consulta de nuevo antes de decidir."
+            ? "El rol cambió desde tu consulta o el cambio dejaría a Vibe Matiz sin administrador principal. Consulta de nuevo antes de decidir."
             : "No se confirmó el cambio. Comprueba el estado actual antes de intentarlo otra vez; se requiere permiso de administrador principal y una cuenta existente.")
           return
         }

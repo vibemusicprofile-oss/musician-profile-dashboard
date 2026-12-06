@@ -1,10 +1,10 @@
+- button "Pausar animaciones"
 - link "Volver al feed":
   - /url: /
 - banner:
   - link "Ir al feed principal":
     - /url: /
-    - img
-  - heading "Bienvenido a Vibe" [level=1]
+  - heading "Bienvenido a Vibe Matiz" [level=1]
   - paragraph: Ingresa para gestionar tu música y productos.
 - text: Correo Electrónico
 - textbox "Correo Electrónico":
@@ -34,7 +34,7 @@
 - alert
 - region "Consentimiento de analítica":
   - paragraph:
-    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe Matiz se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
     - link "Leer la política de cookies":
       - /url: /legal/cookies
     - text: .

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Logo } from "@/components/logo"
-import { LEGAL_LAST_UPDATE } from "@/lib/site"
+import { LEGAL_LAST_UPDATE, SITE_NAME } from "@/lib/site"
 
 // Cascarón compartido del centro legal: navegación entre políticas y la
 // tipografía base de los textos largos (los <article> de cada página).
@@ -44,7 +44,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <aside aria-label="Estado de los documentos legales" className="mb-8 rounded-xl border border-border bg-card p-4 text-sm">
           <p className="font-semibold">Documentos en preparación</p>
           <p className="mt-2 text-muted-foreground">
-            Estos textos son borradores para el lanzamiento de Vibe en Perú. Falta confirmar al
+            Estos textos son borradores para el lanzamiento de {SITE_NAME} en Perú. Falta confirmar al
             titular responsable, los plazos de conservación y las condiciones para menores de edad,
             y completar la revisión legal. No representan una política definitiva de lanzamiento.
           </p>

@@ -16,6 +16,12 @@ it("sólo permite keys canónicas dentro de las carpetas de medios", () => {
     expect(validMediaKey(key)).toBe(false)
   }
 })
+it("acepta keys de Storage sólo dentro del namespace proxy y bloquea traversal", () => {
+  expect(validMediaKey("storage/assets/audio/obra antigua/Toma (1).wav")).toBe(true)
+  for (const key of ["storage/assets/../secret.wav", "storage/assets/audio\\secret.wav", "storage/other/a.wav", "storage/assets/"]) {
+    expect(validMediaKey(key)).toBe(false)
+  }
+})
 it("preserva formatos aceptados al subir y rechaza contenido activo", () => {
   for (const type of ["audio/x-m4a", "audio/wave", "audio/x-flac", "audio/aiff", "image/png", "video/mp4"]) expect(safeMediaType(type)).toBe(true)
   for (const type of ["image/svg+xml", "text/html", "application/javascript", null]) expect(safeMediaType(type)).toBe(false)

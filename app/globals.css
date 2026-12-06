@@ -54,46 +54,45 @@
 
   /* Negro escenario: el mismo fondo del ícono. Cada nivel sube un paso para
      que las tarjetas se distingan sin depender de sombras. */
-  --background: #0a0a0a;
-  --foreground: #f6f3ef;
+  --background: oklch(0.09 0.002 60);
+  --foreground: oklch(0.96 0.004 80);
 
-  --card: #151413;
-  --card-foreground: #f6f3ef;
-  --popover: #1a1918;
-  --popover-foreground: #f6f3ef;
+  --card: oklch(0.13 0.004 60);
+  --card-foreground: oklch(0.96 0.004 80);
+  --popover: oklch(0.12 0.004 60);
+  --popover-foreground: oklch(0.96 0.004 80);
 
-  /* Rojo del ícono (#f04433). El texto encima es oscuro: con blanco quedaba en
-     3,9:1 y no llegaba a AA. lib/theme-contrast.test.ts lo comprueba. */
-  --primary: #f04433;
+  /* Acento escarlata del feed original. */
+  --primary: oklch(0.635 0.29 26);
   --primary-foreground: #0a0a0a;
 
-  --secondary: #24221f;
-  --secondary-foreground: #f6f3ef;
-  --muted: #1e1c1a;
+  --secondary: oklch(0.19 0.004 60);
+  --secondary-foreground: oklch(0.96 0.004 80);
+  --muted: oklch(0.17 0.003 60);
   --muted-foreground: #a8a29b;
-  --accent: #3a1813;
-  --accent-foreground: #fff1ee;
+  --accent: oklch(0.2 0.07 26);
+  --accent-foreground: oklch(0.96 0.02 26);
 
   --destructive: #ff6b5c;
 
-  --border: #34312e;
+  --border: oklch(0.22 0.006 60);
   --input: #6b6661;
-  --ring: #f04433;
+  --ring: oklch(0.635 0.29 26);
 
-  --chart-1: #f04433;
+  --chart-1: oklch(0.635 0.29 26);
   --chart-2: oklch(0.7 0.13 90);
   --chart-3: oklch(0.6 0.1 40);
   --chart-4: oklch(0.5 0.06 60);
   --chart-5: oklch(0.4 0.03 60);
 
-  --sidebar: #0f0e0e;
-  --sidebar-foreground: #f6f3ef;
-  --sidebar-primary: #f04433;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #24221f;
-  --sidebar-accent-foreground: #f6f3ef;
-  --sidebar-border: #34312e;
-  --sidebar-ring: #f04433;
+  --sidebar: oklch(0.1 0.003 60);
+  --sidebar-foreground: oklch(0.96 0.004 80);
+  --sidebar-primary: oklch(0.635 0.29 26);
+  --sidebar-primary-foreground: oklch(0.99 0.005 26);
+  --sidebar-accent: oklch(0.19 0.004 60);
+  --sidebar-accent-foreground: oklch(0.96 0.004 80);
+  --sidebar-border: oklch(0.22 0.006 60);
+  --sidebar-ring: oklch(0.635 0.29 26);
 }
 
 /* Tema claro opcional — el oscuro (:root de arriba) sigue siendo el
@@ -110,7 +109,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.01 60);
 
-  --primary: #c92a1b;
+  --primary: oklch(0.575 0.24 20);
   --primary-foreground: #ffffff;
 
   --secondary: oklch(0.95 0.006 60);
@@ -124,9 +123,9 @@
 
   --border: oklch(0.88 0.006 60);
   --input: oklch(0.88 0.006 60);
-  --ring: #c92a1b;
+  --ring: oklch(0.58 0.24 20);
 
-  --chart-1: #c92a1b;
+  --chart-1: oklch(0.58 0.24 20);
   --chart-2: oklch(0.6 0.15 90);
   --chart-3: oklch(0.5 0.1 40);
   --chart-4: oklch(0.45 0.06 60);
@@ -134,12 +133,12 @@
 
   --sidebar: oklch(0.97 0.004 60);
   --sidebar-foreground: oklch(0.18 0.01 60);
-  --sidebar-primary: #c92a1b;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: oklch(0.58 0.24 20);
+  --sidebar-primary-foreground: oklch(0.99 0.005 20);
   --sidebar-accent: oklch(0.93 0.03 20);
   --sidebar-accent-foreground: oklch(0.3 0.05 20);
   --sidebar-border: oklch(0.88 0.006 60);
-  --sidebar-ring: #c92a1b;
+  --sidebar-ring: oklch(0.58 0.24 20);
 }
 
 /* ─── Acentos eléctricos alternativos ──────────────────────────────────────
@@ -459,4 +458,140 @@
   box-shadow:
     0 12px 40px -12px rgb(0 0 0 / 0.55),
     0 0 0 1px color-mix(in oklch, var(--border) 80%, transparent) inset;
+}
+
+/* Capas de escenario Vibe Matiz: profundidad por interacción y movimiento CSS
+   que se puede detener desde el control global del layout. */
+.vimbral-layer {
+  transform-style: preserve-3d;
+  transition-property: transform, box-shadow, border-color, filter;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.vimbral-surface {
+  box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.85), 0 1px 0 rgb(255 255 255 / 0.035) inset;
+}
+
+.vimbral-surface:hover,
+.vimbral-surface:focus-within {
+  transform: perspective(900px) translateY(-3px) translateZ(5px) rotateX(1deg);
+  border-color: color-mix(in oklch, var(--primary) 52%, var(--border));
+  box-shadow: 0 18px 34px -20px rgb(0 0 0 / 0.9), 0 0 22px -14px color-mix(in oklch, var(--primary) 70%, transparent);
+}
+
+.vimbral-surface:active {
+  transform: perspective(900px) translateY(-1px) translateZ(2px) scale(0.995);
+}
+
+.vimbral-record-disc {
+  transform-style: preserve-3d;
+  background:
+    conic-gradient(from 34deg, transparent 0deg, rgb(255 255 255 / 0.09) 42deg, transparent 98deg, rgb(255 255 255 / 0.035) 180deg, transparent 248deg, rgb(255 255 255 / 0.07) 310deg, transparent 360deg),
+    repeating-radial-gradient(circle at center, #111 0 2px, #191919 2.5px 3px, #101010 3.5px 5px);
+  box-shadow: 0 11px 24px -10px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 0 0 8px rgb(0 0 0 / 0.2) inset;
+}
+
+.vimbral-record-playing {
+  animation: vimbral-record-spin 7s linear infinite;
+}
+
+.vimbral-vinyl-artwork {
+  transform: translateZ(8px);
+  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 260ms ease;
+}
+
+.vimbral-vinyl-button:hover .vimbral-vinyl-artwork,
+.vimbral-vinyl-button:focus-visible .vimbral-vinyl-artwork,
+.vimbral-vinyl-button:active .vimbral-vinyl-artwork {
+  transform: translateZ(14px) scale(1.025);
+  box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.95), 0 0 16px -5px color-mix(in oklch, var(--primary) 70%, transparent);
+}
+
+.vimbral-stage-light {
+  top: 50%;
+  left: 50%;
+  width: 115vmax;
+  height: 115vmax;
+  transform: translate(-50%, -50%) scale(0.96);
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 68%);
+  animation: vimbral-stage-breathe 14s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+
+.vimbral-motion-toggle {
+  top: auto;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: auto;
+  box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.07) inset;
+}
+
+@media (max-width: 639px) {
+  body:has(nav[aria-label="Secciones de Vibe Matiz"]) .vimbral-motion-toggle {
+    right: auto;
+    left: 1rem;
+  }
+
+  html:has([aria-label="Consentimiento de analítica"]) .vimbral-motion-toggle {
+    bottom: calc(12rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 640px) {
+  body:has(nav[aria-label="Secciones de Vibe Matiz"]) .vimbral-motion-toggle {
+    top: 4.5rem;
+    bottom: auto;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  html:has([aria-label="Consentimiento de analítica"]) .vimbral-motion-toggle {
+    bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1024px) {
+  html:has([aria-label="Consentimiento de analítica"]) .vimbral-motion-toggle {
+    top: 4.5rem;
+    bottom: auto;
+  }
+}
+
+@keyframes vimbral-record-spin {
+  to { transform: rotateZ(360deg); }
+}
+
+@keyframes vimbral-stage-breathe {
+  0%, 100% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.96); }
+  50% { opacity: 0.72; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+html:not([data-motion-ready="true"]) .vimbral-layer,
+html:not([data-motion-ready="true"]) .vimbral-layer * {
+  animation-play-state: paused !important;
+}
+
+html[data-motion-paused="true"] .vimbral-layer,
+html[data-motion-paused="true"] .vimbral-layer * {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vimbral-layer,
+  .vimbral-layer * {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .vimbral-surface:hover,
+  .vimbral-surface:focus-within,
+  .vimbral-surface:active,
+  .vimbral-vinyl-button:hover .vimbral-vinyl-artwork,
+  .vimbral-vinyl-button:focus-visible .vimbral-vinyl-artwork,
+  .vimbral-vinyl-button:active .vimbral-vinyl-artwork {
+    transform: translate(-50%, -50%);
+  }
 }

@@ -1,6 +1,6 @@
 import { LEGAL_CONTACT_EMAIL, SITE_NAME } from "@/lib/site"
 
-export const metadata = { title: "Política de Derechos de Autor — Vibe" }
+export const metadata = { title: `Política de Derechos de Autor — ${SITE_NAME}` }
 
 export default function CopyrightPage() {
   return (

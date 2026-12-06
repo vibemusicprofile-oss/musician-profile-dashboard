@@ -1,6 +1,6 @@
 import { LEGAL_CONTACT_EMAIL, SITE_NAME } from "@/lib/site"
 
-export const metadata = { title: "Normas de Comunidad — Vibe" }
+export const metadata = { title: `Normas de Comunidad — ${SITE_NAME}` }
 
 export default function ComunidadPage() {
   return (
