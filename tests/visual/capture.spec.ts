@@ -79,9 +79,11 @@ for (const { ruta, nombre } of PAGINAS) {
     await page.waitForLoadState("networkidle")
 
     // Sin animaciones ni transiciones, y con las imágenes ya resueltas: son
-    // las dos fuentes de falsos positivos en una captura.
+    // las dos fuentes de falsos positivos en una captura. El indicador de
+    // `next dev` (<nextjs-portal>) no es parte de Vibe y aparece según lo que
+    // tarde en compilar cada ruta: se oculta para que la referencia sea estable.
     await page.addStyleTag({
-      content: `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }`,
+      content: `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } nextjs-portal { display: none !important; }`,
     })
     await page.evaluate(async () => {
       await Promise.all(
