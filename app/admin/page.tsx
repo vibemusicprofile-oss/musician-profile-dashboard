@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { hasPlatformPermission } from "@/lib/admin"
+import { SITE_NAME } from "@/lib/site"
 
 export const dynamic = "force-dynamic"
 
@@ -32,7 +33,7 @@ export default async function AdministrationPage() {
   ]
   return <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
     <Link href="/perfil/config" className="inline-flex min-h-11 items-center underline">Volver a mi panel</Link>
-    <header><h1 className="text-3xl font-bold">Administración de Vibe Matiz</h1><p className="mt-2 text-muted-foreground">Herramientas disponibles según los permisos de tu cuenta.</p></header>
+    <header><h1 className="text-3xl font-bold">Administración de {SITE_NAME}</h1><p className="mt-2 text-muted-foreground">Herramientas disponibles según los permisos de tu cuenta.</p></header>
     {sections.length ? <nav aria-label="Herramientas de administración" className="grid gap-4 sm:grid-cols-2">
       {sections.map(section => <Link key={section.href} href={section.href} className="rounded-xl border border-border bg-card p-5 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
         <h2 className="text-lg font-semibold">{section.title}</h2>

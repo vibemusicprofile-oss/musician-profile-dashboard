@@ -1,4 +1,5 @@
 export type Locale = "es" | "en"
+import { SITE_NAME } from "@/lib/site"
 
 type Dict = Record<string, string>
 
@@ -95,7 +96,7 @@ export const dictionaries: Record<Locale, Dict> = {
     crowdfunding_amounts: "${raised} recaudados de ${goal}",
     crowdfunding_support_button: "Apoyar Meta",
     crowdfunding_demo_notice: "Demostración del editor: los aportes y reacciones sólo cambian esta vista. No se cobra ni se guarda dinero.",
-    crowdfunding_unavailable_notice: "Los aportes y las reacciones de esta campaña aún no están habilitados. Las cifras son datos publicados por el artista; Vibe Matiz no ha procesado estos aportes.",
+    crowdfunding_unavailable_notice: `Los aportes y las reacciones de esta campaña aún no están habilitados. Las cifras son datos publicados por el artista; ${SITE_NAME} no ha procesado estos aportes.`,
     crowdfunding_try_demo: "Probar aporte de demostración",
     crowdfunding_payments_disabled: "Aportes no habilitados",
     crowdfunding_hype_button: "Hypear",
@@ -167,7 +168,7 @@ export const dictionaries: Record<Locale, Dict> = {
     feed_comments_refresh: "Ver los más recientes",
     feed_comments_delete: "Eliminar mi comentario",
     feed_comments_deleting: "Eliminando…",
-    feed_comments_delete_confirm: "¿Eliminar este comentario? No podrás recuperarlo desde Vibe Matiz.",
+    feed_comments_delete_confirm: `¿Eliminar este comentario? No podrás recuperarlo desde ${SITE_NAME}.`,
     feed_comments_deleted: "Tu comentario ya no aparece en esta conversación.",
     feed_comments_delete_error: "No pudimos confirmar la eliminación. Pulsa Ver los más recientes antes de repetirla.",
     feed_comments_none_active: "Reproduce una canción o abre una publicación para ver y escribir comentarios.",
@@ -209,13 +210,13 @@ export const dictionaries: Record<Locale, Dict> = {
     feed_menu_my_profile_fallback: "Mi perfil",
 
     auth_back_to_feed: "Volver al feed",
-    auth_register_title: "Crea tu cuenta en Vibe Matiz",
+    auth_register_title: `Crea tu cuenta en ${SITE_NAME}`,
     auth_confirmation_title: "Reenviar confirmación de correo",
     auth_confirmation_description: "Si te registraste pero aún no confirmaste tu correo, puedes solicitar otro enlace. Revisa también la carpeta de spam.",
     auth_confirmation_submit: "Solicitar confirmación",
     auth_confirmation_sent: "Si esta dirección tiene un registro pendiente y el servicio permite el envío, recibirás una confirmación. Este mensaje no confirma la existencia de una cuenta ni la entrega del correo.",
     auth_confirmation_wait: "Espera un minuto antes de volver a solicitar el enlace.",
-    auth_login_title: "Bienvenido a Vibe Matiz",
+    auth_login_title: `Bienvenido a ${SITE_NAME}`,
     auth_register_subtitle: "Empieza a construir tu perfil de artista hoy.",
     auth_login_subtitle: "Ingresa para gestionar tu música y productos.",
     auth_email_label: "Correo Electrónico",
@@ -247,7 +248,7 @@ export const dictionaries: Record<Locale, Dict> = {
     // Este mensaje sale SIEMPRE, exista la cuenta o no. Si cambiara según el
     // caso, el formulario diría qué correos están registrados en Vibe Matiz.
     auth_recovery_sent:
-      "Si ese correo tiene una cuenta en Vibe Matiz, te llegará un enlace en unos minutos. Revisa también la carpeta de spam.",
+      `Si ese correo tiene una cuenta en ${SITE_NAME}, te llegará un enlace en unos minutos. Revisa también la carpeta de spam.`,
     auth_recovery_back_to_login: "Volver a iniciar sesión",
 
     auth_new_password_title: "Elige tu contraseña nueva",
@@ -359,7 +360,7 @@ export const dictionaries: Record<Locale, Dict> = {
     crowdfunding_amounts: "${raised} raised of ${goal}",
     crowdfunding_support_button: "Back This Goal",
     crowdfunding_demo_notice: "Editor demonstration: contributions and reactions only change this preview. No money is charged or recorded.",
-    crowdfunding_unavailable_notice: "Contributions and reactions for this campaign are not enabled yet. These figures were published by the artist; Vibe Matiz has not processed these contributions.",
+    crowdfunding_unavailable_notice: `Contributions and reactions for this campaign are not enabled yet. These figures were published by the artist; ${SITE_NAME} has not processed these contributions.`,
     crowdfunding_try_demo: "Try a demo contribution",
     crowdfunding_payments_disabled: "Contributions not enabled",
     crowdfunding_hype_button: "Hype",
@@ -431,7 +432,7 @@ export const dictionaries: Record<Locale, Dict> = {
     feed_comments_refresh: "View latest comments",
     feed_comments_delete: "Delete my comment",
     feed_comments_deleting: "Deleting…",
-    feed_comments_delete_confirm: "Delete this comment? You cannot restore it from Vibe Matiz.",
+    feed_comments_delete_confirm: `Delete this comment? You cannot restore it from ${SITE_NAME}.`,
     feed_comments_deleted: "Your comment is no longer in this conversation.",
     feed_comments_delete_error: "We could not confirm deletion. Select View latest comments before trying again.",
     feed_comments_none_active: "Play a song or open a post to see and write comments.",
@@ -473,13 +474,13 @@ export const dictionaries: Record<Locale, Dict> = {
     feed_menu_my_profile_fallback: "My profile",
 
     auth_back_to_feed: "Back to feed",
-    auth_register_title: "Create your Vibe Matiz account",
+    auth_register_title: `Create your ${SITE_NAME} account`,
     auth_confirmation_title: "Resend email confirmation",
     auth_confirmation_description: "If you signed up but have not confirmed your email, request another link. Check your spam folder too.",
     auth_confirmation_submit: "Request confirmation",
     auth_confirmation_sent: "If this address has a pending registration and sending is available, you will receive a confirmation. This message does not confirm an account exists or an email was delivered.",
     auth_confirmation_wait: "Wait one minute before requesting another link.",
-    auth_login_title: "Welcome to Vibe Matiz",
+    auth_login_title: `Welcome to ${SITE_NAME}`,
     auth_register_subtitle: "Start building your artist profile today.",
     auth_login_subtitle: "Sign in to manage your music and products.",
     auth_email_label: "Email",
@@ -509,7 +510,7 @@ export const dictionaries: Record<Locale, Dict> = {
     auth_recovery_submit: "Send link",
     auth_recovery_sending: "Sending...",
     auth_recovery_sent:
-      "If that email has a Vibe Matiz account, a link will arrive in a few minutes. Check your spam folder too.",
+      `If that email has a ${SITE_NAME} account, a link will arrive in a few minutes. Check your spam folder too.`,
     auth_recovery_back_to_login: "Back to log in",
 
     auth_new_password_title: "Choose your new password",

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { SITE_NAME } from "@/lib/site"
 
 /**
  * Marca de Vibe — logotipo de UNA sola palabra, sin ícono adosado.
@@ -106,7 +107,7 @@ export function Logo({
       className={cn("inline-flex flex-col items-start leading-none", className)}
     >
       <span className="bg-linear-to-r from-foreground from-40% to-primary bg-clip-text font-display text-xl font-extrabold tracking-tight text-transparent">
-        Vibe Matiz
+        {SITE_NAME}
       </span>
       <PulseUnderline className={cn("mt-0.5 ml-0.5", markClassName)} />
     </Link>

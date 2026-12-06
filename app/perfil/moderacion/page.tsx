@@ -5,6 +5,7 @@ import LayoutAdmin from "@/components/LayoutAdmin"
 import { supabase } from "@/lib/supabase"
 import { REPORT_REASONS } from "@/lib/moderation"
 import { ModerationNotice } from "@/components/moderation-notice"
+import { SITE_NAME } from "@/lib/site"
 
 type Decision = {
   report_id: string; profile_id: string; profile_name: string | null; reason: string
@@ -148,7 +149,7 @@ export default function ModeracionPage() {
 
   return <LayoutAdmin><main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
     <header><h1 className="text-2xl font-bold">Decisiones sobre tus perfiles</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Consulta los reportes resueltos de los perfiles que te pertenecen. Puedes solicitar una revisión de los reportes aceptados. Esta solicitud dentro de Vibe Matiz no sustituye un trámite legal.</p></header>
+      <p className="mt-2 text-sm text-muted-foreground">Consulta los reportes resueltos de los perfiles que te pertenecen. Puedes solicitar una revisión de los reportes aceptados. Esta solicitud dentro de {SITE_NAME} no sustituye un trámite legal.</p></header>
     <ModerationNotice refresh={reload} />
     <button disabled={busy || loading} onClick={() => setReload(value => value + 1)} className="min-h-11 rounded-lg border px-4 disabled:opacity-50">Actualizar lista</button>
     {message && <p role="status">{message}</p>}

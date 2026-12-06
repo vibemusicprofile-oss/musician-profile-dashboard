@@ -1,6 +1,7 @@
 "use client"
 
 import { Compass, Briefcase, ShoppingBag } from "lucide-react"
+import { SITE_NAME } from "@/lib/site"
 
 export type FeedSection = "roles" | "servicios" | "productos"
 
@@ -16,7 +17,7 @@ export function SectionTabs({ active, onChange }: {
 }) {
   return (
     <div className="pointer-events-none absolute inset-x-4 top-16 z-50 flex justify-center lg:inset-x-0 lg:top-4 lg:pl-72 lg:pr-80 xl:pr-96">
-      <nav aria-label="Secciones de Vibe Matiz" className="pointer-events-auto flex w-full max-w-md gap-1 rounded-2xl border border-border bg-card/95 p-1 shadow-lg backdrop-blur-xl lg:w-auto">
+      <nav data-section-tabs aria-label={`Secciones de ${SITE_NAME}`} className="pointer-events-auto flex w-full max-w-md gap-1 rounded-2xl border border-border bg-card/95 p-1 shadow-lg backdrop-blur-xl lg:w-auto">
         {SECTIONS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

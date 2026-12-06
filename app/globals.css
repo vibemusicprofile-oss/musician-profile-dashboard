@@ -528,7 +528,7 @@
 }
 
 @media (max-width: 639px) {
-  body:has(nav[aria-label="Secciones de Vibe Matiz"]) .vimbral-motion-toggle {
+  body:has(nav[data-section-tabs]) .vimbral-motion-toggle {
     right: auto;
     left: 1rem;
   }
@@ -539,7 +539,7 @@
 }
 
 @media (min-width: 640px) {
-  body:has(nav[aria-label="Secciones de Vibe Matiz"]) .vimbral-motion-toggle {
+  body:has(nav[data-section-tabs]) .vimbral-motion-toggle {
     top: 4.5rem;
     bottom: auto;
   }

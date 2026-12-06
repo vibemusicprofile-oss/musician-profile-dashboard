@@ -26,6 +26,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { ROLE_ICONS } from "@/components/role-icons";
+import { SITE_NAME } from "@/lib/site"
 import {
   MUSICIAN_ROLES,
   ROLE_FAMILIES,
@@ -348,7 +349,7 @@ export default function ConfigPerfilPage() {
               />
             </div>
             <p id="username-help" className="mt-1 text-xs text-muted-foreground">
-              Entre 3 y 30 caracteres: solo minúsculas, números y guión bajo. Es único en Vibe Matiz y es
+              Entre 3 y 30 caracteres: solo minúsculas, números y guión bajo. Es único en {SITE_NAME} y es
               la dirección de tu página.{" "}
               {usernameOriginal && username.trim().toLowerCase() !== usernameOriginal && (
                 <span className="text-amber-500">

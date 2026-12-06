@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase"
 import { normalizeBlockData, type TracksData, type Track } from "@/lib/blocks"
 import { mediaUrl } from "@/lib/media-url"
 import { MAX_BYTES_BY_FOLDER } from "@/lib/upload-validation"
+import { SITE_NAME } from "@/lib/site"
 
 type TrackRow = {
   albumTitle: string
@@ -149,7 +150,7 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
         Constancias de huella digital
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        Consulta la huella SHA-256 declarada de cada pista y su fecha de registro en Vibe Matiz.
+        Consulta la huella SHA-256 declarada de cada pista y su fecha de registro en {SITE_NAME}.
         Esta constancia no acredita autoría ni titularidad de derechos.
       </p>
 
@@ -206,7 +207,7 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
                     </button>
                     {s === "not-registered" && (
                       <p className="mt-1 text-[10px] italic text-muted-foreground">
-                        Todavía no está registrada. Vuelve a publicar tu perfil para registrar la huella en Vibe Matiz.
+                        Todavía no está registrada. Vuelve a publicar tu perfil para registrar la huella en {SITE_NAME}.
                       </p>
                     )}
                     {s === "error" && (

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { supabase } from "@/lib/supabase"
+import { SITE_NAME } from "@/lib/site"
 
 const labels = { owner: "Administrador principal", moderator: "Moderador", maintenance: "Mantenimiento" }
 type Role = keyof typeof labels
@@ -101,7 +102,7 @@ export default function RoleManager({ actorId }: { actorId: string }) {
         setSelection(null); setDirectory(null); setHistory(null)
         if (result.error) {
           setError(result.error.code === "PT409"
-            ? "El rol cambió desde tu consulta o el cambio dejaría a Vibe Matiz sin administrador principal. Consulta de nuevo antes de decidir."
+            ? `El rol cambió desde tu consulta o el cambio dejaría a ${SITE_NAME} sin administrador principal. Consulta de nuevo antes de decidir.`
             : "No se confirmó el cambio. Comprueba el estado actual antes de intentarlo otra vez; se requiere permiso de administrador principal y una cuenta existente.")
           return
         }
