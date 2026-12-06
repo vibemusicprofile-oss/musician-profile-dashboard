@@ -23,6 +23,7 @@ import { supabase } from "@/lib/supabase";
 import { useNotificationCount } from "@/lib/use-notification-count";
 import { Logo } from "@/components/logo";
 import { hasPlatformPermission } from "@/lib/admin";
+import { SITE_NAME } from "@/lib/site"
 
 export default function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -92,7 +93,7 @@ export default function LayoutAdmin({ children }: { children: React.ReactNode })
     { name: "Gestionar Servicios", href: "/perfil/admin-servicios", icon: Briefcase },
     { name: "Herramientas Legales", href: "/perfil/legal", icon: Scale },
     { name: "Configurar Perfil", href: "/perfil/config", icon: Settings },
-    ...(canOperate ? [{ name: "Administración de Vibe Matiz", href: "/admin", icon: Settings }] : []),
+    ...(canOperate ? [{ name: `Administración de ${SITE_NAME}`, href: "/admin", icon: Settings }] : []),
   ];
 
   const cerrarSesion = async () => {

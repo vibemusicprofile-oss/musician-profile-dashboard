@@ -6,6 +6,7 @@ import type { SingleData } from "@/lib/blocks";
 import * as audioEngine from "@/lib/audio-engine";
 import { useLocale } from "@/components/locale-provider";
 import { AudioPlaybackError } from "@/components/audio-playback-error";
+import { SITE_NAME } from "@/lib/site"
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -36,7 +37,7 @@ export function FeaturedSingleBlock({ data, artistName }: { data: SingleData; ar
 
   const togglePlay = () => {
     if (url) audioEngine.toggle(url, {
-      metadata: { title: data.title || artistName || "Vibe Matiz", artist: artistName, artwork: data.cover || undefined },
+      metadata: { title: data.title || artistName || SITE_NAME, artist: artistName, artwork: data.cover || undefined },
     });
   };
 

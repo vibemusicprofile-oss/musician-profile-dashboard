@@ -10,6 +10,7 @@ import { legalDeclaration } from "@/lib/legal-acceptance";
 import { useLocale } from "@/components/locale-provider";
 import { LogoMark } from "@/components/logo";
 import { SITE_URL } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site"
 
 export default function LoginPage() {
   return (
@@ -74,7 +75,7 @@ function LoginForm() {
       return;
     }
     if (!perfilPendiente && isRegistering && !declaracion) {
-      setErrorMensaje("Por ahora Vibe Matiz sólo admite cuentas de personas mayores de edad. Confirma que tienes 18 años o más.");
+      setErrorMensaje(`Por ahora ${SITE_NAME} sólo admite cuentas de personas mayores de edad. Confirma que tienes 18 años o más.`);
       return;
     }
     if (sending.current) return;

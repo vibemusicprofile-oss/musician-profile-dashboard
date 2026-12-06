@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { hasPlatformPermission } from "@/lib/admin"
 import ReportQueue, { RefreshReports, type ReportRow } from "./report-queue"
+import { SITE_NAME } from "@/lib/site"
 
 export const dynamic = "force-dynamic"
 const statuses = { pendiente: "Pendientes", en_revision: "En revisión", aceptado: "Aceptados", rechazado: "Rechazados", revisiones: "Solicitudes sin respuesta" }
@@ -28,7 +29,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const byReport = new Map(((contexts.data ?? []) as ContextRow[]).map(context => [context.report_id, context]))
   const queue = rows.map(row => ({ ...row, username: byReport.get(row.id)?.username ?? null, can_suspend: byReport.get(row.id)?.can_suspend === true, can_restore: byReport.get(row.id)?.can_restore === true }))
   return <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-    <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de Vibe Matiz</Link>
+    <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de {SITE_NAME}</Link>
     <Link href="/admin/auditoria" className="ml-4 underline">Historial de operaciones</Link>
     <header><h1 className="text-3xl font-bold">Revisión de reportes</h1><p className="mt-2 text-muted-foreground">Revisa los hechos antes de decidir. Cada decisión requiere una nota y queda registrada.</p></header>
     <nav aria-label="Estado de los reportes" className="flex flex-wrap gap-4">{Object.entries(statuses).map(([key, label]) => <Link key={key} href={`/admin/reportes?status=${key}`} aria-current={status === key ? "page" : undefined} className="underline underline-offset-4">{label}</Link>)}</nav>
