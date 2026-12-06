@@ -1,4 +1,63 @@
-## Estado vigente — auditoría del 27 de noviembre desarrollada (2026-11-29)
+## Estado verificado el 30 de noviembre de 2026
+
+La entrega original de Claude está conservada en el commit local privado `399ce51`. El software y las pruebas se revisan en el [PR de producto #31](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/pull/31). Sus seis controles pasaron en la [ejecución aislada](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/actions/runs/46543002597). Pasaron 702 unitarias, 248 de base, 152 públicas, 36 ARIA públicas, 4 ARIA del editor y la misma suite de 56 recorridos con sesión en Next y en el Worker. Hay 36 comparaciones de píxeles omitidas por falta de referencias aprobadas.
+
+[La CI del árbol integrado #33](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/actions/runs/46550062153) verificó 706 unitarias, 251 de base de datos, 156 recorridos públicos, 36 ARIA públicas, 4 ARIA del editor y 56 recorridos autenticados en cada uno de los dos servidores. Sus seis controles pasaron. Los números se corresponden con ese commit, d90c9c9.
+
+El [PR visual #34](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/pull/34) corrige el comando que antes saltaba referencias inexistentes. Se generaron 36 candidatas en Windows. La galería privada añade cuatro portadas con audio de muestra válido porque las capturas contractuales del feed muestran también qué ocurre cuando el reproductor recibe un archivo ilegible. La aprobación humana sigue pendiente.
+
+La [validación final #34](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/actions/runs/46551577531) pasó los seis controles en 7d7aabb con los mismos recuentos que #33. En Windows se observaron fallos intermitentes en pruebas con servicios simulados de límites de uso y de FFmpeg. Sobre el mismo árbol pasaron las 706 unitarias sin caché, las 706 en serie sin caché, y el comando normal pnpm qa tras apartar el historial local de Vitest de este worktree. El build de Next pasó con configuración ficticia. Las pruebas de conversión real de audio y las de base pasaron en CI.
+
+**Producción** sigue en `0017`. La portada, la salud y un perfil devolvieron HTTP 200. El sitemap todavía sirvió siete rutas estáticas. **Staging** se reactivó gratis. Después de comprobar su respaldo se aplicaron `0072`, `0073` y `0074`. Quedó en 75 migraciones, sin cuentas ni perfiles, con registro cerrado. El directorio y la ampliación del filtro «Músico» respondieron por HTTP con acceso anónimo. Su Worker permanece con las vistas previas y el acceso público desactivados.
+
+**Recuperación privada autorizada.** Se restauraron los cinco esquemas de la aplicación y los bytes de ambos almacenes de medios. Las 63 tablas comparadas con producción coincidieron antes de migrar. Las 62 tablas originales de datos conservaron su contenido después del salto real ensayado a `0074`. También se verificó reanudar desde `0060` en una segunda copia. Los 67 archivos de R2 y 63 de Supabase Storage se descifraron y cotejaron por SHA-256 en destinos locales temporales sin red. Esos destinos se retiraron. El comprobante, el inventario cifrado y el verificador quedaron en la carpeta de recuperación privada de la laptop. La copia depende de ese perfil de Windows.
+
+**Incidencias de lanzamiento.** Hay una referencia histórica a un audio `.mpeg` que devuelve 404 en el origen. Se conservaron 32 archivos R2 sin referencia. El ensayo de conciliación de otros 35 tuvo dueño y perfil únicos y comprobó su lectura en `0074`. Producción requiere revisar esa conciliación y definir su primer responsable de plataforma. El [PR del preparador #32](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/pull/32) incorpora transacciones y reanudación. El cierre de conexiones se ensayó en PostgreSQL aislado. Falta ensayar la ventana completa en el proveedor, drenar las firmas R2 y retirar las versiones antiguas antes de abrir. Los dispositivos físicos, el acceso privado al Worker, la custodia independiente y los objetivos de recuperación siguen pendientes.
+
+**Marca y producto.** El Drive de Vibe contiene 125 archivos en nueve carpetas. Se corrigió el coste de registro en el documento de marca y se conservó su versión anterior. La búsqueda oficial no produjo un resultado utilizable y el nombre definitivo sigue pendiente. La tasa de referencia para la primera clase es S/ 534.90. [Trámite oficial](https://www.gob.pe/333). La auditoría detectó que las pestañas móviles de la tienda perdían su selección al compartir o recargar el enlace; el [PR de la tienda #33](https://github.com/vibemusicprofile-oss/musician-profile-dashboard/pull/33) corrige los enlaces, la recarga y la sección vacía. Incluye el producto y el preparador de migraciones en el mismo árbol. La versión compilada por HTTPS pasó además 78/78 pruebas públicas en WebKit con pantalla de iPhone simulada en Windows.
+
+**Compatibilidad de los artistas actuales.** Los 14 bloques publicados en dos perfiles y los dos borradores del respaldo pasaron el validador actual por lote. La pista ausente es un problema de disponibilidad del archivo. En un tercer ensayo desde la copia real, con los permisos de uso del esquema de extensiones cotejados contra producción y staging, el directorio de 0074 devolvió los dos perfiles al rol anónimo. El comprobante privado contiene ese paso de recuperación. Salud respondió con ambas dependencias disponibles y la etiqueta de versión «desarrollo». Añadir un identificador verificable de la versión en el próximo corte.
+
+**Rendimiento.** La primera visita al perfil de prueba alcanzó una mediana de 3,956 s para mostrar el elemento principal con red móvil simulada; al regresar con «Solo lo necesario» guardado, 1,416 s. En las cinco primeras visitas el elemento principal fue el texto de consentimiento. En un PostgreSQL independiente, las 25 consultas con 2.000 perfiles ficticios, 4.000 bloques y 2.000 servicios tardaron entre 19 y 330 ms. Ver [presupuesto y método](docs/presupuesto-rendimiento.md).
+
+### Orden propuesto antes del lanzamiento
+
+1. Resolver el archivo ausente con su titular, revisar los 35 candidatos de propiedad y preservar los 32 archivos sin referencia. Designar responsables de plataforma, soporte y privacidad. Acordar la pérdida y el tiempo de recuperación tolerables y una copia con custodia separada.
+2. Terminar el acceso privado al entorno de pruebas dentro de las condiciones de coste elegidas por el titular. Con cuentas y medios ficticios, ensayar acceso, carga y reproducción, publicación, moderación, suspensión, accesos anteriores, recuperación y cierre. Probar iPhone y Android reales y aprobar las referencias visuales.
+3. Ensayar en el proveedor una ventana completa de mantenimiento. Incluir los clientes antiguos y las subidas ya firmadas, el respaldo final con escrituras cerradas, la reanudación y la recuperación con una versión compatible. Antes de reabrir, comprobar la versión, el perfil, medios, editor y sitemap.
+4. Obtener la revisión de marca y legal, confirmar dominio y remitente. Hacer el piloto con artistas y medir publicación, búsqueda/contacto y tiempo del perfil con consentimiento. Comparar búsqueda textual e híbrida con consultas reales del piloto sólo si hay consultas útiles que hoy quedan sin resultado. Ensayar la conversión nativa de audio en dispositivos compatibles si las mediciones muestran una ventaja sobre la ruta existente.
+
+## Historial de la entrega de Claude del 30 de noviembre de 2026
+
+Rama `claude/vibe-reactivation-verification-b1e78e`, sobre `c7aa2c9` (PR #30), con los
+cambios **sin commit**. No se desplegó ni se migró nada en remoto.
+
+- **Producción:** en línea con la versión anterior (`/` y `/api/health` en 200). El
+  sitemap sigue con 7 URL. Codex leyó `0017` en el historial remoto.
+- **Corte a producción:** ver **[docs/ensayo-migracion-2026-11.md](docs/ensayo-migracion-2026-11.md)**.
+  Con datos ficticios, `0018`→`0074` conserva todo. **El cliente anterior no puede seguir
+  activo ni reactivarse después**: puede borrar archivos de R2. Se necesita un corte
+  completo con las escrituras cerradas. Faltan la copia real de la base y R2, su
+  restauración, la herramienta para 12 migraciones y una forma probada de cerrar escrituras.
+- **Producto:** 23 roles en 5 familias (`0074`), 19 rubros de servicio y 13 de producto,
+  filtros en dos pasos, pestañas con enlace propio, contacto en ofertas sin enlace y paleta
+  con contraste AA comprobado (`lib/theme-contrast.test.ts`).
+- **Marca:** la propuesta es **Vocenario**; la app sigue llamándose Vibe. Falta decidir el
+  nombre y hacer la búsqueda en Indecopi. `marca/generar.mjs` y `marca/experiencias.mjs`
+  regeneran el kit. Los documentos están en `lanzamiento/` y hay una copia en el Drive de
+  Vibe, en la carpeta "Vibe - Marca y lanzamiento".
+- **Pruebas en Windows:** `pnpm qa` 702 en 64 archivos (antes 606 en 61). Build correcto
+  con valores de relleno. E2E público 152 (antes 144); después se amplió una de esas
+  pruebas y se repitió sólo su archivo (14). ARIA pública 36; 36 de píxeles omitidas.
+- **Base en una pila temporal:** `0000`→`0074`, lint sin errores, 175 pruebas en 15
+  archivos y 4 comprobaciones ARIA del editor.
+- **Sin ejecutar:** los 9 archivos de base que exigen `supabase_db_vibe`,
+  `pnpm test:e2e:auth` (exige el puerto 54421), el Worker, CI y teléfonos reales.
+- `--update-snapshots` debilitó la referencia del editor (textos vacíos). Se restauró y
+  sólo se cambiaron los roles. Playwright no incluye en ARIA las opciones dentro de
+  `<optgroup>`: las cubre `tests/e2e/descubrimiento.spec.ts`.
+
+## Historial — auditoría del 27 de noviembre desarrollada (2026-11-29)
 
 Rama `claude/vibe-music-audit-e0a811` sobre `71ec3dd`, con los cambios **sin commit**.
 Nada desplegado ni migrado en remoto. Detalle, orden de despliegue y trabajo pendiente:

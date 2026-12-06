@@ -63,6 +63,12 @@ inicio de `NEXT_TASK.md`.
 
 ### Orden de despliegue obligatorio
 
+> **Salto de producción de `0017` a `0074`: no sigas la regla de volver al cliente anterior.**
+> El ensayo del 30 de noviembre de 2026 encontró que ese cliente puede borrar archivos de
+> R2 antes de que la base rechace el cambio. Sigue `docs/ensayo-migracion-2026-11.md` §7.
+>
+> Lo que sigue sólo vale para una base que ya está en `0071`.
+
 **Primero las migraciones, después el cliente.** El cliente nuevo llama a funciones de
 `0072` y `0073`; sin ellas fallan las publicaciones, Servicios, Productos y
 `/explorar`. El cliente anterior funciona sobre el esquema nuevo. En una reversión se

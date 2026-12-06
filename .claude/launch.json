@@ -4,8 +4,21 @@
     {
       "name": "vibra-dev",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev"],
+      "runtimeArgs": [
+        "node_modules/next/dist/bin/next",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "vibe-fixtures",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/previsualizar-con-fixtures.mjs",
+        "3105"
+      ],
+      "port": 3105,
+      "url": "http://127.0.0.1:3105"
     }
   ]
 }
