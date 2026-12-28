@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:db": "vitest run --config vitest.db.config.mjs",
     "test:e2e": "playwright test --config playwright.config.ts",
+    "test:pwa": "playwright test --config playwright.pwa.config.ts",
     "test:e2e:auth": "node scripts/probar-editor-autenticado.mjs",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:auth": "playwright test --config playwright.visual-auth.config.ts",

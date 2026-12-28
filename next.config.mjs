@@ -89,6 +89,16 @@ const nextConfig = {
         source: "/:ruta((?!.*opengraph-image).*)",
         headers: [CORP_GENERAL],
       },
+      // Service worker: siempre se revalida y sólo puede hablar con este
+      // origen. En Workers lo repite public/_headers, porque ahí los archivos
+      // de public/ no pasan por Next.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; connect-src 'self'" },
+        ],
+      },
     ]
   },
 }

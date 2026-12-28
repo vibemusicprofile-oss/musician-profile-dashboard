@@ -10,6 +10,7 @@ import { SessionGuard } from '@/components/session-guard'
 import { LocaleProvider } from '@/components/locale-provider'
 import { ToastProvider } from '@/components/toast-provider'
 import { ConsentimientoCookies } from '@/components/legal/consentimiento-cookies'
+import { RegistroServiceWorker } from '@/components/registro-service-worker'
 import { headers } from 'next/headers'
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' })
@@ -79,6 +80,7 @@ export default async function RootLayout({
         {/* La analítica ya no se monta sola: la monta el consentimiento, y
             sólo tras un sí explícito (P-31). Ver components/legal/. */}
         <ConsentimientoCookies />
+        <RegistroServiceWorker />
       </body>
     </html>
   )

@@ -490,10 +490,16 @@ const servidor = createServer((req, res) => {
   // Sonda de vida para el `webServer` de Playwright.
   if (url.pathname === "/__salud") return responder(res, 200, { estado: "ok" })
 
-  // GoTrue: siempre visitante anónimo. Un 401 en /auth/v1/user es exactamente
-  // lo que responde Supabase sin sesión, y es lo que supabase-js espera.
+  // GoTrue: visitante anónimo, salvo que llegue la sesión ficticia de
+  // fixtures/sesion-ficticia.ts. Un 401 en /auth/v1/user es exactamente lo que
+  // responde Supabase sin sesión, y es lo que supabase-js espera.
   if (url.pathname.startsWith("/auth/v1/")) {
     if (url.pathname.endsWith("/user")) {
+      if (req.headers.authorization === "Bearer sesion-ficticia-e2e") {
+        return responder(res, 200, { id: "00000000-0000-0000-0000-0000000000aa", aud: "authenticated",
+          role: "authenticated", email: "ficticia@example.test", app_metadata: {}, user_metadata: {},
+          created_at: "2026-01-10T12:00:00Z" })
+      }
       return responder(res, 401, { message: "Invalid Refresh Token: no session" })
     }
     return responder(res, 200, {})
@@ -554,6 +560,8 @@ const servidor = createServer((req, res) => {
         }
         // Libro de evidencias (0078): en los fixtures ninguna huella está registrada.
         if (nombreFuncion === "evidencia_por_huella") return responder(res, 200, [])
+        if (nombreFuncion === "my_followed_profiles") return responder(res, 200, [])
+        if (nombreFuncion === "read_profile_editor") return responder(res, 200, { content_version: 3, draft_revision: 0, draft_content: null })
         if (nombreFuncion === "list_profile_network") return responder(res, 200, [])
         if (nombreFuncion === "feed_like_state") {
           return responder(res, 200, (cuerpo?.p_track_ids ?? []).slice(0, 1).map(id => ({ kind: "track", item_id: id, total: 7, liked: false })))

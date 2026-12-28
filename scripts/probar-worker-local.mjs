@@ -60,6 +60,16 @@ try {
   for (const name of ["biblioteca.js", "conexion.js", "biblioteca.css"]) {
     assert.equal((await fetch(new URL("/biblioteca-assets/" + name, url))).status, 200)
   }
+  // App instalable: el service worker se revalida siempre y sale sin alias HTML.
+  const serviceWorker = await fetch(new URL("/sw.js", url))
+  assert.equal(serviceWorker.status, 200)
+  assert.match(serviceWorker.headers.get("content-type"), /javascript/)
+  assert.equal(serviceWorker.headers.get("cache-control"), "no-cache")
+  assert.match(serviceWorker.headers.get("content-security-policy"), /connect-src 'self'/)
+  assert.match(await (await fetch(new URL("/sin-conexion.html", url))).text(), /No tienes conexión/)
+  const manifest = await fetch(new URL("/manifest.webmanifest", url))
+  assert.match(manifest.headers.get("content-type"), /application\/manifest\+json/)
+  assert.equal((await manifest.json()).display, "standalone")
   const legal = await worker.fetch("/legal")
   assert.equal(legal.status, 200)
   assert.match(legal.headers.get("content-security-policy"), /nonce-/)
