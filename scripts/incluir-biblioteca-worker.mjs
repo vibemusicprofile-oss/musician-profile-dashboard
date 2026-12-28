@@ -16,7 +16,10 @@ function browserKey() {
   if (local && /^(fixture|test|clave-de-relleno)[\w-]*$/.test(key)) return true
   try {
     const claims = JSON.parse(Buffer.from(key.split(".")[1], "base64url"))
-    return key.split(".").length === 3 && claims.role === "anon" && claims.ref === endpoint.hostname.split(".")[0]
+    // Un Supabase local firma con el emisor de demostración y sin `ref`. Sólo vale
+    // contra localhost, y nunca una clave que no sea la anónima.
+    const own = claims.ref === endpoint.hostname.split(".")[0] || (local && claims.iss === "supabase-demo")
+    return key.split(".").length === 3 && claims.role === "anon" && own
   } catch { return false }
 }
 if (!browserKey()) throw new Error("Falta la clave pública del proyecto de la biblioteca")
