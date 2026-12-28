@@ -16,6 +16,12 @@ export function parseAuthProviders(value: string | undefined): AuthProviderId[] 
 export const ENABLED_AUTH_PROVIDERS = parseAuthProviders(process.env.NEXT_PUBLIC_AUTH_PROVIDERS)
 export const EMAIL_CODE_ENABLED = process.env.NEXT_PUBLIC_AUTH_EMAIL_CODE === "true"
 
+/** De los configurados, los que Supabase tiene habilitados en este momento. */
+export function availableProviders(configured: AuthProviderId[], settings: unknown): AuthProviderId[] {
+  const external = (settings as { external?: Record<string, unknown> } | null)?.external
+  return configured.filter(id => external?.[id] === true)
+}
+
 /** Deja sólo dígitos: el código suele pegarse con espacios desde el correo. */
 export function normalizeEmailCode(value: string): string {
   return value.replace(/\D/g, "").slice(0, 10)

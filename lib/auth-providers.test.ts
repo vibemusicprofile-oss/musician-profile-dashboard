@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { isEmailCode, normalizeEmailCode, parseAuthProviders } from "./auth-providers"
+import { availableProviders, isEmailCode, normalizeEmailCode, parseAuthProviders } from "./auth-providers"
 import { safeInternalPath } from "./safe-redirect"
 
 describe("proveedores de acceso", () => {
@@ -9,6 +9,15 @@ describe("proveedores de acceso", () => {
   })
   it("acepta sólo los conocidos, sin repetir y en el orden dado", () => {
     expect(parseAuthProviders(" Spotify,google,google, github ,toString")).toEqual(["spotify", "google"])
+  })
+})
+
+describe("proveedores habilitados en Supabase", () => {
+  it("muestra sólo lo que está configurado y además habilitado", () => {
+    expect(availableProviders(["google", "spotify"], { external: { google: true, spotify: false, facebook: true } })).toEqual(["google"])
+  })
+  it("ante una respuesta inesperada no muestra ninguno", () => {
+    for (const settings of [null, {}, { external: null }, "x"]) expect(availableProviders(["google"], settings)).toEqual([])
   })
 })
 

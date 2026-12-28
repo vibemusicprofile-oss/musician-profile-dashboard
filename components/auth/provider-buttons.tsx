@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import { useLocale } from "@/components/locale-provider"
-import { AUTH_PROVIDERS, type AuthProviderId } from "@/lib/auth-providers"
+import { AUTH_PROVIDERS, availableProviders, type AuthProviderId } from "@/lib/auth-providers"
 import { rememberDestination } from "@/lib/safe-redirect"
 import { SITE_URL } from "@/lib/site"
 
@@ -24,8 +24,14 @@ function ProviderMark({ id }: { id: AuthProviderId }) {
   </svg>
 }
 
-/** Entrar con otra red. Supabase vuelve a /acceso, que completa el perfil. */
-export function ProviderButtons({ providers, destination, disabled }: {
+/**
+ * Entrar con otra red. Supabase vuelve a /acceso, que completa el perfil.
+ *
+ * Sólo se ofrece lo que Supabase confirma como habilitado (`/settings` es público):
+ * un botón sin credenciales detrás termina en un error fuera de la app, y así
+ * activar una red en el panel no exige volver a publicar.
+ */
+export function ProviderButtons({ providers: configured, destination, disabled }: {
   providers: AuthProviderId[]
   destination: string
   disabled: boolean
@@ -33,6 +39,16 @@ export function ProviderButtons({ providers, destination, disabled }: {
   const { t } = useLocale()
   const [opening, setOpening] = useState<AuthProviderId | null>(null)
   const [failed, setFailed] = useState(false)
+  const [providers, setProviders] = useState<AuthProviderId[]>([])
+  useEffect(() => {
+    if (configured.length === 0) return
+    const controller = new AbortController()
+    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! }, signal: controller.signal,
+    }).then(response => response.ok ? response.json() : null)
+      .then(settings => setProviders(availableProviders(configured, settings))).catch(() => {})
+    return () => controller.abort()
+  }, [configured])
   if (providers.length === 0) return null
 
   async function open(provider: AuthProviderId) {
@@ -57,5 +73,8 @@ export function ProviderButtons({ providers, destination, disabled }: {
       {opening === id ? t("auth_submit_processing") : t("auth_continue_with", { name: AUTH_PROVIDERS[id] })}
     </button>)}
     {failed && <p role="alert" className="text-center text-xs font-semibold text-destructive">{t("auth_provider_error")}</p>}
+    <p className="flex items-center gap-3 pt-2 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+      {t("auth_or")}
+    </p>
   </div>
 }

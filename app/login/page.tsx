@@ -149,12 +149,7 @@ function LoginForm() {
             </p>
           </header>
 
-          {!perfilPendiente && ENABLED_AUTH_PROVIDERS.length > 0 && <>
-            <ProviderButtons providers={ENABLED_AUTH_PROVIDERS} destination={destino} disabled={loading} />
-            <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-              {t("auth_or")}
-            </p>
-          </>}
+          {!perfilPendiente && <ProviderButtons providers={ENABLED_AUTH_PROVIDERS} destination={destino} disabled={loading} />}
 
           {conCodigo && !perfilPendiente ? <EmailCodeForm destination={destino} onBack={() => setConCodigo(false)} /> : <form onSubmit={handleAuth} aria-busy={loading} className="space-y-4">
             {perfilPendiente ? (
