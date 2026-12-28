@@ -208,9 +208,9 @@ function Thread({ target, conversation, onBack, onSent, onRead }: {
   return <section aria-label={`Conversación con ${target.name}`} className="flex min-h-0 flex-col">
     <header className="flex items-center gap-2 border-b border-border px-3 py-2">
       <button type="button" aria-label="Volver a las conversaciones" onClick={onBack} className="flex size-11 items-center justify-center rounded-full hover:bg-accent md:hidden"><ArrowLeft aria-hidden="true" className="size-5" /></button>
-      <Link href={`/${encodeURIComponent(target.username)}`} className="flex min-h-11 items-center px-2 text-sm font-semibold hover:underline">{target.name}</Link>
+      <Link href={`/${encodeURIComponent(target.username)}`} className="flex min-h-11 min-w-0 items-center px-2 text-sm font-semibold [overflow-wrap:anywhere] hover:underline">{target.name}</Link>
       <button type="button" aria-label={`${blocked ? "Desbloquear" : "Bloquear"} a ${target.name}`} disabled={blocking || !blocks.ready} onClick={() => void toggleBlock()}
-        className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
+        className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
         <Ban aria-hidden="true" className="size-4" />{blocked ? "Desbloquear" : "Bloquear"}
       </button>
     </header>

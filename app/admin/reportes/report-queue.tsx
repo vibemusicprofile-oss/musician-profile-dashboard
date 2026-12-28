@@ -130,7 +130,7 @@ export default function ReportQueue({ rows, pendingReviews = false }: { rows: Re
         {row.evidence?.body ? <>
           <p className="whitespace-pre-wrap break-words">{row.evidence.body}</p>
           <p className="text-muted-foreground">{row.target_type === "mensaje" ? "Copia tomada al reportar. No incluye el resto de la conversación." : "Copia tomada al reportar: el autor pudo cambiar el texto después."}
-            {row.evidence.content_at && <> Texto del <time dateTime={row.evidence.content_at}>{new Date(row.evidence.content_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</time>.</>}</p>
+            {row.evidence.content_at && <> Texto del <time dateTime={row.evidence.content_at}>{new Date(row.evidence.content_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</time></>}</p>
         </> : <p>No hay una copia guardada de este contenido.</p>}
         {row.target_type === "convocatoria" && <p>{row.evidence?.call_status ? <>Estado actual: {row.evidence.call_status}. <a href={`/convocatorias/${encodeURIComponent(row.target_id ?? "")}`} target="_blank" rel="noopener noreferrer" className="underline">Abrir convocatoria (otra pestaña)</a></> : "La convocatoria ya no existe."}</p>}
       </section>}

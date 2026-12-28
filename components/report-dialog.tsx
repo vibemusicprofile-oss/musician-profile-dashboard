@@ -144,7 +144,7 @@ export function ReportDialog({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[11px] text-muted-foreground/80">
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 {REPORT_REASONS.find((r) => r.id === motivo)?.ayuda}
               </p>
             </div>
@@ -167,7 +167,7 @@ export function ReportDialog({
                 }
                 className="w-full resize-none rounded-lg border border-input bg-background p-2.5 text-sm"
               />
-              <p className="mt-1 text-right text-[10px] text-muted-foreground/70">{detalles.length}/2000</p>
+              <p className="mt-1 text-right text-[10px] text-muted-foreground">{detalles.length}/2000</p>
             </div>
 
             <div>
