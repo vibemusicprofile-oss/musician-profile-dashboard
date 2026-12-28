@@ -1,11 +1,14 @@
 ## Vibe en producción (2026-12-28)
 
-**https://vibe.vibemusicprofile.workers.dev** es la aplicación nueva, en la cuenta de Cloudflare de Vibe, sobre el Supabase «Vibe Music» migrado de `0017` a `0083` (después `0084` y `0085`). La dirección antigua de Vercel redirige (302) con una regla de enrutamiento del proyecto; Vercel ya no publica: su enlace con GitHub está roto.
+**https://vibe.vibemusicprofile.workers.dev** es la aplicación nueva, en la cuenta de Cloudflare de Vibe, sobre el Supabase «Vibe Music» migrado de `0017` a `0085`. La dirección antigua de Vercel redirige (302) con una regla de enrutamiento del proyecto; Vercel ya no publica: su enlace con GitHub está roto.
 
 - **Datos:** copia cifrada previa y final en `.wrangler/corte-20261228/` (sólo en esta PC, DPAPI). El salto se ensayó con la copia real. Tras migrar: 3 cuentas, 2 perfiles, 14 bloques, 63 objetos en Storage, 13 canciones en el feed.
 - **Archivos:** 35 de 36 referencias de R2 se copiaron a claves modernas a nombre del perfil que las publicó, con SHA-256 verificado; los originales siguen en el bucket. Falta un audio que ya no existía en el origen.
 - **Publicar otra versión:** empujar a una rama `despliegue/<fecha>`, que compila el Worker (`.github/workflows/compilar-worker.yml`); descargar el artefacto y desplegarlo desde la cuenta de Vibe. Pasos en `docs/cloudflare.md`.
 - **Volver atrás:** `wrangler rollback --name vibe` entre versiones de esta app. Nunca al cliente anterior a `0083`.
+- **Vigilancia:** «Disponibilidad de Vibe» consulta la web y sus dependencias cada hora desde `main`.
+- **Contenido por reponer:** el audio de «La torre y el espejo» (Derias) no existe en R2 ni en la biblioteca: hay que volver a subirlo. El perfil de Dan todavía muestra álbumes de ejemplo.
+- **Mensajes al instante:** listos y apagados; falta probarlos con dos cuentas reales (`docs/mensajes-en-vivo.md`).
 - **Pendiente del titular:** condiciones de Google Cloud y clave de «Entrar con Google» (`docs/acceso-social.md`), cuenta de Vercel de Vibe para la transferencia, dominio propio y primer administrador de la plataforma.
 
 ## Siguiente entrega: moderación de la red (`0084`, 2026-12-28)
