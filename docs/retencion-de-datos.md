@@ -42,6 +42,7 @@ El dato que ya no cumple una función es superficie de riesgo, no un activo.
 | DNI / datos legales (`legal_settings`) | `profile_private` | mientras la cuenta exista | se borra al eliminar la cuenta |
 | Cuenta eliminada | — | **0 días**: `eliminar_mi_cuenta()` borra base + R2 | nada queda salvo lo legalmente exigible |
 | `content_reports` resueltos | Postgres | 12 meses tras resolución | se anonimizan o se borran |
+| Copia del mensaje o convocatoria reportados (`private.report_evidence`) | Postgres | la del reporte | se borra con él (cascada); sólo la lee moderación |
 | `audit_log` | Postgres | 12 meses | se poda |
 | Logs de servidor | drain externo | 30 días (configurable en el drain) | rotación automática del drain |
 | Rate-limit windows | Postgres | efímero (poda perezosa) | se autolimpian al vencer |
