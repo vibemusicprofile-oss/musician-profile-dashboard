@@ -6,3 +6,12 @@
 /ffmpeg/*
   X-Content-Type-Options: nosniff
   Cross-Origin-Resource-Policy: same-site
+
+/sw.js
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'none'; connect-src 'self'
+  X-Content-Type-Options: nosniff
+
+/sin-conexion.html
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
