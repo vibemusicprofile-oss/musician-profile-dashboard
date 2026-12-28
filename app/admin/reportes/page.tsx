@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { hasPlatformPermission } from "@/lib/admin"
-import ReportQueue, { RefreshReports, type ReportRow } from "./report-queue"
+import ReportQueue, { RefreshReports, type ReportEvidence, type ReportRow } from "./report-queue"
 import { SITE_NAME } from "@/lib/site"
 
 export const dynamic = "force-dynamic"
@@ -25,16 +25,20 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     : await client.rpc("moderation_queue", { p_status: status, p_offset: offset })
   const rows = (data ?? []) as ReportRow[]
   const contexts = rows.length ? await client.rpc("moderation_report_context", { p_report_ids: rows.map(row => row.id) }) : { data: [], error: null }
+  // Copia guardada al reportar un mensaje o una convocatoria (0084).
+  const conCopia = rows.filter(row => row.target_type === "mensaje" || row.target_type === "convocatoria").map(row => row.id)
+  const evidence = conCopia.length ? await client.rpc("moderation_report_evidence", { p_report_ids: conCopia }) : { data: [], error: null }
+  const copies = new Map(((evidence.data ?? []) as (ReportEvidence & { report_id: string })[]).map(copy => [copy.report_id, copy]))
   type ContextRow = { report_id: string; username: string; can_suspend: boolean; can_restore: boolean }
   const byReport = new Map(((contexts.data ?? []) as ContextRow[]).map(context => [context.report_id, context]))
-  const queue = rows.map(row => ({ ...row, username: byReport.get(row.id)?.username ?? null, can_suspend: byReport.get(row.id)?.can_suspend === true, can_restore: byReport.get(row.id)?.can_restore === true }))
+  const queue = rows.map(row => ({ ...row, username: byReport.get(row.id)?.username ?? null, can_suspend: byReport.get(row.id)?.can_suspend === true, can_restore: byReport.get(row.id)?.can_restore === true, evidence: copies.get(row.id) ?? null }))
   return <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
     <Link href="/admin" className="inline-flex min-h-11 items-center underline">Administración de {SITE_NAME}</Link>
     <Link href="/admin/auditoria" className="ml-4 underline">Historial de operaciones</Link>
     <header><h1 className="text-3xl font-bold">Revisión de reportes</h1><p className="mt-2 text-muted-foreground">Revisa los hechos antes de decidir. Cada decisión requiere una nota y queda registrada.</p></header>
     <nav aria-label="Estado de los reportes" className="flex flex-wrap gap-4">{Object.entries(statuses).map(([key, label]) => <Link key={key} href={`/admin/reportes?status=${key}`} aria-current={status === key ? "page" : undefined} className="underline underline-offset-4">{label}</Link>)}</nav>
     {status === "revisiones" && <p className="text-sm text-muted-foreground">Solicitudes pendientes de respuesta, empezando por la más antigua. Abre el historial de cada expediente para leerlas. La respuesta requiere un moderador que no haya participado en la decisión.</p>}
-    {error || contexts.error ? <div role="alert" className="space-y-2"><p>No pudimos cargar los reportes.</p><RefreshReports /></div> : <ReportQueue rows={queue} pendingReviews={status === "revisiones"} />}
+    {error || contexts.error || evidence.error ? <div role="alert" className="space-y-2"><p>No pudimos cargar los reportes.</p><RefreshReports /></div> : <ReportQueue rows={queue} pendingReviews={status === "revisiones"} />}
     <nav aria-label="Páginas de reportes" className="flex justify-between gap-4">
       {offset > 0 ? <Link href={`/admin/reportes?status=${status}&offset=${Math.max(0, offset - 50)}`}>Anterior</Link> : <span />}
       {!error && data?.length === 50 && offset < 10000 ? <Link href={`/admin/reportes?status=${status}&offset=${offset + 50}`}>Siguiente</Link> : null}

@@ -1,6 +1,6 @@
 export type ReportInput = {
   reportedProfileId: string
-  targetType: "perfil" | "bloque" | "pista" | "publicacion" | "comentario" | "producto" | "servicio"
+  targetType: "perfil" | "bloque" | "pista" | "publicacion" | "comentario" | "producto" | "servicio" | "mensaje" | "convocatoria"
   targetId?: string
   reason: "derechos_de_autor" | "suplantacion" | "contenido_sexual" | "violencia_o_odio" | "spam_o_estafa" | "acoso" | "otro"
   details: string
@@ -11,7 +11,7 @@ export type ReportInput = {
 type ValidationResult = { success: true; data: ReportInput } | { success: false }
 
 const targetTypes = new Set<ReportInput["targetType"]>([
-  "perfil", "bloque", "pista", "publicacion", "comentario", "producto", "servicio",
+  "perfil", "bloque", "pista", "publicacion", "comentario", "producto", "servicio", "mensaje", "convocatoria",
 ])
 const reasons = new Set<ReportInput["reason"]>([
   "derechos_de_autor", "suplantacion", "contenido_sexual", "violencia_o_odio", "spam_o_estafa", "acoso", "otro",
@@ -20,6 +20,11 @@ const allowedKeys = new Set([
   "reportedProfileId", "targetType", "targetId", "reason", "details", "swornStatement", "reporterEmail",
 ])
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+/** La base identifica estos dos por su id exacto (0084): sin él no hay qué revisar. */
+const targetIdPatterns: Partial<Record<ReportInput["targetType"], RegExp>> = {
+  mensaje: /^[0-9]{1,18}$/,
+  convocatoria: uuidPattern,
+}
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -39,6 +44,8 @@ function validateReport(input: unknown): ValidationResult {
   if (input.targetId !== undefined && (typeof input.targetId !== "string" || input.targetId.trim().length > 200)) {
     return { success: false }
   }
+  const targetIdPattern = targetIdPatterns[targetType as ReportInput["targetType"]]
+  if (targetIdPattern && !(typeof input.targetId === "string" && targetIdPattern.test(input.targetId.trim()))) return { success: false }
   if (typeof input.details !== "string") return { success: false }
   const details = input.details.trim()
   if (details.length < 10 || details.length > 2000) return { success: false }

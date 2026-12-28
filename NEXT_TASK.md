@@ -1,3 +1,12 @@
+## Siguiente entrega: moderación de la red (`0084`, 2026-12-28)
+
+Rama `claude/moderacion-red-8d9fe9`, sobre el PR #39. No aplicada en ningún entorno remoto. `0084` va **antes** que este cliente.
+
+- **Reportar mensajes y convocatorias.** La base comprueba que quien reporta un mensaje participa en la conversación, fija al autor y guarda una copia de ese único mensaje. Moderación no ve la conversación.
+- **Cerrar una convocatoria reportada** desde `/admin/reportes`. El autor no puede reabrirla mientras la decisión siga vigente; restituir la reabre si la cerró moderación.
+- **Bloquear desde el chat.** Quien fue bloqueado no recibe aviso.
+- **Aviso de mensajes en vivo:** apagado (`NEXT_PUBLIC_MENSAJES_EN_VIVO`). Pasos en `docs/mensajes-en-vivo.md`; falta probar la conexión real en staging.
+
 ## Vibe — red profesional, acceso y evidencias (2026-12-28)
 
 Rama `claude/vibe-completion-10def5`, sobre `c338366` (PR #37). El titular decidió que el nombre visible sea **Vibe**.

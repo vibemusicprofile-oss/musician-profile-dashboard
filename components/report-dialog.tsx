@@ -11,19 +11,26 @@ import { crearReporte, REPORT_REASONS, type ReportReason, type ReportTargetType 
 // Se admite SIN sesión a propósito: quien denuncia un uso indebido de su obra
 // casi nunca tiene cuenta en Vibe.
 
+/** El motivo más probable según lo que se reporta; se puede cambiar. */
+const MOTIVO_INICIAL: Partial<Record<ReportTargetType, ReportReason>> = { mensaje: "acoso", convocatoria: "spam_o_estafa" }
+const TITULOS: Partial<Record<ReportTargetType, string>> = { mensaje: "Reportar mensaje", convocatoria: "Reportar convocatoria" }
+
 export function ReportDialog({
   profileId,
   targetType = "perfil",
   targetId,
   className = "",
+  etiqueta,
 }: {
   profileId: string
   targetType?: ReportTargetType
   targetId?: string
   className?: string
+  /** Nombre accesible cuando hay varios «Reportar» en la misma pantalla. */
+  etiqueta?: string
 }) {
   const [abierto, setAbierto] = useState(false)
-  const [motivo, setMotivo] = useState<ReportReason>("derechos_de_autor")
+  const [motivo, setMotivo] = useState<ReportReason>(MOTIVO_INICIAL[targetType] ?? "derechos_de_autor")
   const [detalles, setDetalles] = useState("")
   const [correo, setCorreo] = useState("")
   const [juramento, setJuramento] = useState(false)
@@ -82,6 +89,7 @@ export function ReportDialog({
     <>
       <button
         type="button"
+        aria-label={etiqueta}
         onClick={() => setAbierto(true)}
         className={`inline-flex items-center gap-1.5 text-[11px] text-muted-foreground transition-colors hover:text-destructive ${className}`}
       >
@@ -95,7 +103,7 @@ export function ReportDialog({
       onCancel={event => { event.preventDefault(); cerrar() }}
     >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={`${id}-titulo`} className="text-base font-bold">Reportar contenido</h2>
+          <h2 id={`${id}-titulo`} className="text-base font-bold">{TITULOS[targetType] ?? "Reportar contenido"}</h2>
           <button type="button" onClick={cerrar} disabled={enviando} aria-label="Cerrar" className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:opacity-50">
             <X className="size-4" />
           </button>
@@ -118,6 +126,9 @@ export function ReportDialog({
           </div>
         ) : (
           <form className="space-y-3" aria-busy={enviando} onSubmit={event => { event.preventDefault(); void enviar() }}>
+            {targetType === "mensaje" && <p className="rounded-lg bg-accent p-2.5 text-xs leading-relaxed">
+              Quien modera recibirá una copia de este mensaje. No podrá leer el resto de la conversación.
+            </p>}
             <div>
               <label htmlFor={`${id}-motivo`} className="mb-1 block text-xs text-muted-foreground">¿Qué ocurre?</label>
               <select
@@ -133,7 +144,7 @@ export function ReportDialog({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[11px] text-muted-foreground/80">
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 {REPORT_REASONS.find((r) => r.id === motivo)?.ayuda}
               </p>
             </div>
@@ -156,7 +167,7 @@ export function ReportDialog({
                 }
                 className="w-full resize-none rounded-lg border border-input bg-background p-2.5 text-sm"
               />
-              <p className="mt-1 text-right text-[10px] text-muted-foreground/70">{detalles.length}/2000</p>
+              <p className="mt-1 text-right text-[10px] text-muted-foreground">{detalles.length}/2000</p>
             </div>
 
             <div>

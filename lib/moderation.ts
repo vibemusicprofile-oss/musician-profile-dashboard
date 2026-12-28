@@ -26,6 +26,8 @@ export type ReportTargetType =
   | "comentario"
   | "producto"
   | "servicio"
+  | "mensaje"
+  | "convocatoria"
 
 export const REPORT_REASONS: { id: ReportReason; label: string; ayuda: string }[] = [
   {
@@ -79,6 +81,8 @@ export async function crearReporte(reporte: NuevoReporte): Promise<void> {
   const user = auth.data.user
 
   if (!user) {
+    // Un mensaje es privado: la base sólo acepta el reporte de quien lo recibió.
+    if (entrada.targetType === "mensaje") throw new Error("Inicia sesión para reportar un mensaje.")
     const response = await fetch("/api/reportes", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(entrada),

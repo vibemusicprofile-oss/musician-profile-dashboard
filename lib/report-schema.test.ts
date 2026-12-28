@@ -20,6 +20,16 @@ describe("reportSchema", () => {
     expect(parse(validReport())).toMatchObject({ swornStatement: false })
   })
 
+  it("un mensaje o una convocatoria exigen el identificador exacto", () => {
+    const id = "550e8400-e29b-41d4-a716-446655440000"
+    expect(parse(validReport({ targetType: "mensaje", targetId: "42" })).targetId).toBe("42")
+    expect(parse(validReport({ targetType: "convocatoria", targetId: id })).targetId).toBe(id)
+    for (const [targetType, targetId] of [
+      ["mensaje", undefined], ["mensaje", ""], ["mensaje", id], ["mensaje", "42 or 1=1"],
+      ["convocatoria", undefined], ["convocatoria", "42"], ["convocatoria", `convocatoria:${id}`],
+    ]) expect(reportSchema.safeParse(validReport({ targetType, targetId })).success, `${targetType} ${targetId}`).toBe(false)
+  })
+
   it("recorta campos de texto y transforma un correo vacío en undefined", () => {
     const parsed = parse(validReport({
       targetId: "  publicación  ",
