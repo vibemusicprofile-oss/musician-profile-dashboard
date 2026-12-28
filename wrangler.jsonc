@@ -121,6 +121,10 @@
     // el borde pone `cf-connecting-ip` y sobrescribe cualquier valor que
     // mandara el cliente, así que el límite por IP puede creerle. Ver el
     // razonamiento en `lib/rate-limit.ts`.
-    "TRUSTED_PROXY": "true"
+    "TRUSTED_PROXY": "true",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://yiexwdqgaqoqlfqihsfr.supabase.co",
+    "R2_ACCOUNT_ID": "5b647e532f3d4996206529d5595295f3",
+    "R2_ENDPOINT": "https://5b647e532f3d4996206529d5595295f3.r2.cloudflarestorage.com",
+    "R2_BUCKET_NAME": "vibe-artist-media"
   }
 }
