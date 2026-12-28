@@ -149,6 +149,15 @@ describe("convocatorias", () => {
     expect((await postulante.supabase.from("convocatorias").select("id").eq("id", id)).data).toHaveLength(1)
   })
 
+  it("el tope de 15 abiertas también cuenta al reabrir", async () => {
+    const abiertas: string[] = []
+    for (let i = 0; i < 15; i++) abiertas.push(await crear(tercero, { p_titulo: `Convocatoria ficticia ${i}` }))
+    await tercero.supabase.rpc("cambiar_estado_convocatoria", { p_id: abiertas[0], p_estado: "cerrada" })
+    await crear(tercero, { p_titulo: "Ocupa el lugar que quedó" })
+    const reabrir = await tercero.supabase.rpc("cambiar_estado_convocatoria", { p_id: abiertas[0], p_estado: "abierta" })
+    expect(reabrir.error?.message).toContain("limite_de_escritura")
+  })
+
   it("respeta los bloqueos en los dos sentidos", async () => {
     const id = await crear(autor)
     expect(await idsPublicos(tercero.supabase)).toContain(id)

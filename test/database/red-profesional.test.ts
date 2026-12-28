@@ -84,6 +84,10 @@ describe("red profesional", () => {
     // Cambiar el texto aprobado exige otra aprobación.
     await beto.supabase.rpc("write_recommendation", { p_profile_id: ana.profileId, p_relation: "show", p_body: `${TEXTO} Cambiado.` })
     expect(await publicas()).toEqual([])
+    // Si la oculta, insistir con otro texto no la devuelve a pendientes.
+    await ana.supabase.rpc("decide_recommendation", { p_id: id, p_status: "hidden" })
+    await beto.supabase.rpc("write_recommendation", { p_profile_id: ana.profileId, p_relation: "show", p_body: `${TEXTO} Otra vez.` })
+    expect((await ana.supabase.rpc("my_recommendations")).data).toMatchObject([{ status: "hidden" }])
   })
 
   it("los mensajes sólo los leen sus dos participantes", async () => {
@@ -121,8 +125,15 @@ describe("red profesional", () => {
   })
 
   it("el bloqueo impide seguir, recomendar y escribir en ambos sentidos, sin revelarlo", async () => {
+    // Lo que existía antes del bloqueo también se corta, en los dos sentidos.
+    await beto.supabase.rpc("set_follow", { p_profile_id: caro.profileId, p_follow: true })
+    await caro.supabase.rpc("set_follow", { p_profile_id: beto.profileId, p_follow: true })
+    await beto.supabase.rpc("send_message", { p_profile_id: caro.profileId, p_body: "Antes del bloqueo" })
     const { error } = await caro.supabase.from("user_blocks").insert({ blocker_user_id: caro.id, blocked_profile_id: beto.profileId })
     expect(error).toBeNull()
+    expect((await resumen(beto.supabase, caro.profileId!))).toMatchObject({ followers: 0, following: 0 })
+    const charlas = (await beto.supabase.rpc("list_conversations")).data as { other_profile_id: string; other_available: boolean }[]
+    expect(charlas.find(charla => charla.other_profile_id === caro.profileId)?.other_available).toBe(true)
     for (const [de, a] of [[beto, caro], [caro, beto]] as const) {
       for (const [rpc, args] of [
         ["set_follow", { p_profile_id: a.profileId, p_follow: true }],
@@ -175,6 +186,9 @@ describe("aceptación legal posterior al alta (entrada con redes sociales)", () 
     const base = { p_terms: "2026-11-09", p_privacy: "2026-11-09" }
     expect((await nuevo.supabase.rpc("accept_legal_terms", { ...base, p_adult: false })).error).not.toBeNull()
     expect((await nuevo.supabase.rpc("accept_legal_terms", { ...base, p_terms: "hoy", p_adult: true })).error).not.toBeNull()
+    for (const p_terms of ["1900-01-01", "9999-12-31"]) {
+      expect((await nuevo.supabase.rpc("accept_legal_terms", { ...base, p_terms, p_adult: true })).error?.message).toContain("version_legal_desconocida")
+    }
     expect((await clienteAnonimo().rpc("accept_legal_terms", { ...base, p_adult: true })).error).not.toBeNull()
     expect((await nuevo.supabase.rpc("accept_legal_terms", { ...base, p_adult: true })).error).toBeNull()
     expect((await crearPerfil()).error).toBeNull()

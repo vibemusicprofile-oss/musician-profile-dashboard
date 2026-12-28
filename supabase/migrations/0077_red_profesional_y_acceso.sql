@@ -14,6 +14,9 @@ begin;
 -- Entrar con Google u otra red crea auth.users sin `vibe_legal`: 0071 impide,
 -- con razón, crear el perfil. Aquí la persona declara después, una sola vez por
 -- versión, con la misma constancia privada.
+alter table private.legal_policy
+  add column first_version date not null default '2026-11-09';
+
 create function public.accept_legal_terms(p_terms text, p_privacy text, p_adult boolean)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
@@ -21,6 +24,13 @@ begin
   if p_adult is not true
     or coalesce(p_terms, '') !~ '^\d{4}-\d{2}-\d{2}$' or coalesce(p_privacy, '') !~ '^\d{4}-\d{2}-\d{2}$' then
     raise exception 'declaracion_invalida' using errcode = '22023';
+  end if;
+  -- La versión la manda el cliente: se acota a documentos que pudieron existir,
+  -- para que la constancia no pueda decir 1900 ni una fecha futura.
+  if not exists (select 1 from private.legal_policy l
+    where least(p_terms::date, p_privacy::date) >= l.first_version
+      and greatest(p_terms::date, p_privacy::date) <= (clock_timestamp() at time zone 'America/Lima')::date) then
+    raise exception 'version_legal_desconocida' using errcode = '22023';
   end if;
   perform private.assert_account_writable(auth.uid());
   insert into private.legal_acceptances(user_id, terms_version, privacy_version, age_assurance)
@@ -149,6 +159,22 @@ $$;
 revoke all on function private.social_actor(), private.profile_is_active(uuid), private.blocked_between(uuid, uuid),
   private.social_write(text, integer, integer), private.assert_reachable(uuid, uuid) from public, anon, authenticated;
 
+-- Bloquear termina el vínculo que ya existía: sin esto, quien bloquea seguía
+-- mostrando a esa persona entre sus seguidores.
+create function private.unfollow_on_block() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from private.profile_follows f using public.profiles mine
+    where (mine.user_id = new.blocker_user_id or mine.owner_user_id = new.blocker_user_id)
+      and ((f.follower_id = mine.id and f.followed_id = new.blocked_profile_id)
+        or (f.follower_id = new.blocked_profile_id and f.followed_id = mine.id));
+  return new;
+end;
+$$;
+revoke all on function private.unfollow_on_block() from public, anon, authenticated;
+create trigger unfollow_on_block after insert on public.user_blocks
+  for each row execute function private.unfollow_on_block();
+
 -- ─── Seguir ───────────────────────────────────────────────────────────────
 create function public.set_follow(p_profile_id uuid, p_follow boolean) returns boolean
 language plpgsql security definer set search_path = '' as $$
@@ -210,12 +236,18 @@ language plpgsql security definer set search_path = '' as $$
 declare v_actor uuid := private.social_actor(); v_id uuid;
 begin
   perform private.assert_reachable(v_actor, p_profile_id);
+  -- Un grupo no tiene quién la apruebe: se recomienda a sus integrantes.
+  if not exists (select 1 from public.profiles p where p.id = p_profile_id and p.profile_type = 'artist') then
+    raise exception 'perfil_no_disponible' using errcode = '42501';
+  end if;
   perform private.social_write('recomendaciones', 20, 86400);
   -- Reescribirla vuelve a pedir aprobación: el texto publicado es el aprobado.
-  insert into private.profile_recommendations(author_id, recipient_id, relation, body)
+  -- Una oculta sigue oculta: reescribir no sirve para insistir.
+  insert into private.profile_recommendations as r (author_id, recipient_id, relation, body)
     values (v_actor, p_profile_id, p_relation, trim(p_body))
   on conflict (author_id, recipient_id) do update
-    set relation = excluded.relation, body = excluded.body, status = 'pending',
+    set relation = excluded.relation, body = excluded.body,
+      status = case when r.status = 'hidden' then 'hidden' else 'pending' end,
       created_at = clock_timestamp(), decided_at = null
   returning id into v_id;
   return v_id;
@@ -324,7 +356,8 @@ returns table (conversation_id uuid, other_profile_id uuid, other_username text,
   last_message_at timestamptz, unread bigint)
 language sql stable security definer set search_path = '' as $$
   select c.id, o.id, o.username::text, o.display_name,
-    o.is_suspended is not true and not private.blocked_between(me.id, o.id),
+    -- Sólo la suspensión: decir «no disponible» por un bloqueo lo delataría.
+    o.is_suspended is not true,
     c.accepted_at is not null, c.started_by = me.id, last.body, last.sender_id = me.id, c.last_message_at,
     (select count(*) from private.messages m where m.conversation_id = c.id and m.sender_id <> me.id
       and m.id > coalesce((select r.last_read_id from private.conversation_reads r

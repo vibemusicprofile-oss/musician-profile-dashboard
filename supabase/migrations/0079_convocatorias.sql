@@ -252,6 +252,11 @@ begin
       or (v_actual.fecha_limite is not null and v_actual.fecha_limite < private.hoy_lima())) then
     raise exception 'fecha_limite_invalida' using errcode = '22023';
   end if;
+  -- Reabrir también cuenta para el tope de abiertas a la vez.
+  if p_estado = 'abierta' and (select count(*) from public.convocatorias c
+      where c.profile_id = v_actual.profile_id and c.estado = 'abierta') >= 15 then
+    raise exception 'limite_de_escritura: demasiadas convocatorias abiertas' using errcode = 'check_violation';
+  end if;
   update public.convocatorias set estado = p_estado, actualizada_at = clock_timestamp(),
       cerrada_at = case when p_estado = 'cerrada' then clock_timestamp() end
     where id = p_id;

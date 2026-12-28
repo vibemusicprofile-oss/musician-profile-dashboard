@@ -359,7 +359,9 @@ export default function FeedExperience({
           <EmptyFeed activeId={activeId} onReset={() => setActiveId("todos")} />
         ) : (
           <div className="lg:pl-72">
-            <FeedContainer key={activeId} items={filteredItems} isSampleFeed={isSampleFeed} suspended={waitingForBlocks} footer={feedFooter} follows={follows} />
+            {/* Al llegar lo primero, se empieza arriba: si no, el navegador se queda
+                anclado en el pie que se mostraba mientras no había nada. */}
+            <FeedContainer key={`${activeId}:${filteredItems.length === 0 ? "vacio" : "lleno"}`} items={filteredItems} isSampleFeed={isSampleFeed} suspended={waitingForBlocks} footer={feedFooter} follows={follows} />
           </div>
         )
       ) : (

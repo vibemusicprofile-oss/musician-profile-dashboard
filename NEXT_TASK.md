@@ -8,13 +8,14 @@ Nada se aplicó en producción ni en staging: producción sigue en `0017` y su d
 - **Evidencias (`0078`):** libro público encadenado, `/verificar`, constancia con QR y sello OpenTimestamps (apagado: `OPENTIMESTAMPS_ENABLED`).
 - **Convocatorias (`0079`):** tablón público, postulaciones y panel.
 - **Me gusta (`0080`):** ahora se guardan; antes vivían en la memoria de la pestaña.
+- **Feed «Siguiendo» (`0082`)** desde la base, por páginas.
 - **Copia de datos y avisos (`0081`).** `/proteger` reúne los trámites oficiales y genera la hoja de reparto en PDF.
 
-**Orden:** las migraciones `0077`→`0081` van antes que este cliente. El corte sigue siendo el de `docs/corte-produccion-2026-12.md`, ahora hasta `0081`.
+**Orden:** las migraciones `0077`→`0082` van antes que este cliente. El corte sigue siendo el de `docs/corte-produccion-2026-12.md`, ahora hasta `0082`.
 
 **Pendiente del titular:** transferir el proyecto de Vercel, iniciar sesión en Supabase y Cloudflare con la cuenta de Vibe, crear las credenciales de Google y cargar las de la copia final.
 
-**Límites conocidos:** los mensajes se actualizan cada 20 s, sin tiempo real; no hay correos de aviso; el filtro «Siguiendo» actúa sobre lo ya cargado; una convocatoria se reporta como parte del perfil que la publicó.
+**Límites conocidos:** los mensajes se actualizan cada 20 s, sin tiempo real; no hay correos de aviso; una convocatoria se reporta como parte del perfil que la publicó.
 
 ## Vibe Matiz en Cloudflare — comprobación del 4 de diciembre de 2026
 

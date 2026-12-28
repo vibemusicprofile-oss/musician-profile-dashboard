@@ -182,7 +182,7 @@ begin
   select l.entry_hash into v_hash from private.evidence_ledger l
     join public.author_certificates c on c.id = l.certificate_id
     join public.profiles p on p.id = c.profile_id
-   where l.seq = p_seq and p.user_id = auth.uid() and auth.uid() is not null;
+   where l.seq = p_seq and auth.uid() is not null and (p.user_id = auth.uid() or p.owner_user_id = auth.uid());
   if v_hash is null then raise exception 'evidencia_no_autorizada' using errcode = '42501'; end if;
   return v_hash;
 end;
@@ -200,7 +200,7 @@ language sql stable security definer set search_path = '' as $$
   join public.author_certificates c on c.id = l.certificate_id
   join public.profiles p on p.id = c.profile_id
   left join private.evidence_timestamps t on t.seq = l.seq
-  where l.certificate_id = p_certificate_id and p.user_id = auth.uid() and auth.uid() is not null;
+  where l.certificate_id = p_certificate_id and auth.uid() is not null and (p.user_id = auth.uid() or p.owner_user_id = auth.uid());
 $$;
 revoke all on function public.evidencia_de_certificado(bigint) from public, anon, authenticated;
 grant execute on function public.evidencia_de_certificado(bigint) to authenticated;
