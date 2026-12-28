@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createBlock, type Block, type HeroData } from "./blocks"
-import { applyTemplate, EDITOR_TEMPLATES, guideSteps } from "./editor-guide"
+import { applyTemplate, EDITOR_TEMPLATES, guideSteps, welcomeSteps } from "./editor-guide"
 import {
   deleteLocalDraft,
   isUsableLocalDraft,
@@ -41,6 +41,33 @@ describe("guía de la primera publicación", () => {
     expect(blocks[0].id).toBe(hero.id)
     expect(blocks[0].data as HeroData).toMatchObject({ name: "Ana", primaryAction: template.primaryAction })
     expect(JSON.stringify(blocks)).not.toContain("isExample")
+  })
+})
+
+describe("primeros pasos para que te encuentren", () => {
+  const nada = { roles: 0, following: 0, evidence: 0 }
+  const listos = (blocks: Block[], datos = nada) => welcomeSteps(blocks, datos).filter(paso => paso.done).map(paso => paso.id)
+
+  it("un perfil nuevo empieza en cero aunque traiga contenido de ejemplo", () => {
+    expect(listos([createBlock("hero"), createBlock("tracks"), createBlock("merch")])).toEqual([])
+  })
+
+  it("cada dato real completa sólo su paso", () => {
+    const hero = createBlock("hero")
+    expect(listos([conDatos(hero, { image: "/api/media/images/a.png" })])).toEqual(["photo"])
+    expect(listos([conDatos(hero, { location: "Cusco, Perú" })])).toEqual(["city"])
+    expect(listos([hero, conDatos(createBlock("single"), { audioUrl: "/api/media/audio/a.mp3" })])).toEqual(["song"])
+    expect(listos([hero], { ...nada, roles: 1 })).toEqual(["role"])
+    expect(listos([hero], { ...nada, evidence: 1 })).toEqual(["evidence"])
+    expect(listos([hero], { ...nada, following: 2 })).toEqual([])
+    expect(listos([hero], { ...nada, following: 3 })).toEqual(["follow"])
+  })
+
+  it("un video no cuenta como canción, y lleva al bloque que ya existe", () => {
+    const videos = conDatos(createBlock("publicaciones"), { embeds: [{ id: "1", platform: "youtube", url: "https://youtu.be/x" }] })
+    const single = createBlock("single")
+    const cancion = welcomeSteps([videos, single], nada).find(paso => paso.id === "song")
+    expect(cancion).toEqual({ id: "song", done: false, blockId: single.id })
   })
 })
 

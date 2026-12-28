@@ -11,6 +11,8 @@ import { type BandRole, getActiveBandId, setActiveBandId, getEffectiveBandRole }
 import { EditorHeader } from "@/components/editor-header"
 import { RecoveryNotice } from "@/components/editor/recovery-notice"
 import { StartGuide } from "@/components/editor/start-guide"
+import { PrimerosPasos } from "@/components/bienvenida/primeros-pasos"
+import { AvisoInstalar } from "@/components/bienvenida/aviso-instalar"
 import { applyTemplate, type EditorTemplate } from "@/lib/editor-guide"
 import { clearLocalDrafts, deleteLocalDraft, readLocalDraft, sameContent, writeLocalDraft, type LocalDraft } from "@/lib/local-draft"
 import { ensureRecordingIds } from "@/lib/recordings"
@@ -1228,6 +1230,14 @@ function ProfileEditorInner() {
     showToast("Cambios recuperados. Revisa el contenido antes de publicar.", "success")
   }
 
+  function confirmLeaving() {
+    if (publishingRef.current || draftWrites > 0) {
+      showToast("Espera a que termine el guardado antes de salir del editor.", "error")
+      return false
+    }
+    return !(draftPending || draftFailed || hasLocalFiles) || window.confirm("¿Salir del editor? Se perderán los cambios sin guardar y los archivos locales que todavía no hayas publicado.")
+  }
+
   function canAddBlock(type: BlockType) {
     return !SINGLETON_BLOCK_TYPES.includes(type) || !blocks.some((b) => b.type === type)
   }
@@ -1388,13 +1398,7 @@ function ProfileEditorInner() {
         draftMessage={draftMessage}
         draftFailed={draftFailed}
         previewContent={{ blocks, products, services }}
-        onBeforeNavigate={() => {
-          if (publishingRef.current || draftWrites > 0) {
-            showToast("Espera a que termine el guardado antes de salir del editor.", "error")
-            return false
-          }
-          return !(draftPending || draftFailed || hasLocalFiles) || window.confirm("¿Salir del editor? Se perderán los cambios sin guardar y los archivos locales que todavía no hayas publicado.")
-        }}
+        onBeforeNavigate={confirmLeaving}
         switchingDisabled={draftWrites > 0 || (!draftFailed && draftPending)}
         onBeforeProfileReload={() => {
           allowProfileReloadRef.current = true
@@ -1462,6 +1466,18 @@ function ProfileEditorInner() {
               onDismiss={() => setShowGuide(false)}
             />
           )}
+          {/* Una lista a la vez: primero publicar, después que te encuentren. */}
+          {!showGuide && !recovery && editorProfile.id && !editorProfile.isBand && <>
+            <PrimerosPasos
+              profileId={editorProfile.id}
+              blocks={blocks}
+              publishing={publishing}
+              onSelectBlock={setSelectedId}
+              onAddSong={() => addBlock("single")}
+              onBeforeNavigate={confirmLeaving}
+            />
+            <AvisoInstalar />
+          </>}
           <PreviewCanvas
             blocks={blocks}
             selectedId={selectedId}
