@@ -8,7 +8,7 @@
 - **Volver atrás:** `wrangler rollback --name vibe` entre versiones de esta app. Nunca al cliente anterior a `0083`.
 - **Vigilancia:** «Disponibilidad de Vibe» consulta la web y sus dependencias cada hora desde `main`.
 - **Contenido por reponer:** el audio de «La torre y el espejo» (Derias) no existe en R2 ni en la biblioteca: hay que volver a subirlo. El perfil de Dan todavía muestra álbumes de ejemplo.
-- **Mensajes al instante:** listos y apagados; falta probarlos con dos cuentas reales (`docs/mensajes-en-vivo.md`).
+- **Mensajes al instante:** encendidos en producción; la consulta cada 20 s queda de respaldo.
 - **Pendiente del titular:** condiciones de Google Cloud y clave de «Entrar con Google» (`docs/acceso-social.md`), cuenta de Vercel de Vibe para la transferencia, dominio propio y primer administrador de la plataforma.
 
 ## Siguiente entrega: moderación de la red (`0084`, 2026-12-28)

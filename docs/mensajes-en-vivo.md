@@ -1,7 +1,8 @@
 # Aviso de mensajes en vivo
 
-**Estado: apagado.** Sin configurar nada, los mensajes llegan por la consulta periódica
-(cada 20 s y al volver a la pestaña). El aviso en vivo sólo adelanta esa misma consulta.
+**Estado: encendido en producción desde el 28 de diciembre de 2026** (`compilar-worker.yml`), con canales
+públicos desactivados en Supabase. En local sigue apagado. La consulta periódica (cada 20 s y al volver
+a la pestaña) continúa como respaldo: el aviso en vivo sólo la adelanta.
 
 ## Cómo funciona
 
@@ -36,5 +37,7 @@ Para apagarlo: quitar la variable y volver a compilar. No hay que tocar la base.
 ## Qué está probado
 
 `test/database/moderacion-red.test.ts` comprueba el destinatario, el aviso vacío y la política contra
-las tablas de Realtime de una base local. La conexión WebSocket real **no** se ha probado: es el
-paso 4.
+las tablas de Realtime de una base local. La conexión WebSocket real la cubre
+`test/database/mensajes-en-vivo.test.ts` con tres cuentas: sólo quien recibe se entera, el aviso no
+lleva texto, y ni otra cuenta ni un visitante pueden escuchar o fabricar avisos. Se omite si la pila
+local no tiene el servicio Realtime.

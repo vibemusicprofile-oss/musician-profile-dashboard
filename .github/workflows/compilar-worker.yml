@@ -36,6 +36,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://vibe.vibemusicprofile.workers.dev
           NEXT_PUBLIC_AUTH_PROVIDERS: google
           NEXT_PUBLIC_AUTH_EMAIL_CODE: "true"
+          NEXT_PUBLIC_MENSAJES_EN_VIVO: "true"
           R2_ENDPOINT: https://5b647e532f3d4996206529d5595295f3.r2.cloudflarestorage.com
           R2_BUCKET_NAME: vibe-artist-media
           APP_VERSION: ${{ github.sha }}
