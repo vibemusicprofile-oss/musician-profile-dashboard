@@ -10,7 +10,11 @@ import { legalDeclaration } from "@/lib/legal-acceptance";
 import { useLocale } from "@/components/locale-provider";
 import { LogoMark } from "@/components/logo";
 import { SITE_URL } from "@/lib/site";
-import { SITE_NAME } from "@/lib/site"
+import { EMAIL_CODE_ENABLED, ENABLED_AUTH_PROVIDERS } from "@/lib/auth-providers";
+import { safeInternalPath } from "@/lib/safe-redirect";
+import { ProviderButtons } from "@/components/auth/provider-buttons";
+import { EmailCodeForm } from "@/components/auth/email-code-form";
+import { LegalCheckboxes } from "@/components/auth/legal-checkboxes";
 
 export default function LoginPage() {
   return (
@@ -36,11 +40,8 @@ function LoginForm() {
   // entrar a una página protegida sin sesión. Se valida que sea una ruta
   // interna: un redirect abierto permitiría mandar al usuario a un dominio
   // ajeno tras iniciar sesión (phishing con la marca de Vibe).
-  const redirectParam = searchParams.get("redirect");
-  const destino =
-    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//") && !/[\\\u0000-\u0020]/.test(redirectParam)
-      ? redirectParam
-      : "/dashboard";
+  const destino = safeInternalPath(searchParams.get("redirect"));
+  const [conCodigo, setConCodigo] = useState(false);
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [declaraMayoria, setDeclaraMayoria] = useState(false);
   const router = useRouter();
@@ -71,11 +72,11 @@ function LoginForm() {
     e.preventDefault();
     const declaracion = legalDeclaration(aceptaTerminos, declaraMayoria);
     if (!perfilPendiente && isRegistering && !aceptaTerminos) {
-      setErrorMensaje("Debes aceptar los Términos y la Política de Privacidad para crear tu cuenta.");
+      setErrorMensaje(t("auth_terms_required"));
       return;
     }
     if (!perfilPendiente && isRegistering && !declaracion) {
-      setErrorMensaje(`Por ahora ${SITE_NAME} sólo admite cuentas de personas mayores de edad. Confirma que tienes 18 años o más.`);
+      setErrorMensaje(t("auth_age_required"));
       return;
     }
     if (sending.current) return;
@@ -148,7 +149,14 @@ function LoginForm() {
             </p>
           </header>
 
-          <form onSubmit={handleAuth} aria-busy={loading} className="space-y-4">
+          {!perfilPendiente && ENABLED_AUTH_PROVIDERS.length > 0 && <>
+            <ProviderButtons providers={ENABLED_AUTH_PROVIDERS} destination={destino} disabled={loading} />
+            <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+              {t("auth_or")}
+            </p>
+          </>}
+
+          {conCodigo && !perfilPendiente ? <EmailCodeForm destination={destino} onBack={() => setConCodigo(false)} /> : <form onSubmit={handleAuth} aria-busy={loading} className="space-y-4">
             {perfilPendiente ? (
               <div className="space-y-4">
                 <p role="status" className="text-sm text-muted-foreground">{t("auth_profile_pending")}</p>
@@ -213,49 +221,8 @@ function LoginForm() {
             )}
 
             {isRegistering && (
-              <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-snug text-muted-foreground">
-                <input
-                  type="checkbox"
-                  disabled={loading}
-                  required
-                  checked={aceptaTerminos}
-                  onChange={(e) => setAceptaTerminos(e.target.checked)}
-                  className="mt-0.5 size-3.5 shrink-0 accent-[var(--primary)]"
-                />
-                <span>
-                  Acepto los{" "}
-                  <Link href="/legal/terminos" target="_blank" className="text-primary hover:underline">
-                    Términos y Condiciones
-                  </Link>{" "}
-                  y la{" "}
-                  <Link href="/legal/privacidad" target="_blank" className="text-primary hover:underline">
-                    Política de Privacidad
-                  </Link>
-                  , y declaro que el contenido que suba es de mi autoría o cuento con los derechos
-                  para publicarlo.
-                </span>
-              </label>
-            )}
-
-            {isRegistering && (
-              <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-snug text-muted-foreground">
-                <input
-                  type="checkbox"
-                  disabled={loading}
-                  required
-                  checked={declaraMayoria}
-                  onChange={(e) => setDeclaraMayoria(e.target.checked)}
-                  aria-describedby="auth-edad-nota"
-                  className="mt-0.5 size-3.5 shrink-0 accent-[var(--primary)]"
-                />
-                <span>
-                  Tengo 18 años o más.{" "}
-                  <span id="auth-edad-nota">
-                    La participación de menores todavía no está habilitada mientras definimos las
-                    autorizaciones y protecciones que requiere.
-                  </span>
-                </span>
-              </label>
+              <LegalCheckboxes terms={aceptaTerminos} adult={declaraMayoria} disabled={loading}
+                onTerms={setAceptaTerminos} onAdult={setDeclaraMayoria} />
             )}
 
             <button
@@ -277,9 +244,13 @@ function LoginForm() {
             {exitoMensaje && (
               <p role="status" className="text-center text-xs font-semibold text-foreground mt-2">{exitoMensaje}</p>
             )}
-          </form>
+            {EMAIL_CODE_ENABLED && !perfilPendiente && <button type="button" disabled={loading} onClick={() => setConCodigo(true)}
+              className="min-h-11 w-full rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
+              {t("auth_code_open")}
+            </button>}
+          </form>}
 
-          {!perfilPendiente && <div className="text-center pt-2 border-t border-border">
+          {!perfilPendiente && !conCodigo && <div className="text-center pt-2 border-t border-border">
             <button
               type="button"
               disabled={loading}

@@ -87,14 +87,18 @@ additional_redirect_urls = [
   "http://localhost:3000",
   "http://127.0.0.1:3000/nueva-contrasena",
   "http://127.0.0.1:3000/login",
+  "http://127.0.0.1:3000/acceso",
   "http://localhost:3000/nueva-contrasena",
   "http://localhost:3000/login",
+  "http://localhost:3000/acceso",
   "http://127.0.0.1:3070",
   "http://127.0.0.1:3070/nueva-contrasena",
   "http://127.0.0.1:3070/login",
+  "http://127.0.0.1:3070/acceso",
   "http://localhost:3070",
   "http://localhost:3070/nueva-contrasena",
   "http://localhost:3070/login",
+  "http://localhost:3070/acceso",
 ]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true

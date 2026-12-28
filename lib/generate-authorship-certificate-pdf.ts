@@ -1,11 +1,20 @@
 import { jsPDF } from "jspdf"
-import { SITE_NAME } from "@/lib/site"
+import QRCode from "qrcode"
+import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { verificationPath } from "@/lib/evidence"
 
 export type CertificatePdfInput = {
   artistName: string
   songTitle: string
   fileHash: string
   registeredAt: string // ISO timestamp real, tal como quedó en Supabase
+  /** Entrada del libro público de evidencias (0078), si existe. */
+  evidence?: { seq: number; entryHash: string } | null
+}
+
+/** Enlace absoluto de verificación pública; sólo lleva la huella. */
+export function certificateVerificationUrl(fileHash: string, origin: string = SITE_URL): string {
+  return `${origin}${verificationPath(fileHash)}`
 }
 
 function formatTimestamp(iso: string): string {
@@ -38,7 +47,11 @@ function slugify(text: string): string {
  * La fecha es la de inserción en la base; no acredita identidad, posesión,
  * autoría ni un sellado de tiempo independiente.
  */
-export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
+export async function generateAuthorshipCertificatePdf(input: CertificatePdfInput): Promise<void> {
+  const verifyUrl = certificateVerificationUrl(input.fileHash)
+  const qrDataUrl = input.evidence
+    ? await QRCode.toDataURL(verifyUrl, { errorCorrectionLevel: "M", margin: 1, width: 320 })
+    : null
   const doc = new jsPDF({ unit: "mm", format: "a4" })
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
@@ -114,12 +127,40 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
   const hashLines = doc.splitTextToSize(input.fileHash, boxWidth - 10) as string[]
   doc.text(hashLines, boxX + 5, y + 13)
 
-  y += 22 + 16
+  y += 22 + 8
+  if (input.evidence && qrDataUrl) {
+    const qrSize = 30
+    const textWidth = boxWidth - qrSize - 14
+    doc.setDrawColor(200, 200, 200)
+    doc.setFillColor(248, 248, 246)
+    doc.roundedRect(boxX, y, boxWidth, qrSize + 6, 2, 2, "FD")
+    doc.addImage(qrDataUrl, "PNG", boxX + boxWidth - qrSize - 3, y + 3, qrSize, qrSize)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(9)
+    doc.setTextColor(40, 40, 40)
+    doc.text(`Libro público de evidencias — entrada N.º ${input.evidence.seq}`, boxX + 5, y + 7)
+    doc.setFont("courier", "normal")
+    doc.setFontSize(7.5)
+    doc.setTextColor(60, 60, 60)
+    doc.text("Huella de la entrada (SHA-256 de su forma canónica):", boxX + 5, y + 12)
+    doc.setFont("courier", "bold")
+    doc.text(doc.splitTextToSize(input.evidence.entryHash, textWidth) as string[], boxX + 5, y + 16)
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(7.5)
+    doc.text("Verifícala con el código QR o en:", boxX + 5, y + 26)
+    doc.setTextColor(30, 80, 160)
+    const linkLines = doc.splitTextToSize(verifyUrl, textWidth) as string[]
+    doc.text(linkLines, boxX + 5, y + 30)
+    doc.link(boxX + 5, y + 27, textWidth, linkLines.length * 3.5, { url: verifyUrl })
+    y += qrSize + 6 + 10
+  } else {
+    y += 8
+  }
   doc.setFont("helvetica", "normal")
   doc.setFontSize(8)
   doc.setTextColor(130, 130, 130)
   const disclaimer = doc.splitTextToSize(
-    `Esta constancia reproduce una huella declarada y su fecha de registro en ${SITE_NAME}. No acredita identidad, autoría, titularidad, posesión del archivo ni fecha de creación. No es un sellado de tiempo independiente ni un registro ante INDECOPI. El nombre y el título son datos declarados; ${SITE_NAME} no verifica los derechos sobre la obra. Su alcance probatorio requiere evaluación profesional.`,
+    `Esta constancia reproduce una huella declarada y su fecha de registro en ${SITE_NAME}. No acredita identidad, autoría, titularidad, posesión del archivo ni fecha de creación. El libro público encadenado permite detectar alteraciones posteriores, pero por sí solo no es un sellado de tiempo de un tercero ni un registro ante INDECOPI, y no lo reemplaza. El nombre y el título son datos declarados; ${SITE_NAME} no verifica los derechos sobre la obra. Su alcance probatorio requiere evaluación profesional.`,
     pageWidth - margin * 2 - 20
   ) as string[]
   doc.text(disclaimer, pageWidth / 2, y, { align: "center" })

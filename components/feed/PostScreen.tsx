@@ -4,7 +4,7 @@
 // mixto. Mismo snap vertical que las canciones; el video se reproduce solo
 // mientras la pantalla está activa.
 
-import { forwardRef, useEffect, useId, useRef, useState } from "react"
+import { forwardRef, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { ImageIcon, Play, Users } from "lucide-react"
 import { useLocale } from "@/components/locale-provider"
 import type { FeedPost } from "@/lib/feed/publicPosts"
@@ -15,12 +15,14 @@ interface PostScreenProps {
   post: FeedPost
   isActive: boolean
   isLiked: boolean
+  likeCount: number
+  followAction: ReactNode
   onToggleLike: () => void
   onOpenComments: () => void
 }
 
 const PostScreen = forwardRef<HTMLDivElement, PostScreenProps>(function PostScreen(
-  { post, isActive, isLiked, onToggleLike, onOpenComments },
+  { post, isActive, isLiked, likeCount, followAction, onToggleLike, onOpenComments },
   ref
 ) {
   const { t } = useLocale()
@@ -126,6 +128,7 @@ const PostScreen = forwardRef<HTMLDivElement, PostScreenProps>(function PostScre
         <div className="min-w-0 shrink-0">
           <div className="flex items-center gap-2">
             <AuthorProfileLink name={post.authorName} username={post.username} className="text-base font-bold text-primary" />
+            {followAction}
             {post.isGroup && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
                 <Users className="size-2.5" /> {t("profile_band_badge")}
@@ -146,7 +149,7 @@ const PostScreen = forwardRef<HTMLDivElement, PostScreenProps>(function PostScre
       </div>
 
       <div className="absolute bottom-28 right-4 z-20 sm:right-6">
-        <ActionRail isLiked={isLiked} onToggleLike={onToggleLike} onOpenComments={onOpenComments} />
+        <ActionRail isLiked={isLiked} likeCount={likeCount} onToggleLike={onToggleLike} onOpenComments={onOpenComments} />
       </div>
     </section>
   )

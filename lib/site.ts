@@ -6,7 +6,7 @@
 // Nombre de marca visible. Única fuente: se cambia con `NEXT_PUBLIC_SITE_NAME`
 // (variable del BUILD, porque Next la incrusta al compilar); vacía o ausente,
 // vale el respaldo.
-export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME?.trim() || "Vibe Matiz"
+export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME?.trim() || "Vibe"
 
 // URL canónica del sitio. Next.js la necesita para resolver a absolutas las
 // rutas relativas de los metadatos (Open Graph, canonical, sitemap): las

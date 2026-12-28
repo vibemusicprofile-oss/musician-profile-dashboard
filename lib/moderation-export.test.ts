@@ -18,18 +18,22 @@ const OWNER = "00000000-0000-4000-8000-000000000001"
 const copia = { version_formato: 6, ...Object.fromEntries(EXPORT_DATA_CATEGORIES.map(([key]) => [key, []])) }
 const constancia = { terms_version: "2026-11-09", privacy_version: "2026-11-09", age_assurance: "adult_self_declared", accepted_at: "2026-11-09T10:00:00Z" }
 
+const actividad = { red: {}, me_gusta: [], convocatorias: [], postulaciones_enviadas: [] }
+
 beforeEach(() => {
   mocks.headers.length = 0
   mocks.responses.clear()
   mocks.getSession.mockResolvedValue({ data: { session: { user: { id: OWNER }, access_token: "jwt" } }, error: null })
   mocks.responses.set("exportar_mis_datos", { data: copia, error: null })
+  mocks.responses.set("exportar_mi_actividad_profesional", { data: actividad, error: null })
 })
 
 it("incluye las constancias legales con la misma sesión", async () => {
   mocks.responses.set("read_my_legal_acceptances", { data: [constancia], error: null })
   const datos = await exportarMisDatos(OWNER)
   expect(datos.constancias_legales).toEqual([constancia])
-  expect(mocks.headers).toEqual(["exportar_mis_datos:Bearer jwt", "read_my_legal_acceptances:Bearer jwt"])
+  expect(datos.actividad_profesional).toEqual(actividad)
+  expect(mocks.headers).toEqual(["exportar_mis_datos:Bearer jwt", "exportar_mi_actividad_profesional:Bearer jwt", "read_my_legal_acceptances:Bearer jwt"])
 })
 
 it("una base sin 0071 lo indica en la copia en vez de omitirlo en silencio", async () => {
@@ -37,6 +41,14 @@ it("una base sin 0071 lo indica en la copia en vez de omitirlo en silencio", asy
   const datos = await exportarMisDatos(OWNER)
   expect(datos.constancias_legales).toBeNull()
   expect(datos.constancias_legales_estado).toBe("no_disponible_en_esta_version")
+})
+
+it("la red profesional que no se pudo leer nunca se omite en silencio", async () => {
+  mocks.responses.set("read_my_legal_acceptances", { data: [constancia], error: null })
+  mocks.responses.set("exportar_mi_actividad_profesional", { data: null, error: { code: "PGRST202" } })
+  expect((await exportarMisDatos(OWNER)).actividad_profesional_estado).toBe("no_disponible_en_esta_version")
+  mocks.responses.set("exportar_mi_actividad_profesional", { data: null, error: { code: "500" } })
+  await expect(exportarMisDatos(OWNER)).rejects.toThrow("No se pudo preparar la copia")
 })
 
 it("otro fallo al leer constancias invalida la exportación", async () => {

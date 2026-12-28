@@ -7,6 +7,9 @@ import { normalizeBlockData, type TracksData, type Track } from "@/lib/blocks"
 import { mediaUrl } from "@/lib/media-url"
 import { MAX_BYTES_BY_FOLDER } from "@/lib/upload-validation"
 import { SITE_NAME } from "@/lib/site"
+import { verificationPath } from "@/lib/evidence"
+import type { CertificateEvidence } from "@/lib/author-certificates"
+import { SelloExterno } from "@/components/evidencia/sello-externo"
 
 type TrackRow = {
   albumTitle: string
@@ -28,6 +31,7 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
   const [tracksData, setTracksData] = useState<TracksData | null>(null)
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "ready">("loading")
   const [rowStatus, setRowStatus] = useState<Record<string, RowStatus>>({})
+  const [evidence, setEvidence] = useState<Record<string, CertificateEvidence | null>>({})
 
   useEffect(() => {
     let cancelled = false
@@ -130,10 +134,12 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
       if (!cert) { setStatusFor(k, "not-registered"); return }
       const { generateAuthorshipCertificatePdf } = await import("@/lib/generate-authorship-certificate-pdf")
       await accountToken()
-      generateAuthorshipCertificatePdf({
+      await generateAuthorshipCertificatePdf({
         artistName: artistName || "—", songTitle: row.track.title || cert.songTitle,
-        fileHash: cert.fileHash, registeredAt: cert.createdAt,
+        fileHash: cert.fileHash, registeredAt: cert.evidence?.fecha ?? cert.createdAt,
+        evidence: cert.evidence ? { seq: cert.evidence.seq, entryHash: cert.evidence.entryHash } : null,
       })
+      if (active.current) setEvidence((prev) => ({ ...prev, [k]: cert.evidence }))
       setStatusFor(k, "idle")
     } catch {
       if (active.current) setStatusFor(k, "error")
@@ -150,8 +156,8 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
         Constancias de huella digital
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        Consulta la huella SHA-256 declarada de cada pista y su fecha de registro en {SITE_NAME}.
-        Esta constancia no acredita autoría ni titularidad de derechos.
+        Consulta la huella SHA-256 declarada de cada pista y su entrada en el libro público de evidencias de {SITE_NAME},
+        que cualquiera puede verificar. Esta constancia no acredita autoría ni titularidad de derechos.
       </p>
 
       {!profileId && (
@@ -205,6 +211,18 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
                       )}
                       Descargar constancia de huella
                     </button>
+                    <a href={verificationPath(row.track.fileHash)} target="_blank" rel="noopener"
+                      className="min-h-11 inline-flex items-center text-xs text-muted-foreground underline-offset-2 hover:underline">
+                      Verificar en el libro público
+                    </a>
+                    {evidence[k] && (
+                      <>
+                        <p className="truncate font-mono text-[10px] text-muted-foreground">
+                          Entrada N.º {evidence[k]!.seq} · {evidence[k]!.entryHash}
+                        </p>
+                        <SelloExterno seq={evidence[k]!.seq} ownerUserId={ownerUserId} confirmadoInicial={evidence[k]!.selloConfirmado} />
+                      </>
+                    )}
                     {s === "not-registered" && (
                       <p className="mt-1 text-[10px] italic text-muted-foreground">
                         Todavía no está registrada. Vuelve a publicar tu perfil para registrar la huella en {SITE_NAME}.
@@ -251,7 +269,8 @@ export function CertificateTool({ profileId, artistName, ownerUserId }: { profil
         Recargar pistas
       </button>
       <p className="mt-4 text-center text-[10px] italic text-muted-foreground">
-        Registro interno de una huella declarada. No es un registro ante INDECOPI ni un sellado de tiempo independiente.
+        Registro de una huella declarada en un libro público encadenado. No es un registro ante INDECOPI ni lo reemplaza;
+        sin sello externo tampoco es un sellado de tiempo de un tercero.
       </p>
     </div>
   )

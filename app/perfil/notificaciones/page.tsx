@@ -9,6 +9,7 @@ import type { CursorFeed } from "@/lib/feed/keyset";
 import { NOTIFICATIONS_CHANGED } from "@/lib/use-notification-count";
 import LayoutAdmin from "@/components/LayoutAdmin";
 import { ModerationNotice } from "@/components/moderation-notice";
+import { SocialNotices } from "@/components/red/social-notices";
 import { SentProfileQuestions } from "@/components/sent-profile-questions";
 import { SentCreditRequests } from "@/components/sent-credit-requests";
 import { Loader2, Check, HelpCircle, X as XIcon } from "lucide-react";
@@ -301,6 +302,7 @@ export default function NotificacionesPage() {
             Solicitudes de crédito de otros artistas y preguntas de visitantes sobre tu perfil personal.
           </p>
         </header>
+        <SocialNotices key={`red-${retryCount}`} />
         <ModerationNotice refresh={retryCount} />
         <SentProfileQuestions />
         <SentCreditRequests />

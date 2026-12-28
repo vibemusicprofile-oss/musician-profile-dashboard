@@ -533,6 +533,31 @@ const servidor = createServer((req, res) => {
         if (nombreFuncion === "consume_anonymous_rate_limit") {
           return responder(res, 200, consumirLimiteAnonimo(cuerpo))
         }
+        // Red profesional (0077) y me gusta (0080): el visitante anónimo ve totales.
+        if (nombreFuncion === "social_summary") {
+          const perfil = (DATOS.profiles ?? []).find(p => p.id === cuerpo?.p_profile_id && !p.is_suspended)
+          return responder(res, 200, perfil ? [{ followers: 12, following: 3, recommendations: 1, viewer_follows: false }] : [])
+        }
+        if (nombreFuncion === "list_recommendations") {
+          const autor = (DATOS.profiles ?? []).find(p => p.id !== cuerpo?.p_profile_id && !p.is_suspended && p.profile_type === "artist")
+          return responder(res, 200, autor ? [{ id: "00000000-0000-4000-8000-000000000077", author_username: autor.username,
+            author_name: autor.display_name, author_roles: autor.musician_roles ?? [], relation: "show",
+            body: "Compartimos un show ficticio y todo salió como lo planeamos.", created_at: "2026-11-01T12:00:00Z" }] : [])
+        }
+        if (nombreFuncion === "buscar_convocatorias") {
+          const autor = (DATOS.profiles ?? []).find(p => p.username === "artista_prueba")
+          const fila = { id: "00000000-0000-4000-8000-000000000079", profile_id: autor.id, titulo: "Bajista para gira ficticia",
+            descripcion: "Buscamos bajista con experiencia en vivo para tres fechas de prueba en Lima.", tipo: "show", roles: ["musicos"],
+            ciudad: "Lima", modalidad: "presencial", pago: "monto", monto: 350, moneda: "PEN", pago_unidad: "fecha", fecha_limite: null,
+            creada_at: "2026-11-02T12:00:00Z", autor_username: autor.username, autor_nombre: autor.display_name, autor_tipo: autor.profile_type }
+          return responder(res, 200, cuerpo?.p_antes_id || (cuerpo?.p_tipo && cuerpo.p_tipo !== fila.tipo) ? [] : [fila])
+        }
+        // Libro de evidencias (0078): en los fixtures ninguna huella está registrada.
+        if (nombreFuncion === "evidencia_por_huella") return responder(res, 200, [])
+        if (nombreFuncion === "list_profile_network") return responder(res, 200, [])
+        if (nombreFuncion === "feed_like_state") {
+          return responder(res, 200, (cuerpo?.p_track_ids ?? []).slice(0, 1).map(id => ({ kind: "track", item_id: id, total: 7, liked: false })))
+        }
         return responder(res, 404, {
           code: "42883",
           message: `El servidor de fixtures no simula la función ${nombreFuncion}.`,

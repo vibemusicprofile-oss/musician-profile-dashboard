@@ -27,6 +27,7 @@ import { UploadFeedbackError } from "@/lib/upload-feedback"
 import { createEditorCopy } from "@/lib/editor-copy"
 import { mergeUploadedUrls } from "@/lib/upload-merge"
 import { ensureOwnProfile, resolveOwnProfileId } from "@/lib/ensure-profile"
+import { needsLegalAcceptance } from "@/lib/legal-acceptance"
 import imageCompression from "browser-image-compression"
 import { ensureCompressedAudio, DEFAULT_AUDIO_BITRATE } from "@/lib/audio-transcode"
 import { logSupabaseError } from "@/lib/log-supabase-error"
@@ -488,6 +489,11 @@ function ProfileEditorInner() {
         const ownProfile = await ensureOwnProfile(user)
         if (!canLoad(user.id)) return
         if (!ownProfile) {
+          // Quien entró con Google u otra red y cerró la pestaña antes de aceptar
+          // los términos vuelve a ese paso en vez de ver un error sin salida.
+          const legalPending = await needsLegalAcceptance(supabase).catch(() => false)
+          if (!canLoad(user.id)) return
+          if (legalPending) { router.replace("/acceso"); return }
           throw new Error("No se pudo cargar tu perfil. Vuelve a iniciar sesión e inténtalo de nuevo.")
         }
 

@@ -11,13 +11,13 @@ async function cargarNombre(valor: string | undefined): Promise<string> {
 afterEach(() => vi.unstubAllEnvs())
 
 describe("SITE_NAME", () => {
-  it("usa Vibe Matiz si la variable no existe", async () => {
-    expect(await cargarNombre(undefined)).toBe("Vibe Matiz")
+  it("usa Vibe si la variable no existe", async () => {
+    expect(await cargarNombre(undefined)).toBe("Vibe")
   })
 
-  it("usa Vibe Matiz si la variable está vacía o sólo tiene espacios", async () => {
-    expect(await cargarNombre("")).toBe("Vibe Matiz")
-    expect(await cargarNombre("   ")).toBe("Vibe Matiz")
+  it("usa Vibe si la variable está vacía o sólo tiene espacios", async () => {
+    expect(await cargarNombre("")).toBe("Vibe")
+    expect(await cargarNombre("   ")).toBe("Vibe")
   })
 
   it("toma el valor configurado, recortado", async () => {

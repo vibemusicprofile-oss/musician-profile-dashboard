@@ -481,7 +481,7 @@ export default function ConfigPerfilPage() {
         <BlockedProfilesSettings />
         <AccountStorageSummary />
         {/* Derechos sobre los datos personales: exportación y borrado.
-            Ley 29733 y GDPR — no existía ningún mecanismo, y Vibe Matiz almacena
+            Ley 29733 y GDPR — no existía ningún mecanismo, y Vibe almacena
             DNIs para la Licencia Express. */}
         <div className="mt-6">
           {ownerUserId && <ZonaDatosPersonales key={ownerUserId} ownerUserId={ownerUserId} displayName={displayName} />}

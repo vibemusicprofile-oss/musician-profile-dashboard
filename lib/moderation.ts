@@ -233,6 +233,7 @@ export async function exportarMisDatos(expectedOwnerUserId: string, signal?: Abo
   if (![1, 2, 3, 4, 5, 6].includes(version) || expected.some(([key]) => !Array.isArray(data[key]))) {
     throw new Error("La copia recibida no contiene todas las categorías esperadas. Vuelve a intentarlo más tarde.")
   }
+  const actividad = await exportarActividadProfesional(auth.session.access_token, signal)
   // Constancias de aceptación legal (0071), con la misma sesión. Sólo se tolera
   // una base que todavía no tiene la función (despliegue en transición), y se
   // indica en la copia; cualquier otro fallo invalida la exportación completa.
@@ -240,12 +241,27 @@ export async function exportarMisDatos(expectedOwnerUserId: string, signal?: Abo
   if (signal) legal.abortSignal(signal)
   const { data: constancias, error: legalError } = await legal
   if (legalError?.code === "PGRST202") {
-    return { ...data, constancias_legales: null, constancias_legales_estado: "no_disponible_en_esta_version" }
+    return { ...data, ...actividad, constancias_legales: null, constancias_legales_estado: "no_disponible_en_esta_version" }
   }
   if (legalError || !Array.isArray(constancias)) {
     throw new Error("No se pudo preparar la copia de tus datos. Vuelve a intentarlo más tarde.")
   }
-  return { ...data, constancias_legales: constancias }
+  return { ...data, ...actividad, constancias_legales: constancias }
+}
+
+/**
+ * Red, me gusta, convocatorias y postulaciones (0081). Igual que las constancias:
+ * una base sin la función se indica en la copia; otro fallo invalida todo.
+ */
+async function exportarActividadProfesional(token: string, signal?: AbortSignal): Promise<Record<string, unknown>> {
+  const request = supabase.rpc("exportar_mi_actividad_profesional").setHeader("Authorization", `Bearer ${token}`)
+  if (signal) request.abortSignal(signal)
+  const { data, error } = await request
+  if (error?.code === "PGRST202") return { actividad_profesional: null, actividad_profesional_estado: "no_disponible_en_esta_version" }
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("No se pudo preparar la copia de tus datos. Vuelve a intentarlo más tarde.")
+  }
+  return { actividad_profesional: data }
 }
 
 /**

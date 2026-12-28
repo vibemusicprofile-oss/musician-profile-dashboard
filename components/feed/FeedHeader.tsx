@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, Search } from "lucide-react";
+import { Bell, Megaphone, MessageSquare, Search } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { Logo } from "@/components/logo";
 import ProfileMenu from "./ProfileMenu";
@@ -117,10 +117,19 @@ export default function FeedHeader() {
       <div className="pointer-events-auto flex items-center gap-3 max-[359px]:gap-2">
         <Link
           href="/explorar"
-          className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card/90 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary xl:w-auto xl:px-4"
+          title={t("feed_header_directory")}
+          className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card/90 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary min-[1700px]:w-auto min-[1700px]:px-4"
         >
           <Search aria-hidden="true" className="size-4" />
-          <span className="sr-only xl:not-sr-only">{t("feed_header_directory")}</span>
+          <span className="sr-only min-[1700px]:not-sr-only">{t("feed_header_directory")}</span>
+        </Link>
+        <Link
+          href="/convocatorias"
+          title={t("feed_header_calls")}
+          className="hidden size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card/90 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary sm:flex min-[1700px]:w-auto min-[1700px]:px-4"
+        >
+          <Megaphone aria-hidden="true" className="size-4" />
+          <span className="sr-only min-[1700px]:not-sr-only">{t("feed_header_calls")}</span>
         </Link>
         {loadError && !checkingSession && (
           <div role="alert" className="flex items-center gap-2 text-xs text-destructive">
@@ -133,6 +142,14 @@ export default function FeedHeader() {
         {!checkingSession &&
           (userId ? (
             <>
+              <Link
+                href="/perfil/mensajes"
+                aria-label={t("feed_header_messages")}
+                title={t("feed_header_messages")}
+                className="hidden size-9 items-center justify-center rounded-full border border-border bg-card/70 text-foreground backdrop-blur transition-colors hover:bg-accent/40 sm:flex"
+              >
+                <MessageSquare aria-hidden="true" className="size-4" />
+              </Link>
               <Link
                 href="/perfil/notificaciones"
                 aria-label={`${t("feed_notifications_aria")}: ${unreadCount === null ? t(countLoading ? "feed_notifications_loading" : "feed_notifications_unknown") : `${unreadCount} ${t("feed_notifications_pending")}`}`}

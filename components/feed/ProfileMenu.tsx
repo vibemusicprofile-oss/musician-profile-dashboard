@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LayoutDashboard, Loader2, LogOut, Pencil, Settings, Sparkles, Upload, Users } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Loader2, LogOut, Megaphone, MessageSquare, Pencil, Settings, Sparkles, Upload, Users } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { supabase } from "@/lib/supabase";
 import { setActiveBandId, type MyProfileOption } from "@/lib/bands";
@@ -121,6 +121,22 @@ export default function ProfileMenu({ userId, personalDisplayName, personalSlug,
             >
               <Settings className="size-4 text-muted-foreground" />
               {t("feed_menu_admin_panel")}
+            </Link>
+            <Link
+              href="/perfil/mensajes"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent/40"
+            >
+              <MessageSquare className="size-4 text-muted-foreground" />
+              {t("feed_header_messages")}
+            </Link>
+            <Link
+              href="/convocatorias"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent/40"
+            >
+              <Megaphone className="size-4 text-muted-foreground" />
+              {t("feed_header_calls")}
             </Link>
             <Link
               href="/dashboard?abrir=bloques"

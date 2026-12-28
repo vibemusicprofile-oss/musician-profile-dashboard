@@ -16,9 +16,12 @@ export default function PrivacidadPage() {
 
       <h2>1. Datos que recogemos</h2>
       <ul>
-        <li><strong>Cuenta:</strong> correo electrónico y credenciales gestionadas mediante Supabase Auth.</li>
+        <li><strong>Cuenta:</strong> correo electrónico y credenciales gestionadas mediante Supabase Auth. Si entras con Google, Facebook o Spotify, recibimos de esa red tu correo y los datos básicos que autorices; nunca tu contraseña.</li>
         <li><strong>Perfil:</strong> nombre artístico, roles, biografía, colores, fotos, música y todo el contenido que decidas publicar. Tu perfil público es, por definición, visible para cualquiera.</li>
-        <li><strong>Actividad:</strong> comentarios, likes y interacciones dentro del feed.</li>
+        <li><strong>Actividad:</strong> comentarios, me gusta e interacciones dentro del feed. Mostramos el total de me gusta, no quién los dio.</li>
+        <li><strong>Red profesional:</strong> a quién sigues y quién te sigue (visible para cualquiera), las recomendaciones que escribes o apruebas, tus convocatorias y tus postulaciones, que sólo ve quien publicó la convocatoria.</li>
+        <li><strong>Mensajes:</strong> el texto de tus conversaciones, visible para sus dos participantes. No están cifrados de extremo a extremo.</li>
+        <li><strong>Pruebas de autoría:</strong> la huella criptográfica de los archivos que registras y su fecha quedan en un registro público que no se puede modificar. La huella no contiene tu música ni permite reconstruirla.</li>
         <li><strong>Técnicos:</strong> información necesaria para operar y proteger el servicio. Las métricas opcionales de Cloudflare se activan únicamente cuando están configuradas y aceptas la analítica.</li>
       </ul>
 

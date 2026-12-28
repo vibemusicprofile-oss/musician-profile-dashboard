@@ -42,6 +42,7 @@ import {
   Speaker,
   Store,
   Ticket,
+  UserCheck,
   Users,
 } from "lucide-react"
 import { ROLE_FAMILY_ICONS, ROLE_ICONS } from "@/components/role-icons"
@@ -64,9 +65,12 @@ import { DiscoveryGrid } from "./DiscoveryGrid"
 import { useProfileBlocks } from "@/lib/use-profile-blocks"
 import { useDiscoveryPages } from "@/hooks/use-discovery-pages"
 import { useFeedPages } from "@/hooks/use-feed-pages"
+import { useFollowedProfiles } from "@/hooks/use-followed-profiles"
 import { SITE_NAME } from "@/lib/site"
 
 const EMPTY_PROFILES: DiscoveryProfile[] = []
+const FOLLOWING_FILTER_ID = "siguiendo"
+const profileOf = (item: FeedItem) => item.kind === "track" ? item.track.profileId : item.post.profileId
 const SOURCE_LABELS: Record<FeedSource, string> = { tracks: "canciones", posts: "publicaciones" }
 const NO_MORE_FEED: MixedFeedCursor = { tracks: { cursor: null, more: false }, posts: { cursor: null, more: false } }
 
@@ -151,6 +155,7 @@ export default function FeedExperience({
   const servicesPage = useDiscoveryPages(suppliedServices, "servicios", discoverySeed, categoryOf(filters.servicios))
   const productsPage = useDiscoveryPages(suppliedProducts, "productos", discoverySeed, categoryOf(filters.productos))
   const feedPage = useFeedPages(suppliedItems, pagination)
+  const follows = useFollowedProfiles()
   const { blockedIds, loading: blocksLoading, failed: blocksFailed, ready: blocksReady, reload: reloadBlocks } = useProfileBlocks()
   const items = useMemo(() => feedPage.items.filter(item => !blockedIds.has(item.kind === "track" ? item.track.profileId : item.post.profileId)), [feedPage.items, blockedIds])
   const serviceProviders = useMemo(() => servicesPage.profiles.filter(profile => !blockedIds.has(profile.profileId)), [servicesPage.profiles, blockedIds])
@@ -185,6 +190,7 @@ export default function FeedExperience({
       }
       return [
         { id: "todos", icon: Sparkles, label: "Para ti", description: "Todo el feed, sin filtrar" },
+        ...(follows.signedIn ? [{ id: FOLLOWING_FILTER_ID, icon: UserCheck, label: "Siguiendo", description: "Lo último de quienes sigues" }] : []),
         ...ROLE_FAMILIES.map((f) => ({
           id: f.id, icon: ROLE_FAMILY_ICONS[f.id], label: f.label, description: f.description,
         })),
@@ -215,22 +221,27 @@ export default function FeedExperience({
       })),
       { id: "tienda", icon: Store, label: "Tienda", description: "Todas las tiendas", highlight: true },
     ]
-  }, [section, activeId])
+  }, [section, activeId, follows.signedIn])
 
   // ── Feed vertical filtrado (solo sección Roles) ──────────────────────────
-  const feedFilter: FeedFilterId | null = activeId === "todos" ? null : (activeId as FeedFilterId)
+  const followingOnly = section === "roles" && activeId === FOLLOWING_FILTER_ID
+  const feedFilter: FeedFilterId | null = activeId === "todos" || followingOnly ? null : (activeId as FeedFilterId)
 
   const filteredItems = useMemo(() => {
+    // A quién se sigue es una lista propia: se ordena por fecha, no al azar.
+    if (followingOnly) return items.filter(item => follows.ids.has(profileOf(item)))
+      .sort((a, b) => (b.kind === "track" ? b.track : b.post).createdAt.localeCompare((a.kind === "track" ? a.track : a.post).createdAt))
     if (feedFilter === null) return items
     if (feedFilter === GROUPS_FILTER_ID) return items.filter(itemIsGroup)
     return items.filter((item) => matchesRoleFilter(itemRoles(item), feedFilter))
-  }, [items, feedFilter])
+  }, [items, feedFilter, followingOnly, follows.ids])
 
   // ── Conteos para las losetas del panel ───────────────────────────────────
   const counts = useMemo(() => {
     const c: Partial<Record<string, number>> = {}
     if (section === "roles") {
       c.todos = items.length
+      c[FOLLOWING_FILTER_ID] = items.filter(item => follows.ids.has(profileOf(item))).length
       for (const { id } of [...ROLE_FAMILIES, ...MUSICIAN_ROLES]) {
         c[id] = items.filter((item) => matchesRoleFilter(itemRoles(item), id)).length
       }
@@ -248,7 +259,7 @@ export default function FeedExperience({
       if (section === "productos") c.tienda = visible.length
     }
     return c
-  }, [section, items, servicesPage.all, productsPage.all, blockedIds])
+  }, [section, items, servicesPage.all, productsPage.all, blockedIds, follows.ids])
 
   const showVerticalFeed = section === "roles"
   const isFiltered = activeId !== "todos" && activeId !== "tienda"
@@ -260,10 +271,14 @@ export default function FeedExperience({
   const feedFooter = !isSampleFeed ? <div className="max-w-sm space-y-4 text-center" aria-busy={feedPage.loading}>
     {/* Sin coincidencias no hubo nada que recorrer: decir "llegaste al final"
         haría pensar que el filtro no funcionó. */}
-    <h2 className="text-xl font-semibold">{filteredItems.length === 0 && feedFilter !== null
+    <h2 className="text-xl font-semibold">{filteredItems.length === 0 && followingOnly
+      ? "Aquí verás lo de quienes sigues"
+      : filteredItems.length === 0 && feedFilter !== null
       ? `Todavía no hay contenido de ${activeLabel ?? "este filtro"}`
       : feedPage.more ? "Sigue explorando" : "Llegaste al final del contenido cargado"}</h2>
-    <p className="text-sm text-muted-foreground">{filteredItems.length === 0 && feedFilter !== null && !feedPage.more
+    <p className="text-sm text-muted-foreground">{filteredItems.length === 0 && followingOnly
+      ? "Sigue a músicos desde el feed o su perfil. Si ya lo haces, carga más contenido para encontrar sus publicaciones."
+      : filteredItems.length === 0 && feedFilter !== null && !feedPage.more
       ? "Busca perfiles en el directorio o vuelve a todo el feed."
       : feedPage.more
       ? "Carga más canciones y publicaciones. Se mantendrá el filtro que elegiste."
@@ -337,7 +352,7 @@ export default function FeedExperience({
           <EmptyFeed activeId={activeId} onReset={() => setActiveId("todos")} />
         ) : (
           <div className="lg:pl-72">
-            <FeedContainer key={activeId} items={filteredItems} isSampleFeed={isSampleFeed} suspended={waitingForBlocks} footer={feedFooter} />
+            <FeedContainer key={activeId} items={filteredItems} isSampleFeed={isSampleFeed} suspended={waitingForBlocks} footer={feedFooter} follows={follows} />
           </div>
         )
       ) : (

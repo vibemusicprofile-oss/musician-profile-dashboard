@@ -11,15 +11,20 @@ import CommentsPanel, { type CommentTarget } from "./CommentsPanel";
 import FeedScrollNav from "./FeedScrollNav";
 import FeedShareButton from "./FeedShareButton";
 import { USERNAME_PATTERN } from "@/lib/username";
+import { FollowButton } from "@/components/red/follow-button";
+import { useToast } from "@/components/toast-provider";
+import { useFeedLikes } from "@/hooks/use-feed-likes";
+import type { FollowedProfiles } from "@/hooks/use-followed-profiles";
 
 interface FeedContainerProps {
   items: FeedItem[];
   isSampleFeed: boolean;
   suspended?: boolean;
   footer?: ReactNode;
+  follows: FollowedProfiles;
 }
 
-export default function FeedContainer({ items, isSampleFeed, suspended = false, footer }: FeedContainerProps) {
+export default function FeedContainer({ items, isSampleFeed, suspended = false, footer, follows }: FeedContainerProps) {
   const reducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -36,7 +41,8 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
   // <audio> para toda la app, sin colisiones con la discografía del perfil.
   const [engine, setEngine] = useState<audioEngine.AudioEngineState>(audioEngine.getState);
   useEffect(() => audioEngine.subscribe(setEngine), []);
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
+  const { likeOf, toggle } = useFeedLikes(items, !isSampleFeed);
+  const { showToast } = useToast();
   // En escritorio el panel de comentarios está siempre abierto y sigue a la
   // pista activa; en móvil este estado controla la hoja inferior.
   const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
@@ -145,14 +151,15 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
     [activeTrack]
   );
 
-  const toggleLike = useCallback((id: string) => {
-    setLikedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+  const toggleLike = useCallback(async (item: FeedItem) => {
+    const result = await toggle(item);
+    if (result === "signed-out") showToast("Inicia sesión para guardar tus me gusta.", "error");
+    if (result === "error") showToast("No pudimos guardar tu me gusta. Inténtalo de nuevo.", "error");
+  }, [toggle, showToast]);
+
+  // El feed de muestra no tiene perfiles reales a los que seguir.
+  const followFor = (profileId: string, name: string) => isSampleFeed ? null
+    : <FollowButton compact profileId={profileId} name={name} follows={follows} />;
 
   const registerSection = useCallback(
     (index: number) => (el: HTMLDivElement | null) => {
@@ -195,15 +202,17 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
                 key={item.id}
                 ref={registerSection(index)}
                 track={item.track}
+                followAction={followFor(item.track.profileId, item.track.artistName)}
                 isActive={!suspended && index === activeIndex}
                 isPlaying={index === activeIndex && isPlaying}
                 playbackFailed={index === activeIndex && isActiveLoaded && Boolean(engine.error)}
                 currentTime={index === activeIndex ? currentTime : 0}
                 duration={index === activeIndex ? duration : item.track.durationSeconds ?? 0}
-                isLiked={likedIds.has(item.id)}
+                isLiked={likeOf(item.id).liked}
+                likeCount={likeOf(item.id).total}
                 onTogglePlay={togglePlay}
                 onSeek={seek}
-                onToggleLike={() => toggleLike(item.id)}
+                onToggleLike={() => void toggleLike(item)}
                 onOpenComments={() => setMobileCommentsOpen(true)}
               />
             ) : (
@@ -211,9 +220,11 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
                 key={item.id}
                 ref={registerSection(index)}
                 post={item.post}
+                followAction={followFor(item.post.profileId, item.post.authorName)}
                 isActive={!suspended && index === activeIndex}
-                isLiked={likedIds.has(item.id)}
-                onToggleLike={() => toggleLike(item.id)}
+                isLiked={likeOf(item.id).liked}
+                likeCount={likeOf(item.id).total}
+                onToggleLike={() => void toggleLike(item)}
                 onOpenComments={() => setMobileCommentsOpen(true)}
               />
             )

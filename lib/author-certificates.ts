@@ -1,10 +1,15 @@
 import { supabase } from "@/lib/supabase"
+import { parseEvidenceRow, type EvidenceEntry } from "@/lib/evidence"
+
+export type CertificateEvidence = EvidenceEntry & { selloConfirmado: boolean | null }
 
 export type AuthorCertificate = {
   id: number
   songTitle: string
   fileHash: string
   createdAt: string
+  /** Entrada del libro público (0078); null si la base aún no la tiene. */
+  evidence: CertificateEvidence | null
 }
 
 /**
@@ -58,5 +63,25 @@ export async function fetchCertificateByHash(
     songTitle: data.song_title,
     fileHash: data.file_hash,
     createdAt: data.created_at,
+    evidence: await fetchEvidenceForCertificate(data.id, auth.session.access_token),
   }
+}
+
+/**
+ * Entrada del libro de evidencias de un certificado propio. La RPC sólo
+ * responde al dueño; sin entrada (base anterior a 0078) devuelve null en vez
+ * de fallar, para que la constancia siga descargándose.
+ */
+export async function fetchEvidenceForCertificate(
+  certificateId: number,
+  accessToken: string
+): Promise<CertificateEvidence | null> {
+  const { data, error } = await supabase
+    .rpc("evidencia_de_certificado", { p_certificate_id: certificateId })
+    .setHeader("Authorization", `Bearer ${accessToken}`)
+  if (error || !Array.isArray(data) || data.length === 0) return null
+  const entry = parseEvidenceRow(data[0])
+  if (!entry) return null
+  const sello = (data[0] as { sello_confirmado?: unknown }).sello_confirmado
+  return { ...entry, selloConfirmado: typeof sello === "boolean" ? sello : null }
 }

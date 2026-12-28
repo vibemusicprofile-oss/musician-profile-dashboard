@@ -460,7 +460,7 @@
     0 0 0 1px color-mix(in oklch, var(--border) 80%, transparent) inset;
 }
 
-/* Capas de escenario Vibe Matiz: profundidad por interacción y movimiento CSS
+/* Capas de escenario Vibe: profundidad por interacción y movimiento CSS
    que se puede detener desde el control global del layout. */
 .vimbral-layer {
   transform-style: preserve-3d;
@@ -592,6 +592,6 @@ html[data-motion-paused="true"] .vimbral-layer * {
   .vimbral-vinyl-button:hover .vimbral-vinyl-artwork,
   .vimbral-vinyl-button:focus-visible .vimbral-vinyl-artwork,
   .vimbral-vinyl-button:active .vimbral-vinyl-artwork {
-    transform: translate(-50%, -50%);
+    transform: none;
   }
 }

@@ -11,6 +11,8 @@ import { type CatalogProduct, type CatalogService, fetchCatalog, rowToProduct, r
 import type { PerfilPublicoInicial } from "@/lib/supabase-server";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
 import { ProfileActions } from "@/components/profile/profile-actions";
+import { ProfileSocial } from "@/components/red/profile-social";
+import { ProfileRecommendations } from "@/components/red/profile-recommendations";
 import { buildPressKit, isPressKitReady } from "@/lib/press-kit";
 import { resolvePrimaryAction } from "@/lib/primary-action";
 import { AskAboutBlock } from "@/components/blocks/ask-about-block";
@@ -445,6 +447,8 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
           </div>
         )}
 
+        {profileId && <ProfileSocial key={profileId} profileId={profileId} username={username} name={artistName} isOwner={isOwner} isBand={isBand} />}
+
         <ProfileActions
           action={resolvePrimaryAction(username, blocks, services)}
           artistName={artistName}
@@ -519,6 +523,11 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
               {activeBlocks.map(renderBlock)}
             </>
           )}
+
+        {profileId && !isBand && (unifiedProfile || activeTab === "main") && (
+          <ProfileRecommendations key={`${profileId}:${viewerUserId ?? ""}`} profileId={profileId} name={artistName} username={username}
+            isOwner={isOwner} signedIn={Boolean(viewerUserId)} />
+        )}
 
         {/* Denuncia de contenido: /legal/copyright y /legal/comunidad
             describían este proceso pero no había forma de iniciarlo desde

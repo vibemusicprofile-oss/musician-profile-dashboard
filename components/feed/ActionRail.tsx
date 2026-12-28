@@ -8,13 +8,16 @@
 import { motion } from "framer-motion"
 import { Heart, MessageCircle } from "lucide-react"
 import { useLocale } from "@/components/locale-provider"
+import { LikeCount } from "./LikeCount"
 
 export default function ActionRail({
   isLiked,
+  likeCount,
   onToggleLike,
   onOpenComments,
 }: {
   isLiked: boolean
+  likeCount: number
   onToggleLike: () => void
   // Si es undefined, la pantalla no tiene comentarios (ej. publicaciones).
   onOpenComments?: () => void
@@ -38,6 +41,7 @@ export default function ActionRail({
           <Heart className={`size-6 ${isLiked ? "fill-primary text-primary" : ""}`} />
         </motion.span>
       </RailButton>
+      <LikeCount total={likeCount} className="-mt-3" />
 
       {onOpenComments && (
         <RailButton label={t("feed_comments_open_aria")} onClick={onOpenComments}>

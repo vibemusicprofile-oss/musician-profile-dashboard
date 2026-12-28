@@ -1,7 +1,7 @@
 // components/feed/TrackScreen.tsx
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { Users } from "lucide-react";
 import type { FeedTrack } from "@/lib/musicFeed";
 import { MUSICIAN_ROLES } from "@/lib/musician-roles";
@@ -20,6 +20,8 @@ interface TrackScreenProps {
   currentTime: number;
   duration: number;
   isLiked: boolean;
+  likeCount: number;
+  followAction: ReactNode;
   onTogglePlay: () => void;
   onSeek: (time: number) => void;
   onToggleLike: () => void;
@@ -35,6 +37,8 @@ const TrackScreen = forwardRef<HTMLDivElement, TrackScreenProps>(function TrackS
     currentTime,
     duration,
     isLiked,
+    likeCount,
+    followAction,
     onTogglePlay,
     onSeek,
     onToggleLike,
@@ -68,7 +72,10 @@ const TrackScreen = forwardRef<HTMLDivElement, TrackScreenProps>(function TrackS
 
         <div className="w-full text-center">
           <MarqueeText text={track.title} className="text-xl font-bold text-foreground sm:text-2xl" />
-          <AuthorProfileLink name={track.artistName} username={track.username} className="text-sm font-medium text-primary sm:text-base" />
+          <div className="flex items-center justify-center gap-2">
+            <AuthorProfileLink name={track.artistName} username={track.username} className="text-sm font-medium text-primary sm:text-base" />
+            {followAction}
+          </div>
           {(roleLabels.length > 0 || track.isGroup) && (
             <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
               {roleLabels.map((label) => (
@@ -96,6 +103,7 @@ const TrackScreen = forwardRef<HTMLDivElement, TrackScreenProps>(function TrackS
           onTogglePlay={onTogglePlay}
           onSeek={onSeek}
           isLiked={isLiked}
+          likeCount={likeCount}
           onToggleLike={onToggleLike}
           onOpenComments={onOpenComments}
         />

@@ -64,10 +64,11 @@ export function MotionPreference() {
       aria-pressed={paused}
       disabled={state === "reduced"}
       onClick={toggleMotion}
-      className="vimbral-motion-toggle fixed z-[55] inline-flex min-h-11 items-center gap-2 rounded-full border border-border/80 bg-card/90 px-3.5 text-xs font-semibold text-foreground shadow-lg shadow-black/30 backdrop-blur-md transition-colors hover:border-primary/60 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-80 sm:px-4"
+      className="vimbral-motion-toggle fixed z-[55] inline-flex size-11 items-center justify-center gap-2 rounded-full sm:h-11 sm:w-auto border border-border/80 bg-card/90 text-xs font-semibold text-foreground shadow-lg shadow-black/30 backdrop-blur-md transition-colors hover:border-primary/60 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-80 sm:px-4"
     >
       {state === "playing" ? <Pause aria-hidden="true" className="size-3.5 fill-current" /> : <Play aria-hidden="true" className="size-3.5 fill-current" />}
-      <span>{state === "reduced" ? "Movimiento reducido" : paused ? "Reanudar" : "Pausar"}</span>
+      {/* En el teléfono sólo el ícono: con texto tapaba enlaces y botones del pie. */}
+      <span className="max-sm:sr-only">{state === "reduced" ? "Movimiento reducido" : paused ? "Reanudar" : "Pausar"}</span>
     </button>
   )
 }

@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js"
+
 // Versiones vigentes de Términos y Privacidad y la declaración que viaja en el
 // alta. La base (0071) copia `vibe_legal` una sola vez a una tabla privada al
 // crearse la cuenta; sin esa constancia una cuenta nueva no puede crear perfil.
@@ -22,4 +24,22 @@ export function legalDeclaration(acceptsTerms: boolean, declaresAdult: boolean):
 /** Mensaje seguro cuando la base rechaza crear un perfil sin constancia. */
 export function isLegalAcceptanceRequired(error: { message?: string } | null | undefined): boolean {
   return Boolean(error?.message?.includes("aceptacion_legal_requerida"))
+}
+
+/**
+ * True si a esta cuenta le falta declarar. Entrar con Google u otra red crea la
+ * cuenta sin pasar por el formulario de registro. Ante una consulta fallida
+ * lanza: no se confunde "no sé" con "ya aceptó".
+ */
+export async function needsLegalAcceptance(client: SupabaseClient): Promise<boolean> {
+  const { data, error } = await client.rpc("read_my_legal_acceptances")
+  if (error) throw new Error("legal")
+  return !Array.isArray(data) || data.length === 0
+}
+
+export async function acceptLegalTerms(client: SupabaseClient, declaration: LegalDeclaration): Promise<void> {
+  const { data, error } = await client.rpc("accept_legal_terms", {
+    p_terms: declaration.terms_version, p_privacy: declaration.privacy_version, p_adult: true,
+  })
+  if (error || data !== true) throw new Error("legal")
 }
