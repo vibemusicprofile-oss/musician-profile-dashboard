@@ -172,6 +172,10 @@ jobs:
       - name: E2E (Playwright + axe)
         run: pnpm test:e2e
 
+      # Construye y arranca producción: el service worker no existe en `next dev`.
+      - name: App instalable (service worker, sin conexión, actualización)
+        run: pnpm test:pwa
+
       - name: Guardar reporte de Playwright
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
