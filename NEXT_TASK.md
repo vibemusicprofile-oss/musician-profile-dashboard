@@ -1,3 +1,21 @@
+## Vibe — red profesional, acceso y evidencias (2026-12-28)
+
+Rama `claude/vibe-completion-10def5`, sobre `c338366` (PR #37). El titular decidió que el nombre visible sea **Vibe**.
+Nada se aplicó en producción ni en staging: producción sigue en `0017` y su despliegue de Vercel en `5e184a1`.
+
+- **Acceso:** Google, Facebook, Spotify y código por correo, apagados hasta configurarlos (`docs/acceso-social.md`). `/acceso` pide la aceptación legal a quien llega sin ella.
+- **Red (`0077`):** seguir, recomendaciones que aprueba quien las recibe y mensajes con tope de tres hasta la respuesta. Un bloqueo corta las tres cosas en ambos sentidos.
+- **Evidencias (`0078`):** libro público encadenado, `/verificar`, constancia con QR y sello OpenTimestamps (apagado: `OPENTIMESTAMPS_ENABLED`).
+- **Convocatorias (`0079`):** tablón público, postulaciones y panel.
+- **Me gusta (`0080`):** ahora se guardan; antes vivían en la memoria de la pestaña.
+- **Copia de datos y avisos (`0081`).** `/proteger` reúne los trámites oficiales y genera la hoja de reparto en PDF.
+
+**Orden:** las migraciones `0077`→`0081` van antes que este cliente. El corte sigue siendo el de `docs/corte-produccion-2026-12.md`, ahora hasta `0081`.
+
+**Pendiente del titular:** transferir el proyecto de Vercel, iniciar sesión en Supabase y Cloudflare con la cuenta de Vibe, crear las credenciales de Google y cargar las de la copia final.
+
+**Límites conocidos:** los mensajes se actualizan cada 20 s, sin tiempo real; no hay correos de aviso; el filtro «Siguiendo» actúa sobre lo ya cargado; una convocatoria se reporta como parte del perfil que la publicó.
+
 ## Vibe Matiz en Cloudflare — comprobación del 4 de diciembre de 2026
 
 La aplicación completa está activa en el Worker privado vibe-staging, versión 1b276809-3811-4848-8bed-b861833be475. Cloudflare informó 25 019,44 KiB sin comprimir y arranque de 23 ms. Se verificaron el despliegue al 100 % en staging y la ausencia de acceso público a su subdominio. El paquete incorpora la biblioteca privada y usa enlaces internos al panel. El ensayo local comprobó el documento, su política de acceso, los assets, la caché, el perfil y el estado de salud con dependencias simuladas.
