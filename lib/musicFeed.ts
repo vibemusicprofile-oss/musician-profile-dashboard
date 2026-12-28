@@ -52,7 +52,7 @@ export function validateMp3Url(url: string): boolean {
   }
 }
 
-function mapRowToTrack(row: FeedTrackRow): FeedTrack {
+export function mapRowToTrack(row: FeedTrackRow): FeedTrack {
   // musician_roles (nuevo, text[]) manda; si no existe todavía se cae a la
   // vieja musician_category (string) — parseMusicianRoles traduce ambas.
   const rawRoles = row.profiles?.musician_roles ?? row.profiles?.musician_category;

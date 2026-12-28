@@ -66,6 +66,11 @@ export async function fetchPublicPostPage(limit = 60, cursor?: CursorFeed, signa
     ...(cursor ? { p_despues_fecha: cursor.createdAt, p_despues_id: cursor.id } : {}),
   }).abortSignal(signal ? AbortSignal.any([signal, deadline]) : deadline)
   if (error) throw error
+  return postPage(data, limit)
+}
+
+/** Misma forma de fila para el feed general y el de seguidos (0082). */
+export function postPage(data: unknown, limit: number) {
   // Una identidad inventada en el cliente volvería a separar los comentarios.
   if (!Array.isArray(data) || !data.every(esPublicacion)) {
     throw new Error("Respuesta inválida de las publicaciones")

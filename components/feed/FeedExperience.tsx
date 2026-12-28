@@ -66,6 +66,7 @@ import { useProfileBlocks } from "@/lib/use-profile-blocks"
 import { useDiscoveryPages } from "@/hooks/use-discovery-pages"
 import { useFeedPages } from "@/hooks/use-feed-pages"
 import { useFollowedProfiles } from "@/hooks/use-followed-profiles"
+import { useFollowingFeed } from "@/hooks/use-following-feed"
 import { SITE_NAME } from "@/lib/site"
 
 const EMPTY_PROFILES: DiscoveryProfile[] = []
@@ -227,21 +228,19 @@ export default function FeedExperience({
   const followingOnly = section === "roles" && activeId === FOLLOWING_FILTER_ID
   const feedFilter: FeedFilterId | null = activeId === "todos" || followingOnly ? null : (activeId as FeedFilterId)
 
+  const following = useFollowingFeed(followingOnly)
   const filteredItems = useMemo(() => {
-    // A quién se sigue es una lista propia: se ordena por fecha, no al azar.
-    if (followingOnly) return items.filter(item => follows.ids.has(profileOf(item)))
-      .sort((a, b) => (b.kind === "track" ? b.track : b.post).createdAt.localeCompare((a.kind === "track" ? a.track : a.post).createdAt))
+    if (followingOnly) return following.items.filter(item => !blockedIds.has(profileOf(item)) && follows.ids.has(profileOf(item)))
     if (feedFilter === null) return items
     if (feedFilter === GROUPS_FILTER_ID) return items.filter(itemIsGroup)
     return items.filter((item) => matchesRoleFilter(itemRoles(item), feedFilter))
-  }, [items, feedFilter, followingOnly, follows.ids])
+  }, [items, feedFilter, followingOnly, following.items, follows.ids, blockedIds])
 
   // ── Conteos para las losetas del panel ───────────────────────────────────
   const counts = useMemo(() => {
     const c: Partial<Record<string, number>> = {}
     if (section === "roles") {
       c.todos = items.length
-      c[FOLLOWING_FILTER_ID] = items.filter(item => follows.ids.has(profileOf(item))).length
       for (const { id } of [...ROLE_FAMILIES, ...MUSICIAN_ROLES]) {
         c[id] = items.filter((item) => matchesRoleFilter(itemRoles(item), id)).length
       }
@@ -259,7 +258,7 @@ export default function FeedExperience({
       if (section === "productos") c.tienda = visible.length
     }
     return c
-  }, [section, items, servicesPage.all, productsPage.all, blockedIds, follows.ids])
+  }, [section, items, servicesPage.all, productsPage.all, blockedIds])
 
   const showVerticalFeed = section === "roles"
   const isFiltered = activeId !== "todos" && activeId !== "tienda"
@@ -268,17 +267,25 @@ export default function FeedExperience({
   const discoveryPage = section === "servicios" ? servicesPage : productsPage
 
   const waitingForBlocks = blocksLoading || blocksFailed
-  const feedFooter = !isSampleFeed ? <div className="max-w-sm space-y-4 text-center" aria-busy={feedPage.loading}>
+  const followingFooter = <div className="max-w-sm space-y-4 text-center" aria-busy={following.loading}>
+    <h2 className="text-xl font-semibold">{following.failed ? "No pudimos cargar lo de quienes sigues"
+      : following.loading ? "Buscando lo de quienes sigues…"
+      : following.more ? "Sigue explorando" : filteredItems.length === 0 ? "Aquí verás lo de quienes sigues" : "Estás al día"}</h2>
+    {!following.loading && !following.failed && !following.more && <p className="text-sm text-muted-foreground">{filteredItems.length === 0
+      ? "Sigue a músicos desde el feed o desde su perfil y su música aparecerá aquí." : "Ya viste todo lo que publicaron los músicos que sigues."}</p>}
+    {(following.more || following.failed) && <button type="button" disabled={following.loading} onClick={following.loadMore}
+      className="min-h-11 rounded-xl border px-5 font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary">
+      {following.loading ? "Cargando…" : following.failed ? "Reintentar" : "Cargar más contenido"}
+    </button>}
+    {!following.loading && filteredItems.length === 0 && <Link href="/explorar" className="inline-flex min-h-11 items-center rounded-xl border px-5 font-semibold focus-visible:outline-2 focus-visible:outline-primary">Buscar músicos</Link>}
+  </div>
+  const feedFooter = followingOnly ? followingFooter : !isSampleFeed ? <div className="max-w-sm space-y-4 text-center" aria-busy={feedPage.loading}>
     {/* Sin coincidencias no hubo nada que recorrer: decir "llegaste al final"
         haría pensar que el filtro no funcionó. */}
-    <h2 className="text-xl font-semibold">{filteredItems.length === 0 && followingOnly
-      ? "Aquí verás lo de quienes sigues"
-      : filteredItems.length === 0 && feedFilter !== null
+    <h2 className="text-xl font-semibold">{filteredItems.length === 0 && feedFilter !== null
       ? `Todavía no hay contenido de ${activeLabel ?? "este filtro"}`
       : feedPage.more ? "Sigue explorando" : "Llegaste al final del contenido cargado"}</h2>
-    <p className="text-sm text-muted-foreground">{filteredItems.length === 0 && followingOnly
-      ? "Sigue a músicos desde el feed o su perfil. Si ya lo haces, carga más contenido para encontrar sus publicaciones."
-      : filteredItems.length === 0 && feedFilter !== null && !feedPage.more
+    <p className="text-sm text-muted-foreground">{filteredItems.length === 0 && feedFilter !== null && !feedPage.more
       ? "Busca perfiles en el directorio o vuelve a todo el feed."
       : feedPage.more
       ? "Carga más canciones y publicaciones. Se mantendrá el filtro que elegiste."

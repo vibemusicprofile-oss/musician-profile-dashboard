@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { clienteAdministrativo, clienteAnonimo, crearUsuario, limpiarUsuarios, type UsuarioDePrueba } from "./helpers"
+import { clienteAdministrativo, clienteAnonimo, crearPista, crearUsuario, limpiarUsuarios, type UsuarioDePrueba } from "./helpers"
 
 // 0077: seguir, recomendar, escribir y aceptar términos después del alta.
 // Toda aserción usa el JWT de la persona; service_role sólo prepara datos.
@@ -50,6 +50,20 @@ describe("red profesional", () => {
     expect(lista).toHaveLength(1)
     await beto.supabase.rpc("set_follow", { p_profile_id: ana.profileId, p_follow: false })
     expect(await resumen(beto.supabase, ana.profileId!)).toMatchObject({ followers: 0, viewer_follows: false })
+  })
+
+  it("el feed de seguidos trae sólo a quienes sigo, por páginas y sin suspendidos", async () => {
+    for (const titulo of ["Uno", "Dos", "Tres"]) await crearPista(ana, titulo)
+    await crearPista(caro, "Ajena")
+    const leer = async (args = {}) => (await beto.supabase.rpc("canciones_de_seguidos", args)).data as { id: string; title: string; created_at: string }[]
+    expect(await leer()).toEqual([])
+    await beto.supabase.rpc("set_follow", { p_profile_id: ana.profileId, p_follow: true })
+    const primera = await leer({ p_limite: 2 })
+    const segunda = await leer({ p_limite: 2, p_despues_fecha: primera[1].created_at, p_despues_id: primera[1].id })
+    expect([...primera, ...segunda].map(fila => fila.title)).toEqual(["Tres", "Dos", "Uno"])
+    expect((await beto.supabase.rpc("publicaciones_de_seguidos")).data).toEqual([])
+    expect((await clienteAnonimo().rpc("canciones_de_seguidos")).error).not.toBeNull()
+    await beto.supabase.rpc("set_follow", { p_profile_id: ana.profileId, p_follow: false })
   })
 
   it("nadie se sigue a sí mismo", async () => {
