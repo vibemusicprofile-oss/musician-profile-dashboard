@@ -101,6 +101,8 @@ export const SINGLE_FIXTURE = fila(
 
 export const PRODUCTO_FIXTURE = fila("products", (f) => f.seller_id === PERFIL_FIXTURE.id) as { title: string }
 
+export const PRODUCTO_SIN_SERVICIOS_FIXTURE = fila("products", (f) => f.seller_id === PERFIL_EMBEDS.id) as { title: string }
+
 export const SERVICIO_FIXTURE = fila("services", (f) => f.profile_id === PERFIL_FIXTURE.id) as { title: string }
 
 export const PISTA_FIXTURE = fila("music_feed", (f) => f.profile_id === PERFIL_FIXTURE.id) as { title: string }
@@ -123,6 +125,18 @@ export async function aislarRedExterna(page: Page) {
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
     "base64"
   )
+
+  // Sólo los objetos declarados en datos.json. Esta suite comprueba render/CSP;
+  // la autorización y los bytes reales se verifican en e2e-auth/lectura-medios.
+  const mediosFixture = new Set(
+    [...JSON.stringify(DATOS).matchAll(/https:\/\/ejemplo\.r2\.dev\/([^"\s]+)/g)]
+      .map((match) => `/api/media/${match[1]}`)
+  )
+  await page.route("**/api/media/**", (route) => {
+    const url = new URL(route.request().url())
+    if (!["127.0.0.1", "localhost"].includes(url.hostname) || !mediosFixture.has(url.pathname)) return route.continue()
+    return route.fulfill({ status: 200, contentType: "image/png", body: PIXEL })
+  })
 
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => {
     const tipo = route.request().resourceType()

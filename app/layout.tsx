@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist_Mono, Plus_Jakarta_Sans, Unbounded } from 'next/font/google'
 import './globals.css'
-import { SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { ThemeScript } from '@/components/theme-script'
+import { MotionScript } from '@/components/motion-script'
+import { MotionPreference } from '@/components/motion-preference'
+import { ThemePreferences } from '@/components/theme-preferences'
+import { SessionGuard } from '@/components/session-guard'
 import { LocaleProvider } from '@/components/locale-provider'
 import { ToastProvider } from '@/components/toast-provider'
 import { ConsentimientoCookies } from '@/components/legal/consentimiento-cookies'
+import { RegistroServiceWorker } from '@/components/registro-service-worker'
 import { headers } from 'next/headers'
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' })
@@ -18,12 +23,12 @@ export const metadata: Metadata = {
   // sociales descartan la tarjeta al recibir una ruta relativa.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Vibe — Tu música, tu escenario',
+    default: `${SITE_NAME} — Tu música, tu escenario`,
     // Cada perfil define su propio título completo; esta plantilla cubre el
     // resto de las páginas.
     template: '%s',
   },
-  description: 'Vibe: la plataforma donde músicos de todos los rubros publican su música, su trayectoria, su tienda y sus servicios en un solo perfil.',
+  description: `${SITE_NAME}: la plataforma donde músicos de todos los rubros publican su música, su trayectoria, su tienda y sus servicios en un solo perfil.`,
   icons: {
     icon: [
       {
@@ -63,14 +68,19 @@ export default async function RootLayout({
     >
       <head>
         <ThemeScript nonce={nonce} />
+        <MotionScript nonce={nonce} />
       </head>
       <body className="font-sans antialiased">
+        <ThemePreferences />
+        <MotionPreference />
+        <SessionGuard />
         <LocaleProvider>
           <ToastProvider>{children}</ToastProvider>
         </LocaleProvider>
         {/* La analítica ya no se monta sola: la monta el consentimiento, y
             sólo tras un sí explícito (P-31). Ver components/legal/. */}
         <ConsentimientoCookies />
+        <RegistroServiceWorker />
       </body>
     </html>
   )

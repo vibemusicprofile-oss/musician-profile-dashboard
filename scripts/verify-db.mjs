@@ -13,7 +13,7 @@
 // con un código distinto de 0 para que el CI no lo dé por bueno.
 
 import { spawnSync } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 const cliSupabase = fileURLToPath(new URL("../node_modules/supabase/dist/supabase.js", import.meta.url))
@@ -66,12 +66,25 @@ function correr(args, { ocultarSalida = false, descripcion } = {}) {
   }
 }
 
+const config = readFileSync("supabase/config.toml", "utf8")
+const project = /^project_id\s*=\s*"([^"]+)"/m.exec(config)?.[1]
+const hostedRunner = process.env.GITHUB_ACTIONS === "true" && process.env.RUNNER_ENVIRONMENT === "github-hosted"
+if (!hostedRunner && !/^vibe[_-](?:ensayo|qa|auth_signup)[_-][a-z0-9_-]+$/i.test(project ?? "")) {
+  console.error("La reconstrucción requiere una copia con un project_id desechable. Se protege la base local existente.")
+  process.exit(1)
+}
 comprobarDocker()
 
 // `supabase start` imprime las claves locales aunque termine bien. Se silencia
 // su stdout: no hay razón para copiar credenciales —aunque sean de juguete— a
 // los registros de CI, donde quedan indexadas para siempre.
-correr(["start"], { ocultarSalida: true, descripcion: "Levantando Supabase local" })
+// Para auditar únicamente DDL en una copia aislada no hacen falta API, Auth,
+// Studio ni correo. La reconstrucción y db lint siguen siendo los mismos.
+const soloDb = process.argv.includes("--solo-db")
+const inicio = soloDb ? ["start", "--exclude",
+  "gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
+] : ["start"]
+correr(inicio, { ocultarSalida: true, descripcion: "Levantando Supabase local" })
 
 // La prueba de fuego: tirar la base y reconstruirla solo con las migraciones.
 // Si alguna migración no es idempotente, depende de datos previos, o el
@@ -83,7 +96,7 @@ correr(["db", "reset", "--local", "--no-seed"], {
 // El linter de Supabase detecta lo que las pruebas no ven: políticas de RLS
 // que se anulan entre sí, funciones `security definer` sin `search_path` fijo,
 // tablas expuestas sin RLS. `--fail-on error` lo convierte en un gate.
-correr(["db", "lint", "--local", "--schema", "public", "--level", "warning", "--fail-on", "error"], {
+correr(["db", "lint", "--local", "--schema", "public,private", "--level", "warning", "--fail-on", "error"], {
   descripcion: "Auditando el esquema (db lint)",
 })
 

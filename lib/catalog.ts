@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { mediaUrl } from "@/lib/media-url"
 
 // ─── Catálogo completo de la tienda del músico ────────────────────────────
 // Un producto puede ser CUALQUIER cosa que un músico venda, sea cual sea su
@@ -20,6 +21,7 @@ export type ProductVariantGroup = {
 
 export type CatalogProduct = {
   id: string
+  revision?: string
   name: string
   price: string
   currency: string
@@ -37,6 +39,7 @@ export type CatalogProduct = {
 
 export type CatalogService = {
   id: string
+  revision?: string
   title: string
   price: string
   currency: string
@@ -57,27 +60,56 @@ export type CatalogService = {
   isFeatured: boolean
 }
 
+// Los ids ya guardados no cambian: sólo se agregan rubros. `group` ordena los
+// selectores y el panel del feed; no se guarda en la base.
 export const PRODUCT_CATEGORIES = [
-  { id: "ropa", label: "Ropa y textil" },
-  { id: "musica-fisica", label: "Música física (vinilos, CDs, casetes)" },
-  { id: "accesorios", label: "Accesorios" },
-  { id: "instrumentos", label: "Instrumentos y equipo" },
-  { id: "arte", label: "Arte y coleccionables" },
-  { id: "digital", label: "Productos digitales (samples, partituras, presets)" },
-  { id: "entradas", label: "Entradas y experiencias" },
-  { id: "otro", label: "Otro" },
+  { id: "musica-fisica", group: "Música", label: "Música física (vinilos, CDs, casetes)" },
+  { id: "musica-digital", group: "Música", label: "Música en descarga" },
+  { id: "beats", group: "Para crear", label: "Beats e instrumentales" },
+  { id: "samples", group: "Para crear", label: "Samples, loops y presets" },
+  { id: "partituras", group: "Para crear", label: "Partituras y cifrados" },
+  { id: "cursos", group: "Para crear", label: "Cursos y material de estudio" },
+  { id: "digital", group: "Para crear", label: "Otros productos digitales" },
+  { id: "instrumentos", group: "Equipo", label: "Instrumentos y equipo" },
+  { id: "accesorios", group: "Equipo", label: "Accesorios" },
+  { id: "ropa", group: "Merch y experiencias", label: "Ropa y textil" },
+  { id: "arte", group: "Merch y experiencias", label: "Arte y coleccionables" },
+  { id: "entradas", group: "Merch y experiencias", label: "Entradas y experiencias" },
+  { id: "otro", group: "Más", label: "Otro" },
 ] as const
 
 export const SERVICE_CATEGORIES = [
-  { id: "clases", label: "Clases y mentoría" },
-  { id: "produccion", label: "Producción musical" },
-  { id: "mezcla-master", label: "Mezcla y masterización" },
-  { id: "composicion", label: "Composición y arreglos" },
-  { id: "sesion", label: "Músico de sesión / grabación" },
-  { id: "shows", label: "Shows en vivo y eventos" },
-  { id: "alquiler", label: "Alquiler de equipo o sala" },
-  { id: "otro", label: "Otro" },
+  { id: "clases", group: "Aprender", label: "Clases y mentoría" },
+  { id: "composicion", group: "Crear", label: "Composición y arreglos" },
+  { id: "letras-toplines", group: "Crear", label: "Letras y toplines" },
+  { id: "beats-medida", group: "Crear", label: "Beats a medida" },
+  { id: "produccion", group: "Grabar y producir", label: "Producción musical" },
+  { id: "grabacion", group: "Grabar y producir", label: "Grabación y edición" },
+  { id: "sesion", group: "Grabar y producir", label: "Músico de sesión / grabación" },
+  { id: "mezcla-master", group: "Grabar y producir", label: "Mezcla y masterización" },
+  { id: "audio-medios", group: "Grabar y producir", label: "Audio para video, juegos y pódcast" },
+  { id: "shows", group: "En vivo", label: "Shows en vivo y eventos" },
+  { id: "sonido-vivo", group: "En vivo", label: "Sonido e iluminación en vivo" },
+  { id: "alquiler", group: "En vivo", label: "Alquiler de equipo o sala" },
+  { id: "diseno", group: "Imagen y digital", label: "Portadas e identidad visual" },
+  { id: "foto-video", group: "Imagen y digital", label: "Foto y videoclips" },
+  { id: "motion-3d", group: "Imagen y digital", label: "Motion, 3D y realidad extendida" },
+  { id: "web", group: "Imagen y digital", label: "Web y experiencias interactivas" },
+  { id: "lanzamiento", group: "Carrera", label: "Lanzamiento y promoción" },
+  { id: "gestion", group: "Carrera", label: "Management y booking" },
+  { id: "otro", group: "Más", label: "Otro" },
 ] as const
+
+/** Agrupa las opciones sin cambiar su orden, para `<optgroup>` y títulos. */
+export function groupCategories<T extends { group: string }>(items: readonly T[]): { group: string; items: T[] }[] {
+  const groups: { group: string; items: T[] }[] = []
+  for (const item of items) {
+    const current = groups.find((entry) => entry.group === item.group)
+    if (current) current.items.push(item)
+    else groups.push({ group: item.group, items: [item] })
+  }
+  return groups
+}
 
 export const PRICE_UNITS = [
   { id: "proyecto", label: "por proyecto" },
@@ -104,7 +136,10 @@ export const DURATION_UNITS = [
 // Categorías de servicio que SÍ tienen un entregable con plazo (producción,
 // mezcla, composición...). Solo en estas se muestra el campo "tiempo de
 // entrega"; en clases, shows en vivo o alquiler no tiene sentido.
-export const DELIVERY_CATEGORIES = ["produccion", "mezcla-master", "composicion", "otro"] as const
+export const DELIVERY_CATEGORIES = [
+  "produccion", "mezcla-master", "composicion", "letras-toplines", "beats-medida", "grabacion",
+  "sesion", "audio-medios", "diseno", "foto-video", "motion-3d", "web", "lanzamiento", "otro",
+] as const
 
 export function productCategoryLabel(id: string): string {
   return PRODUCT_CATEGORIES.find((c) => c.id === id)?.label ?? id
@@ -213,13 +248,13 @@ export function newService(): CatalogService {
  */
 export function normalizeDraftProduct(raw: unknown): CatalogProduct {
   const p = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
-  const images = Array.isArray(p.images) ? p.images.map(String).filter(Boolean) : []
+  const images = Array.isArray(p.images) ? p.images.map(String).filter(Boolean).map(mediaUrl) : []
   return {
     id: String(p.id ?? crypto.randomUUID()),
     name: String(p.name ?? ""),
     price: p.price != null ? String(p.price) : "0.00",
     currency: typeof p.currency === "string" && p.currency ? p.currency : "USD",
-    imageUrl: typeof p.imageUrl === "string" ? p.imageUrl : images[0],
+    imageUrl: typeof p.imageUrl === "string" ? mediaUrl(p.imageUrl) : images[0],
     images,
     description: typeof p.description === "string" ? p.description : "",
     category: typeof p.category === "string" && p.category ? p.category : "otro",
@@ -248,7 +283,7 @@ export function normalizeDraftService(raw: unknown): CatalogService {
     deliveryTime: typeof s.deliveryTime === "string" ? s.deliveryTime : "",
     features: normalizeFeatures(s.features),
     bookingUrl: typeof s.bookingUrl === "string" ? s.bookingUrl : "",
-    imageUrl: typeof s.imageUrl === "string" ? s.imageUrl : "",
+    imageUrl: typeof s.imageUrl === "string" ? mediaUrl(s.imageUrl) : "",
     isActive: s.isActive === undefined || s.isActive === null ? true : Boolean(s.isActive),
     isFeatured: Boolean(s.isFeatured),
   }
@@ -256,14 +291,23 @@ export function normalizeDraftService(raw: unknown): CatalogService {
 
 type Row = Record<string, unknown>
 
+/** Missing versions must never turn a guarded write into an unconditional one. */
+export function requireCatalogRevision(item: { revision?: string }): string {
+  if (!item.revision || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.revision)) {
+    throw new Error("Recarga el catálogo antes de modificarlo.")
+  }
+  return item.revision
+}
+
 // `rowToProduct`/`rowToService` se exportan para que el perfil público mapee
 // las filas que ya vienen resueltas del servidor (F10) con EXACTAMENTE la
 // misma función que usaba al pedirlas desde el navegador. Dos mapeos distintos
 // para la misma fila es la forma más silenciosa de cambiar la UX sin querer.
 export function rowToProduct(p: Row): CatalogProduct {
-  const images = Array.isArray(p.images_urls) ? (p.images_urls as unknown[]).map(String).filter(Boolean) : []
+  const images = Array.isArray(p.images_urls) ? (p.images_urls as unknown[]).map(String).filter(Boolean).map(mediaUrl) : []
   return {
     id: String(p.id),
+    revision: typeof p.revision === "string" ? p.revision : undefined,
     name: String(p.title ?? ""),
     price: p.price != null ? String(p.price) : "",
     currency: typeof p.currency === "string" && p.currency ? p.currency : "USD",
@@ -283,6 +327,7 @@ export function rowToProduct(p: Row): CatalogProduct {
 export function rowToService(s: Row): CatalogService {
   return {
     id: String(s.id),
+    revision: typeof s.revision === "string" ? s.revision : undefined,
     title: String(s.title ?? ""),
     price: s.price != null ? String(s.price) : "",
     currency: typeof s.currency === "string" && s.currency ? s.currency : "USD",
@@ -295,31 +340,40 @@ export function rowToService(s: Row): CatalogService {
     deliveryTime: typeof s.delivery_time === "string" ? s.delivery_time : "",
     features: normalizeFeatures(s.features),
     bookingUrl: typeof s.booking_url === "string" ? s.booking_url : "",
-    imageUrl: typeof s.image_url === "string" ? s.image_url : "",
+    imageUrl: typeof s.image_url === "string" ? mediaUrl(s.image_url) : "",
     isActive: s.is_active === undefined || s.is_active === null ? true : Boolean(s.is_active),
     isFeatured: Boolean(s.is_featured),
   }
 }
 
-export async function fetchCatalog(profileId: string) {
+export async function fetchCatalog(profileId: string, accessToken?: string, signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(15_000)
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout
   // select("*"): las columnas nuevas pueden no existir todavía (migración
   // pendiente) — pidiendo todo, lo que falte simplemente llega undefined y
   // el mapeo aplica valores por defecto.
-  const [{ data: productRows, error: productsError }, { data: serviceRows, error: servicesError }] = await Promise.all([
-    supabase
+  const productsQuery = supabase
       .from("products")
       .select("*")
       .eq("seller_id", profileId)
-      .order("position_index", { ascending: true }),
-    supabase
+      .order("position_index", { ascending: true })
+  const servicesQuery = supabase
       .from("services")
       .select("*")
       .eq("profile_id", profileId)
-      .order("position_index", { ascending: true }),
+      .order("position_index", { ascending: true })
+  if (accessToken) {
+    productsQuery.setHeader("Authorization", `Bearer ${accessToken}`)
+    servicesQuery.setHeader("Authorization", `Bearer ${accessToken}`)
+  }
+  productsQuery.abortSignal(requestSignal)
+  servicesQuery.abortSignal(requestSignal)
+  const [{ data: productRows, error: productsError }, { data: serviceRows, error: servicesError }] = await Promise.all([
+    productsQuery,
+    servicesQuery,
   ])
 
-  if (productsError) throw productsError
-  if (servicesError) throw servicesError
+  if (productsError || servicesError) throw new Error("No se pudo cargar el catálogo.")
 
   const products: CatalogProduct[] = (productRows ?? []).map(rowToProduct)
   const services: CatalogService[] = (serviceRows ?? []).map(rowToService)
@@ -337,7 +391,7 @@ function productImages(p: CatalogProduct): string[] {
   return images.filter(Boolean)
 }
 
-function productFullPayload(p: CatalogProduct, profileId: string, i: number) {
+export function productFullPayload(p: CatalogProduct, profileId: string, i: number) {
   const images = productImages(p)
   return {
     seller_id: profileId,
@@ -358,7 +412,7 @@ function productFullPayload(p: CatalogProduct, profileId: string, i: number) {
   }
 }
 
-function serviceFullPayload(s: CatalogService, profileId: string, i: number) {
+export function serviceFullPayload(s: CatalogService, profileId: string, i: number) {
   return {
     profile_id: profileId,
     title: s.title,

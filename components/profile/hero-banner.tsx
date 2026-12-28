@@ -34,6 +34,7 @@ export function HeroBanner({ block }: { block: HeroBlock }) {
           alt=""
           fill
           priority
+          unoptimized
           className="object-cover"
         />
         <div className="absolute inset-0 bg-linear-to-t from-background from-35% via-background/75 to-transparent" />
@@ -48,6 +49,7 @@ export function HeroBanner({ block }: { block: HeroBlock }) {
               alt={`${block.name} portrait`}
               fill
               priority
+              unoptimized
               className="object-cover"
             />
           </div>

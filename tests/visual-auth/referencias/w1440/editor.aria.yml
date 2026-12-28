@@ -1,31 +1,62 @@
+- button "Pausar animaciones": Pausar
 - banner:
   - link "Ir al feed principal":
     - /url: /
-    - img
   - text: Editor (3 bloques)
   - link "Volver al feed":
     - /url: /
   - link "Panel Admin":
     - /url: /perfil/dashboard
   - button "Vista previa"
+  - button "Descargar borrador"
   - link "Ver mi perfil":
     - /url: /instantanea_editor
   - button "Publicar"
+  - status: Contenido cargado. Tus próximos cambios se guardarán como borrador.
 - complementary:
   - heading "Bloques" [level=2]
   - paragraph: Perfil
-  - button "Agregar bloque Banner Principal" [disabled]
-  - button "Agregar bloque Trayectoria"
-  - button "Agregar bloque Publicaciones"
+  - button "Agregar bloque Banner Principal" [disabled]: Banner Principal
+  - button "Agregar bloque Trayectoria": Trayectoria
+  - button "Agregar bloque Publicaciones": Publicaciones
   - paragraph: Música
-  - button "Agregar bloque Lanzamiento Actual"
-  - button "Agregar bloque Lista de Canciones"
-  - button "Agregar bloque Créditos y Colaboraciones"
+  - button "Agregar bloque Lanzamiento Actual": Lanzamiento Actual
+  - button "Agregar bloque Lista de Canciones": Lista de Canciones
+  - button "Agregar bloque Créditos y Colaboraciones": Créditos y Colaboraciones
   - paragraph: Comercio
-  - button "Agregar bloque Meta de Producción"
-  - button "Agregar bloque Tienda de Merch"
-  - button "Agregar bloque Servicios"
+  - button "Agregar bloque Meta de Producción": Meta de Producción
+  - button "Agregar bloque Tienda de Merch": Tienda de Merch
+  - button "Agregar bloque Servicios": Servicios
 - main:
+  - region "Prepara tu primera publicación":
+    - heading "Prepara tu primera publicación" [level=2]
+    - status: 0 de 4 pasos
+    - button "Ocultar guía"
+    - group "Empieza con una plantilla. Podrás cambiar todo después.":
+      - heading "Empieza con una plantilla. Podrás cambiar todo después." [level=3]
+      - list:
+        - listitem:
+          - button "Solista o banda Tu lanzamiento, tu discografía y tu trayectoria."
+        - listitem:
+          - button "Productor Tus créditos, tu trabajo y tus servicios."
+        - listitem:
+          - button "Profesor Tus clases, tu experiencia y tus videos."
+    - list:
+      - listitem:
+        - paragraph: "Completa tu identidad : pendiente"
+        - paragraph: Nombre y foto de perfil.
+        - button "Ir a tu identidad"
+      - listitem:
+        - paragraph: "Sube una muestra : pendiente"
+        - paragraph: Una canción, una foto o un video de tu trabajo.
+        - button "Ir a tu muestra"
+      - listitem:
+        - paragraph: "Elige cómo contactarte : pendiente"
+        - paragraph: WhatsApp, Telegram o correo.
+        - button "Ir a tu contacto"
+      - listitem:
+        - paragraph: "Publica tu perfil : pendiente"
+        - paragraph: Tu borrador se guarda solo. Tu página cambia únicamente al publicar.
   - text: Banner Principal
   - button "Editar bloque"
   - button "Vaciar contenido del banner principal"
@@ -42,41 +73,18 @@
   - button "Editar bloque"
   - button "Eliminar bloque"
   - text: Discografía
+  - button "Pausar movimiento automático"
   - button "Digital Ethereal Ejemplo Digital Ethereal":
     - img "Digital Ethereal"
-    - text: ""
+    - text: Ejemplo
     - paragraph: Digital Ethereal
   - button "Analog Sessions Ejemplo Analog Sessions":
     - img "Analog Sessions"
-    - text: ""
+    - text: Ejemplo
     - paragraph: Analog Sessions
   - button "Midnight Frequencies Ejemplo Midnight Frequencies":
     - img "Midnight Frequencies"
-    - text: ""
-    - paragraph: Midnight Frequencies
-  - button "Digital Ethereal Ejemplo Digital Ethereal":
-    - img "Digital Ethereal"
-    - text: ""
-    - paragraph: Digital Ethereal
-  - button "Analog Sessions Ejemplo Analog Sessions":
-    - img "Analog Sessions"
-    - text: ""
-    - paragraph: Analog Sessions
-  - button "Midnight Frequencies Ejemplo Midnight Frequencies":
-    - img "Midnight Frequencies"
-    - text: ""
-    - paragraph: Midnight Frequencies
-  - button "Digital Ethereal Ejemplo Digital Ethereal":
-    - img "Digital Ethereal"
-    - text: ""
-    - paragraph: Digital Ethereal
-  - button "Analog Sessions Ejemplo Analog Sessions":
-    - img "Analog Sessions"
-    - text: ""
-    - paragraph: Analog Sessions
-  - button "Midnight Frequencies Ejemplo Midnight Frequencies":
-    - img "Midnight Frequencies"
-    - text: ""
+    - text: Ejemplo
     - paragraph: Midnight Frequencies
   - text: Soltar aquí
 - complementary:
@@ -92,18 +100,39 @@
   - text: Foto de perfil
   - button "Cambiar imagen":
     - img "Vista previa"
-  - button "Acomodar imagen"
+  - button "Acomodar imagen": Acomodar
   - text: Banner de fondo
   - button "Subir banner"
+  - group: Crear un banner con IA
   - text: ¿Qué eres?
-  - button "Autor"
-  - button "Compositor"
-  - button "Arreglista"
-  - button "Director"
-  - button "Productor"
-  - button "Mezcla"
-  - button "Master"
-  - button "Músico"
+  - group "Creación":
+    - button "Autor"
+    - button "Compositor"
+    - button "Arreglista"
+    - button "Topliner"
+  - group "Interpretación":
+    - button "Músico"
+    - button "Cantante"
+    - button "Instrumentista"
+    - button "DJ"
+  - group "Producción y sonido":
+    - button "Productor"
+    - button "Beatmaker"
+    - button "Grabación"
+    - button "Mezcla"
+    - button "Master"
+    - button "Sonido en vivo"
+  - group "Dirección y gestión":
+    - button "Director"
+    - button "Docente"
+    - button "Mánager"
+    - button "Booking"
+  - group "Visual y digital":
+    - button "Diseño gráfico"
+    - button "Foto y video"
+    - button "Motion design"
+    - button "3D, AR y VR"
+    - button "Web y código creativo"
   - text: Ubicación
   - combobox "País":
     - option "País" [selected]

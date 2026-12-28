@@ -375,7 +375,8 @@ function GalleryFields({
       <SectionHeader title="Galería (fotos de prensa/shows)" onAdd={addImage} />
       <p className="text-[11px] leading-snug text-muted-foreground">
         Las dos primeras fotos van al bento principal. Marca “Sin fondo” en fotos PNG con
-        transparencia para que floten en 3D con sombra propia.
+        transparencia para que floten en 3D con sombra propia. Autoriza la descarga para prensa
+        sólo en fotos cuyos derechos puedes compartir.
       </p>
 
       {gallery.map((item, index) => (
@@ -390,7 +391,7 @@ function GalleryFields({
             </div>
             <RemoveButton onClick={() => removeImage(index)} title="Eliminar foto" />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-foreground">
               <input
                 type="checkbox"
@@ -399,6 +400,15 @@ function GalleryFields({
                 className="size-3.5 accent-[var(--primary)]"
               />
               Sin fondo (flota en 3D)
+            </label>
+            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-foreground">
+              <input
+                type="checkbox"
+                checked={Boolean(item.pressDownload)}
+                onChange={(e) => set(index, { pressDownload: e.target.checked })}
+                className="size-3.5 accent-[var(--primary)]"
+              />
+              Permitir descarga para prensa
             </label>
             <TextInput
               value={item.caption || ""}

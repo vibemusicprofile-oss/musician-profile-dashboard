@@ -1,0 +1,15 @@
+diff --git a/dist/build/copyTracedFiles.js b/dist/build/copyTracedFiles.js
+index 9090f0ffc9c7346950fbf6e0bcabb10944f7ba8f..90bb7fc0f258e02e02cde8486da937820daaf2de 100644
+--- a/dist/build/copyTracedFiles.js
++++ b/dist/build/copyTracedFiles.js
+@@ -234,7 +234,9 @@ File ${serverPath} does not exist
+         }
+         if (symlink) {
+             try {
+-                symlinkSync(symlink, to);
++                // On Windows the target may not have been copied yet. Preserve the source link type.
++                const type = process.platform === "win32" && statSync(from).isDirectory() ? "dir" : undefined;
++                symlinkSync(symlink, to, type);
+             }
+             catch (e) {
+                 if (e.code !== "EEXIST") {

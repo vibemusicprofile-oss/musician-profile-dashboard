@@ -29,7 +29,7 @@ describe("mapearFilasRpc — descubrimiento agregado en la base", () => {
     })
   })
 
-  it("ordena por conteo, de mayor a menor", () => {
+  it("respeta el orden de la base: tener más ofertas no adelanta a nadie", () => {
     const out = mapearFilasRpc(
       [
         { username: "sol", total: 1, categorias: [] },
@@ -37,7 +37,7 @@ describe("mapearFilasRpc — descubrimiento agregado en la base", () => {
       ],
       "prod"
     )
-    expect(out.map((p) => p.slug)).toEqual(["luna", "sol"])
+    expect(out.map((p) => p.slug)).toEqual(["sol", "luna"])
   })
 
   it("descarta filas sin username y tolera categorías nulas", () => {

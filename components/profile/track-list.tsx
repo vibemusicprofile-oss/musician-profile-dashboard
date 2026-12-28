@@ -56,6 +56,7 @@ export function TrackList({ block }: { block: TracksBlock }) {
                     src={track.artwork || "/placeholder.svg"}
                     alt=""
                     fill
+                    unoptimized
                     className="object-cover"
                   />
                   <span

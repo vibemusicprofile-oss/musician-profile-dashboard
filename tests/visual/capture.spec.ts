@@ -35,6 +35,9 @@ const PAGINAS: { ruta: string; nombre: string }[] = [
   { ruta: "/", nombre: "feed" },
   { ruta: `/${PERFIL_FIXTURE.username}`, nombre: "perfil-publico" },
   { ruta: `/${PERFIL_FIXTURE.username}/tienda`, nombre: "tienda" },
+  { ruta: "/explorar", nombre: "explorar" },
+  { ruta: `/${PERFIL_FIXTURE.username}/prensa`, nombre: "prensa" },
+  { ruta: `/${PERFIL_FIXTURE.username}/lanzamiento/grabacion-de-prueba`, nombre: "lanzamiento" },
 ]
 
 /**
@@ -65,18 +68,22 @@ for (const { ruta, nombre } of PAGINAS) {
 
   test(`${nombre} — captura de píxeles (referencia por plataforma)`, async ({ page }, testInfo) => {
     const referencia = rutaDeReferencia(testInfo.project.name, nombre)
-    test.skip(
-      !existsSync(referencia),
-      `Sin referencia aprobada para ${process.platform}. Generala con: pnpm test:visual:update`
-    )
+    if (process.env.VIBE_VISUAL_CANDIDATAS !== "1") {
+      test.skip(
+        !existsSync(referencia),
+        `Sin referencia aprobada para ${process.platform}. Genera candidatas explícitamente con: pnpm test:visual:update`
+      )
+    }
 
     await page.goto(ruta)
     await page.waitForLoadState("networkidle")
 
     // Sin animaciones ni transiciones, y con las imágenes ya resueltas: son
-    // las dos fuentes de falsos positivos en una captura.
+    // las dos fuentes de falsos positivos en una captura. El indicador de
+    // `next dev` (<nextjs-portal>) no es parte de Vibe y aparece según lo que
+    // tarde en compilar cada ruta: se oculta para que la referencia sea estable.
     await page.addStyleTag({
-      content: `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }`,
+      content: `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } nextjs-portal { display: none !important; }`,
     })
     await page.evaluate(async () => {
       await Promise.all(

@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url"
 
 export default defineConfig({
   resolve: {
+    // En Windows ambos imports deben resolver por el mismo enlace de pnpm para aplicar los mocks.
+    preserveSymlinks: process.platform === "win32",
     alias: {
       // Mismo alias que tsconfig.json, para que las pruebas resuelvan los
       // imports "@/lib/..." igual que la app.

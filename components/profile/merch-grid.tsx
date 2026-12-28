@@ -35,6 +35,7 @@ function ProductCard({
           src={product.image || "/placeholder.svg"}
           alt={product.name}
           fill
+          unoptimized
           className={cn(
             "object-cover transition-transform duration-500 group-hover:scale-105",
             product.soldOut && "opacity-60",

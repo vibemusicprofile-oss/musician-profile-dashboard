@@ -1,0 +1,53 @@
+name: Compilar Worker de producción
+
+# Construye el Worker con la configuración PÚBLICA de producción y lo deja como
+# artefacto. No despliega ni tiene credenciales: `cf:build` no corre en Windows, y
+# publicar sigue siendo un paso deliberado desde la cuenta de Vibe (docs/cloudflare.md).
+#
+# Todo lo de `env` viaja al navegador de cualquier visitante; no hay secretos.
+on:
+  push:
+    branches: ["despliegue/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Construir y empaquetar
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://yiexwdqgaqoqlfqihsfr.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_IqgAhXmTMix-NWtnws7sRg_bcE4f2Fm
+          NEXT_PUBLIC_R2_PUBLIC_URL: https://pub-1551e36109084fa092cf2887716c56c7.r2.dev
+          NEXT_PUBLIC_SITE_URL: https://vibe.vibemusicprofile.workers.dev
+          NEXT_PUBLIC_AUTH_PROVIDERS: google
+          NEXT_PUBLIC_AUTH_EMAIL_CODE: "true"
+          R2_ENDPOINT: https://5b647e532f3d4996206529d5595295f3.r2.cloudflarestorage.com
+          R2_BUCKET_NAME: vibe-artist-media
+          APP_VERSION: ${{ github.sha }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          pnpm cf:build
+          pnpm exec wrangler deploy --dry-run --outdir paquete
+          mkdir -p salida && cp -r paquete salida/worker && cp -r .open-next/assets salida/assets && cp -r .open-next/cache salida/cache
+          echo "${{ github.sha }}" > salida/version.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: worker-produccion
+          path: salida
+          include-hidden-files: true
+          retention-days: 5

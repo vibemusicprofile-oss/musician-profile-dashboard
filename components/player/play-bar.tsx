@@ -132,6 +132,7 @@ export function PlayBar() {
               alt=""
               width={48}
               height={48}
+              unoptimized
               className="size-11 shrink-0 rounded-md object-cover sm:size-12"
             />
             <div className="min-w-0">

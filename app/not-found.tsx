@@ -1,8 +1,9 @@
+import { SITE_NAME } from "@/lib/site"
 import Link from "next/link"
 import { LogoMark } from "@/components/logo"
 
 export const metadata = {
-  title: "Página no encontrada — Vibe",
+  title: `Página no encontrada — ${SITE_NAME}`,
   robots: { index: false, follow: false },
 }
 

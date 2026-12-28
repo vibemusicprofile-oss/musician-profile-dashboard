@@ -5,6 +5,8 @@ import { Disc3, Pause, Play } from "lucide-react";
 import type { SingleData } from "@/lib/blocks";
 import * as audioEngine from "@/lib/audio-engine";
 import { useLocale } from "@/components/locale-provider";
+import { AudioPlaybackError } from "@/components/audio-playback-error";
+import { SITE_NAME } from "@/lib/site"
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -13,7 +15,7 @@ function formatTime(seconds: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function FeaturedSingleBlock({ data }: { data: SingleData }) {
+export function FeaturedSingleBlock({ data, artistName }: { data: SingleData; artistName?: string }) {
   const { t } = useLocale();
   const url = data.audioUrl ?? null;
 
@@ -34,7 +36,9 @@ export function FeaturedSingleBlock({ data }: { data: SingleData }) {
   const duration = isCurrent ? engine.duration : 0;
 
   const togglePlay = () => {
-    if (url) audioEngine.toggle(url);
+    if (url) audioEngine.toggle(url, {
+      metadata: { title: data.title || artistName || SITE_NAME, artist: artistName, artwork: data.cover || undefined },
+    });
   };
 
   const seek = (value: number) => {
@@ -192,6 +196,7 @@ export function FeaturedSingleBlock({ data }: { data: SingleData }) {
           barra más grandes para poder buscar cómodamente dentro de la pista.
           Arrancan ocultos y solo se muestran al tocar el disco (ver expanded). */}
       <div className={`sm:hidden ${expanded ? "block" : "hidden"}`}>{controls(true)}</div>
+      {isCurrent && engine.error && <AudioPlaybackError onRetry={togglePlay} />}
     </div>
   );
 }

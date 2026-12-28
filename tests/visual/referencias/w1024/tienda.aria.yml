@@ -7,9 +7,11 @@
   - heading "Productos" [level=2]
   - text: 1 producto ¡Últimas 5! Ropa y textil
   - paragraph: Polera de Prueba
-  - paragraph: Producto ficticio del artista de prueba.
+  - group: "Detalles del producto : Polera de Prueba"
   - paragraph: /PEN \d+\.\d+/
-  - text: Consultar
+  - link "Ver el perfil para consultar por Polera de Prueba":
+    - /url: /artista_prueba
+    - text: Ver perfil
   - paragraph: Trabaja conmigo
   - heading "Servicios" [level=2]
   - text: 1 servicio Clases y mentoría
@@ -17,3 +19,15 @@
   - paragraph: Servicio ficticio del artista de prueba.
   - text: /Online \d+ minutos/
   - paragraph: /PEN \d+\.00por hora/
+  - link "Ver el perfil para consultar por Clase de Prueba":
+    - /url: /artista_prueba
+    - text: Ver perfil
+- alert
+- region "Consentimiento de analítica":
+  - paragraph:
+    - text: Usamos métricas de uso anónimas y agregadas para saber qué partes de Vibe se usan. No hay publicidad ni rastreo entre sitios. Puedes decir que no y la plataforma funciona igual.
+    - link "Leer la política de cookies":
+      - /url: /legal/cookies
+    - text: .
+  - button "Solo lo necesario"
+  - button "Aceptar métricas"

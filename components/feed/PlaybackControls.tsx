@@ -3,6 +3,7 @@
 
 import { Heart, MessageCircle, Pause, Play } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { LikeCount } from "./LikeCount";
 
 // Like y comentarios viven a los costados del botón de reproducir (debajo
 // del disco). El compartir ya no va acá — vive una sola vez, debajo de la
@@ -14,6 +15,7 @@ interface PlaybackControlsProps {
   onTogglePlay: () => void;
   onSeek: (time: number) => void;
   isLiked: boolean;
+  likeCount: number;
   onToggleLike: () => void;
   onOpenComments?: () => void;
 }
@@ -60,6 +62,7 @@ export default function PlaybackControls({
   onTogglePlay,
   onSeek,
   isLiked,
+  likeCount,
   onToggleLike,
   onOpenComments,
 }: PlaybackControlsProps) {
@@ -83,6 +86,7 @@ export default function PlaybackControls({
       </div>
 
       <div className="mt-4 flex items-center justify-center gap-5">
+        <div className="relative">
         <SideButton
           label={isLiked ? t("feed_like_aria_remove") : t("feed_like_aria_add")}
           onClick={onToggleLike}
@@ -90,6 +94,8 @@ export default function PlaybackControls({
         >
           <Heart className={`size-5 ${isLiked ? "fill-primary text-primary" : ""}`} />
         </SideButton>
+        <LikeCount total={likeCount} className="absolute left-1/2 top-full mt-1 -translate-x-1/2" />
+        </div>
 
         <button
           type="button"

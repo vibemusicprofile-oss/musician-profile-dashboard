@@ -1,10 +1,20 @@
 import { jsPDF } from "jspdf"
+import QRCode from "qrcode"
+import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { verificationPath } from "@/lib/evidence"
 
 export type CertificatePdfInput = {
   artistName: string
   songTitle: string
   fileHash: string
   registeredAt: string // ISO timestamp real, tal como quedó en Supabase
+  /** Entrada del libro público de evidencias (0078), si existe. */
+  evidence?: { seq: number; entryHash: string } | null
+}
+
+/** Enlace absoluto de verificación pública; sólo lleva la huella. */
+export function certificateVerificationUrl(fileHash: string, origin: string = SITE_URL): string {
+  return `${origin}${verificationPath(fileHash)}`
 }
 
 function formatTimestamp(iso: string): string {
@@ -17,6 +27,7 @@ function formatTimestamp(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
     timeZoneName: "short",
+    timeZone: "America/Lima",
   })
 }
 
@@ -32,13 +43,15 @@ function slugify(text: string): string {
 }
 
 /**
- * Genera un "Certificado de Posesión de Obra Musical": un timestamp de la
- * huella SHA-256 del archivo, con la fecha real en que quedó registrado en
- * Supabase. Es evidencia de que el artista tenía este archivo exacto en su
- * poder en esa fecha — no un registro oficial de derechos de autor (eso
- * sigue siendo INDECOPI en Perú), y el PDF lo deja explícito.
+ * Constancia del registro interno de una huella declarada por el cliente.
+ * La fecha es la de inserción en la base; no acredita identidad, posesión,
+ * autoría ni un sellado de tiempo independiente.
  */
-export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
+export async function generateAuthorshipCertificatePdf(input: CertificatePdfInput): Promise<void> {
+  const verifyUrl = certificateVerificationUrl(input.fileHash)
+  const qrDataUrl = input.evidence
+    ? await QRCode.toDataURL(verifyUrl, { errorCorrectionLevel: "M", margin: 1, width: 320 })
+    : null
   const doc = new jsPDF({ unit: "mm", format: "a4" })
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
@@ -56,12 +69,12 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
   doc.setTextColor(24, 24, 27)
   doc.setFont("helvetica", "bold")
   doc.setFontSize(11)
-  doc.text("CERTIFICADO DE POSESIÓN DE OBRA MUSICAL", pageWidth / 2, y, { align: "center" })
+  doc.text("CONSTANCIA DE REGISTRO DE HUELLA DIGITAL", pageWidth / 2, y, { align: "center" })
   y += 6
   doc.setFont("helvetica", "normal")
   doc.setFontSize(9)
   doc.setTextColor(120, 120, 120)
-  doc.text("Prueba de autoría por marcado de tiempo (timestamping) — huella digital SHA-256", pageWidth / 2, y, {
+  doc.text(`Registro interno de ${SITE_NAME} — huella SHA-256 declarada por el usuario`, pageWidth / 2, y, {
     align: "center",
   })
 
@@ -74,7 +87,7 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
   doc.setTextColor(30, 30, 30)
   doc.setFont("helvetica", "normal")
   doc.setFontSize(11)
-  doc.text("Se deja constancia de que la obra musical titulada", pageWidth / 2, y, { align: "center" })
+  doc.text("Se registró una huella digital asociada al título declarado", pageWidth / 2, y, { align: "center" })
 
   y += 12
   doc.setFont("helvetica", "bold")
@@ -85,7 +98,7 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
 
   doc.setFont("helvetica", "normal")
   doc.setFontSize(11)
-  doc.text("se encontraba en posesión de", pageWidth / 2, y, { align: "center" })
+  doc.text("con el siguiente nombre de artista indicado en el perfil", pageWidth / 2, y, { align: "center" })
   y += 10
   doc.setFont("helvetica", "bold")
   doc.setFontSize(15)
@@ -94,7 +107,7 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
 
   doc.setFont("helvetica", "normal")
   doc.setFontSize(11)
-  doc.text("desde el momento de su registro, el", pageWidth / 2, y, { align: "center" })
+  doc.text("Fecha del registro interno (hora de Perú)", pageWidth / 2, y, { align: "center" })
   y += 8
   doc.setFont("helvetica", "bold")
   doc.setFontSize(12)
@@ -114,12 +127,40 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
   const hashLines = doc.splitTextToSize(input.fileHash, boxWidth - 10) as string[]
   doc.text(hashLines, boxX + 5, y + 13)
 
-  y += 22 + 16
+  y += 22 + 8
+  if (input.evidence && qrDataUrl) {
+    const qrSize = 30
+    const textWidth = boxWidth - qrSize - 14
+    doc.setDrawColor(200, 200, 200)
+    doc.setFillColor(248, 248, 246)
+    doc.roundedRect(boxX, y, boxWidth, qrSize + 6, 2, 2, "FD")
+    doc.addImage(qrDataUrl, "PNG", boxX + boxWidth - qrSize - 3, y + 3, qrSize, qrSize)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(9)
+    doc.setTextColor(40, 40, 40)
+    doc.text(`Libro público de evidencias — entrada N.º ${input.evidence.seq}`, boxX + 5, y + 7)
+    doc.setFont("courier", "normal")
+    doc.setFontSize(7.5)
+    doc.setTextColor(60, 60, 60)
+    doc.text("Huella de la entrada (SHA-256 de su forma canónica):", boxX + 5, y + 12)
+    doc.setFont("courier", "bold")
+    doc.text(doc.splitTextToSize(input.evidence.entryHash, textWidth) as string[], boxX + 5, y + 16)
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(7.5)
+    doc.text("Verifícala con el código QR o en:", boxX + 5, y + 26)
+    doc.setTextColor(30, 80, 160)
+    const linkLines = doc.splitTextToSize(verifyUrl, textWidth) as string[]
+    doc.text(linkLines, boxX + 5, y + 30)
+    doc.link(boxX + 5, y + 27, textWidth, linkLines.length * 3.5, { url: verifyUrl })
+    y += qrSize + 6 + 10
+  } else {
+    y += 8
+  }
   doc.setFont("helvetica", "normal")
   doc.setFontSize(8)
   doc.setTextColor(130, 130, 130)
   const disclaimer = doc.splitTextToSize(
-    "Este documento certifica que el archivo con la huella digital indicada fue registrado en la fecha señalada mediante esta plataforma. Constituye evidencia de posesión previa (timestamping), pero no reemplaza el registro oficial de derechos de autor ante INDECOPI ni sustituye asesoría legal profesional.",
+    `Esta constancia reproduce una huella declarada y su fecha de registro en ${SITE_NAME}. No acredita identidad, autoría, titularidad, posesión del archivo ni fecha de creación. El libro público encadenado permite detectar alteraciones posteriores, pero por sí solo no es un sellado de tiempo de un tercero ni un registro ante INDECOPI, y no lo reemplaza. El nombre y el título son datos declarados; ${SITE_NAME} no verifica los derechos sobre la obra. Su alcance probatorio requiere evaluación profesional.`,
     pageWidth - margin * 2 - 20
   ) as string[]
   doc.text(disclaimer, pageWidth / 2, y, { align: "center" })
@@ -130,5 +171,5 @@ export function generateAuthorshipCertificatePdf(input: CertificatePdfInput) {
     align: "center",
   })
 
-  doc.save(`certificado-autoria-${slugify(input.songTitle)}.pdf`)
+  doc.save(`constancia-huella-${slugify(input.songTitle)}.pdf`)
 }
