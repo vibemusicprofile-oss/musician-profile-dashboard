@@ -8,12 +8,15 @@ Nada se aplicó en producción ni en staging: producción sigue en `0017` y su d
 - **Evidencias (`0078`):** libro público encadenado, `/verificar`, constancia con QR y sello OpenTimestamps (apagado: `OPENTIMESTAMPS_ENABLED`).
 - **Convocatorias (`0079`):** tablón público, postulaciones y panel.
 - **Me gusta (`0080`):** ahora se guardan; antes vivían en la memoria de la pestaña.
+- **Canciones al feed (`0083`):** lo publicado en el perfil se refleja solo; republicar conserva comentarios y me gusta.
 - **Feed «Siguiendo» (`0082`)** desde la base, por páginas.
 - **Copia de datos y avisos (`0081`).** `/proteger` reúne los trámites oficiales y genera la hoja de reparto en PDF.
 
-**Orden:** las migraciones `0077`→`0082` van antes que este cliente. El corte sigue siendo el de `docs/corte-produccion-2026-12.md`, ahora hasta `0082`.
+**Orden:** las migraciones `0077`→`0083` van antes que este cliente. El corte sigue siendo el de `docs/corte-produccion-2026-12.md`, ahora hasta `0083`.
 
 **Pendiente del titular:** transferir el proyecto de Vercel, iniciar sesión en Supabase y Cloudflare con la cuenta de Vibe, crear las credenciales de Google y cargar las de la copia final.
+
+**Contenido real (consulta de sólo lectura del 28-dic, sin abrir datos personales):** el Supabase de Vibe tiene 2 perfiles con 19 pistas en sus bloques, 0 filas en `music_feed`, porque subir música al perfil nunca la llevaba al feed. `0083` lo corrige y carga lo ya publicado y una biblioteca de 25 audios (19 distintos) y 38 imágenes en Storage que ningún perfil enlaza por nombre. Tras el corte, comprobar que esas pistas aparecen en el feed y suenan.
 
 **Límites conocidos:** los mensajes se actualizan cada 20 s, sin tiempo real; no hay correos de aviso; una convocatoria se reporta como parte del perfil que la publicó.
 
