@@ -4,10 +4,17 @@ import { useRouter } from "next/navigation"
 import { authedFetch } from "@/lib/authed-fetch"
 import { Button } from "@/components/ui/button"
 
-export type ReportRow = { username?: string | null; can_suspend?: boolean; can_restore?: boolean; id: string; reported_profile_id: string; target_type: string; target_id: string | null; reason: string; details: string; reporter_email: string | null; copyright_sworn_statement: boolean; status: string; moderation_version: number }
+export type ReportEvidence = { body: string | null; content_at: string | null; call_status: string | null; can_close: boolean }
+export type ReportRow = { evidence?: ReportEvidence | null; username?: string | null; can_suspend?: boolean; can_restore?: boolean; id: string; reported_profile_id: string; target_type: string; target_id: string | null; reason: string; details: string; reporter_email: string | null; copyright_sworn_statement: boolean; status: string; moderation_version: number }
 type EventRow = { id: number; action: string; note: string; created_at: string }
 type ReviewRow = { id: string; decision_version: number; message: string; created_at: string; outcome: string | null; public_response: string | null; can_resolve: boolean }
-const actions = { review: "Abrir revisión", dismiss: "Rechazar reporte", accept: "Aceptar sin retirar el perfil", suspend: "Aceptar y retirar todo el perfil", restore: "Restituir perfil y revocar la decisión", revoke: "Decisión revocada sin cambiar otras sanciones" }
+const actions = { review: "Abrir revisión", dismiss: "Rechazar reporte", accept: "Aceptar sin retirar el perfil", close: "Aceptar y cerrar la convocatoria", suspend: "Aceptar y retirar todo el perfil", restore: "Restituir perfil y revocar la decisión", revoke: "Decisión revocada sin cambiar otras sanciones" }
+
+/** En una convocatoria, restituir levanta la medida que haya tomado el expediente. */
+function actionLabel(action: string, row: ReportRow) {
+  if (action === "restore" && row.target_type === "convocatoria") return "Restituir lo retirado y revocar la decisión"
+  return actions[action as keyof typeof actions] ?? action
+}
 
 function validHistory(value: unknown): value is EventRow[] {
   return Array.isArray(value) && value.length <= 100 && value.every(event =>
@@ -53,7 +60,7 @@ export default function ReportQueue({ rows, pendingReviews = false }: { rows: Re
     if (actionLock.current || needsRefresh || refreshing) return
     const note = (notes[row.id] ?? "").trim()
     if (note.length < 10 || note.length > 4000) return
-    if ((action === "suspend" || action === "restore") && !window.confirm(`${actions[action]}: esta acción cambia la visibilidad pública. ¿Continuar?`)) return
+    if ((action === "suspend" || action === "restore" || action === "close") && !window.confirm(`${actionLabel(action, row)}: esta acción cambia la visibilidad pública. ¿Continuar?`)) return
     actionLock.current = true
     setStaleRows(rows)
     setBusy(row.id); setMessage("")
@@ -118,9 +125,18 @@ export default function ReportQueue({ rows, pendingReviews = false }: { rows: Re
       <p className="break-words whitespace-pre-wrap">{row.details}</p>
       {row.username && <a href={`/${encodeURIComponent(row.username)}`} target="_blank" rel="noopener noreferrer" className="underline">Consultar perfil reportado (otra pestaña)</a>}
       <dl className="space-y-1 text-sm"><dt>Contenido señalado</dt><dd className="break-all">{row.target_type}: {row.target_id ?? row.reported_profile_id}</dd><dt>Correo de contacto</dt><dd className="break-all">{row.reporter_email ?? "No facilitado"}</dd><dt>Declaración de titularidad</dt><dd>{row.copyright_sworn_statement ? "Presentada" : "No presentada"}</dd></dl>
+      {(row.target_type === "mensaje" || row.target_type === "convocatoria") && <section aria-label="Copia del contenido reportado" className="space-y-2 rounded-lg border p-3 text-sm">
+        <h3 className="font-semibold">{row.target_type === "mensaje" ? "Mensaje reportado" : "Convocatoria reportada"}</h3>
+        {row.evidence?.body ? <>
+          <p className="whitespace-pre-wrap break-words">{row.evidence.body}</p>
+          <p className="text-muted-foreground">{row.target_type === "mensaje" ? "Copia tomada al reportar. No incluye el resto de la conversación." : "Copia tomada al reportar: el autor pudo cambiar el texto después."}
+            {row.evidence.content_at && <> Texto del <time dateTime={row.evidence.content_at}>{new Date(row.evidence.content_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</time>.</>}</p>
+        </> : <p>No hay una copia guardada de este contenido.</p>}
+        {row.target_type === "convocatoria" && <p>{row.evidence?.call_status ? <>Estado actual: {row.evidence.call_status}. <a href={`/convocatorias/${encodeURIComponent(row.target_id ?? "")}`} target="_blank" rel="noopener noreferrer" className="underline">Abrir convocatoria (otra pestaña)</a></> : "La convocatoria ya no existe."}</p>}
+      </section>}
       <label htmlFor={`note-${row.id}`} className="block font-medium">Nota de la decisión (10 a 4000 caracteres)</label>
       <textarea disabled={disabled} className="min-h-24 w-full rounded-md border bg-background p-3 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50" id={`note-${row.id}`} maxLength={4000} value={notes[row.id] ?? ""} onChange={event => setNotes(previous => ({ ...previous, [row.id]: event.target.value }))} />
-      <div className="flex flex-wrap gap-2">{(row.status === "pendiente" ? ["review"] : row.status === "en_revision" ? ["dismiss", "accept", ...(row.can_suspend ? ["suspend"] : [])] : row.status === "aceptado" && row.can_restore ? ["restore"] : []).map(action => <Button key={action} disabled={disabled || needsRefresh || (notes[row.id] ?? "").trim().length < 10} variant={action === "suspend" ? "destructive" : "outline"} onClick={() => decide(row, action as keyof typeof actions)}>{actions[action as keyof typeof actions]}</Button>)}
+      <div className="flex flex-wrap gap-2">{(row.status === "pendiente" ? ["review"] : row.status === "en_revision" ? ["dismiss", "accept", ...(row.evidence?.can_close ? ["close"] : []), ...(row.can_suspend ? ["suspend"] : [])] : row.status === "aceptado" && row.can_restore ? ["restore"] : []).map(action => <Button key={action} disabled={disabled || needsRefresh || (notes[row.id] ?? "").trim().length < 10} variant={action === "suspend" ? "destructive" : "outline"} onClick={() => decide(row, action as keyof typeof actions)}>{actionLabel(action, row)}</Button>)}
       <Button variant="outline" disabled={disabled} onClick={() => showHistory(row.id)}>Historial y solicitudes de revisión</Button></div>
       {reviews[row.id] && <section aria-label="Solicitudes del titular" className="space-y-3"><h3 className="font-semibold">Solicitudes de revisión</h3>
         {reviews[row.id].length === 0 ? <p>No hay solicitudes registradas.</p> : reviews[row.id].map(request => <div key={request.id} className="rounded-lg border p-3">
@@ -129,11 +145,11 @@ export default function ReportQueue({ rows, pendingReviews = false }: { rows: Re
           {request.outcome ? <div><p className="font-semibold">Respuesta registrada: {request.outcome}</p><p className="whitespace-pre-wrap break-words">{request.public_response}</p></div> : request.can_resolve ? <div className="mt-3 space-y-3">
             <label htmlFor={`response-${request.id}`} className="block text-sm">Respuesta visible para el titular (20 a 4000 caracteres). No incluyas datos del denunciante ni notas internas.</label>
             <textarea id={`response-${request.id}`} disabled={disabled} maxLength={4000} value={responses[request.id] ?? ""} onChange={event => setResponses(previous => ({ ...previous, [request.id]: event.target.value }))} className="min-h-24 w-full rounded-lg border bg-background p-3" />
-            <div className="flex flex-wrap gap-2">{(request.decision_version !== row.moderation_version || row.status !== "aceptado" ? [["superada", "Cerrar: decisión ya modificada"]] : [["mantenida", "Mantener decisión"], ...(row.can_restore ? [["restituida", "Restituir perfil"]] : [["revocada", "Revocar decisión sin cambiar otras sanciones"]])]).map(([outcome, label]) => <Button key={outcome} variant="outline" disabled={disabled || needsRefresh || (responses[request.id] ?? "").trim().length < 20} onClick={() => resolveReview(row, request, outcome)}>{label}</Button>)}</div>
+            <div className="flex flex-wrap gap-2">{(request.decision_version !== row.moderation_version || row.status !== "aceptado" ? [["superada", "Cerrar: decisión ya modificada"]] : [["mantenida", "Mantener decisión"], ...(row.can_restore ? [["restituida", row.target_type === "convocatoria" ? "Restituir lo retirado" : "Restituir perfil"]] : [["revocada", "Revocar decisión sin cambiar otras sanciones"]])]).map(([outcome, label]) => <Button key={outcome} variant="outline" disabled={disabled || needsRefresh || (responses[request.id] ?? "").trim().length < 20} onClick={() => resolveReview(row, request, outcome)}>{label}</Button>)}</div>
           </div> : <p className="mt-2 text-sm text-muted-foreground">Debe responder otro moderador que no haya participado en este expediente.</p>}
         </div>)}
       </section>}
-      {history[row.id] && <ol aria-label="Últimas 100 decisiones registradas" className="space-y-2">{history[row.id].length === 0 ? <li>Sin decisiones registradas.</li> : history[row.id].map(event => <li key={event.id} className="border-l-2 pl-3"><p>{actions[event.action as keyof typeof actions] ?? event.action} · <time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("es-PE")}</time></p><p className="whitespace-pre-wrap break-words">{event.note}</p></li>)}</ol>}
+      {history[row.id] && <ol aria-label="Últimas 100 decisiones registradas" className="space-y-2">{history[row.id].length === 0 ? <li>Sin decisiones registradas.</li> : history[row.id].map(event => <li key={event.id} className="border-l-2 pl-3"><p>{actionLabel(event.action, row)} · <time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("es-PE")}</time></p><p className="whitespace-pre-wrap break-words">{event.note}</p></li>)}</ol>}
     </article>)}
   </section>
 }

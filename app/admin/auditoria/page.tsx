@@ -6,7 +6,7 @@ import { hasPlatformPermission } from "@/lib/admin"
 
 export const dynamic = "force-dynamic"
 type AuditRow = { id: string; actor_user_id: string | null; action: string; target_table: string | null; target_id: string | null; note: string | null; created_at: string }
-const actionNames: Record<string, string> = { review: "Revisión abierta", dismiss: "Reporte rechazado", accept: "Reporte aceptado sin retirada", suspend: "Perfil retirado", restore: "Perfil restituido", revoke: "Decisión revocada sin cambiar otras sanciones" }
+const actionNames: Record<string, string> = { review: "Revisión abierta", dismiss: "Reporte rechazado", accept: "Reporte aceptado sin retirada", suspend: "Perfil retirado", close: "Convocatoria cerrada", restore: "Perfil restituido", revoke: "Decisión revocada sin cambiar otras sanciones" }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

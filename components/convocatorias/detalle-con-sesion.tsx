@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ConvocatoriaDetalle } from "@/components/convocatorias/convocatoria-detalle"
 import { Postular } from "@/components/convocatorias/postular"
+import { ReportDialog } from "@/components/report-dialog"
 import { leerConvocatoriaPorId, type Convocatoria } from "@/lib/convocatorias"
 import { supabase } from "@/lib/supabase"
 
@@ -25,7 +26,10 @@ export function DetalleConSesion({ id }: { id: string }) {
   }, [id, vuelta])
 
   if (estado.tipo === "ok") {
-    return <ConvocatoriaDetalle convocatoria={estado.convocatoria}><Postular convocatoria={estado.convocatoria} /></ConvocatoriaDetalle>
+    return <>
+      <ConvocatoriaDetalle convocatoria={estado.convocatoria}><Postular convocatoria={estado.convocatoria} /></ConvocatoriaDetalle>
+      <footer className="mt-8 flex justify-center"><ReportDialog profileId={estado.convocatoria.profileId} targetType="convocatoria" targetId={estado.convocatoria.id} /></footer>
+    </>
   }
   if (estado.tipo === "cargando") return <p aria-busy="true" className="mt-12 text-center text-sm text-muted-foreground">Cargando convocatoria…</p>
   return (

@@ -14,6 +14,12 @@ it("rechaza campos administrativos y el juramento ausente",async()=>{
  expect((await POST(request({...report,reason:"derechos_de_autor"}))).status).toBe(400)
  expect(submit).not.toHaveBeenCalled()
 })
+it("sin sesión admite una convocatoria pero nunca un mensaje privado",async()=>{
+ submit.mockResolvedValue("accepted")
+ expect((await POST(request({...report,targetType:"mensaje",targetId:"42"}))).status).toBe(400)
+ expect(submit).not.toHaveBeenCalled()
+ expect((await POST(request({...report,targetType:"convocatoria",targetId:report.reportedProfileId}))).status).toBe(201)
+})
 it("normaliza y entrega únicamente campos válidos",async()=>{
  submit.mockResolvedValue("accepted")
  const response=await POST(request({...report,details:"  Contenido ficticio reportado  ",reporterEmail:""}))

@@ -40,6 +40,13 @@ it("la decisión confirmada invalida perfil, tienda, feed y sitemap", async () =
  expect(mocks.tag).toHaveBeenCalledWith("perfil:artista", { expire: 0 })
  for (const path of ["/artista", "/artista/tienda", "/", "/sitemap.xml"]) expect(mocks.path).toHaveBeenCalledWith(path)
 })
+it("cerrar una convocatoria se confirma como decisión aceptada", async () => {
+ mocks.rpc.mockResolvedValue({ data: confirmed, error: null })
+ expect((await POST(request({ ...body, action: "close" }))).status).toBe(200)
+ expect(mocks.rpc).toHaveBeenCalledWith("moderate_report", expect.objectContaining({ p_action: "close" }))
+ mocks.rpc.mockResolvedValue({ data: { ...confirmed, status: "rechazado" }, error: null })
+ expect((await POST(request({ ...body, action: "close" }))).status).toBe(503)
+})
 it("sin confirmación completa de la base no da la decisión por guardada ni invalida cachés", async () => {
  for (const data of [{ username: "artista" }, { ...confirmed, version: 1 }, { ...confirmed, status: "rechazado" }, { ...confirmed, profileId: "x" }]) {
   mocks.rpc.mockResolvedValue({ data, error: null })

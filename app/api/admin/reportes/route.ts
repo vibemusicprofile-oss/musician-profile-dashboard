@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   }
   if (typeof body.reportId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.reportId) ||
     !Number.isSafeInteger(body.version) || Number(body.version) < 0 ||
-    typeof body.action !== "string" || !["review", "dismiss", "accept", "suspend", "restore"].includes(body.action) ||
+    typeof body.action !== "string" || !["review", "dismiss", "accept", "suspend", "restore", "close"].includes(body.action) ||
     typeof body.note !== "string" || body.note.trim().length < 10 || body.note.trim().length > 4000) return reply("Revisa la decisión y escribe una nota de al menos 10 caracteres.", 400)
   const { data, error } = await context.supabase.rpc("moderate_report", {
     p_report_id: body.reportId, p_expected_version: body.version, p_action: body.action, p_note: body.note.trim(),

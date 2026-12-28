@@ -60,7 +60,7 @@ export default async function ConvocatoriaPage({ params }: Props) {
       {c ? <>
         {jsonLd && <JsonLd data={jsonLd} />}
         <ConvocatoriaDetalle convocatoria={c}><Postular convocatoria={c} /></ConvocatoriaDetalle>
-        <footer className="mt-8 flex justify-center"><ReportDialog profileId={c.profileId} targetType="perfil" targetId={`convocatoria:${c.id}`} /></footer>
+        <footer className="mt-8 flex justify-center"><ReportDialog profileId={c.profileId} targetType="convocatoria" targetId={c.id} /></footer>
       </> : <DetalleConSesion id={id} />}
     </main>
   )
