@@ -55,13 +55,16 @@ export async function ensureOwnProfile(user: User): Promise<OwnProfile | null> {
     }
   }
 
-  const defaultName = user.email?.split("@")[0] || "artista"
-  // username es NOT NULL y unico desde 0006_username.sql. Se deriva del
-  // correo y se le agrega un sufijo aleatorio corto para que dos cuentas con
-  // el mismo prefijo (ana@gmail / ana@hotmail) no choquen en el alta. El
-  // artista puede cambiarlo después desde configuración.
-  const baseUsername = slugifyUsername(defaultName) || "artista"
-  const defaultUsername = `${baseUsername.slice(0, 24)}_${Math.random().toString(36).slice(2, 6)}`
+  // Nunca se deriva del correo: nombre y username son públicos, y la parte local
+  // del correo lo delataría. Google y otras redes traen el nombre; si no, queda
+  // uno provisional que la portada reemplaza al publicarse (0085).
+  const metadata = user.user_metadata as { full_name?: unknown; name?: unknown } | undefined
+  const given = [metadata?.full_name, metadata?.name].find((value): value is string => typeof value === "string" && value.trim() !== "")
+  const defaultName = given?.trim().slice(0, 80) ?? "Artista nuevo"
+  // username es NOT NULL y único desde 0006_username.sql: el sufijo aleatorio
+  // evita choques entre homónimos. Se cambia después desde configuración.
+  const suffix = Array.from(crypto.getRandomValues(new Uint8Array(5)), byte => (byte % 36).toString(36)).join("")
+  const defaultUsername = `${slugifyUsername(given ?? "").slice(0, 24) || "artista"}_${suffix}`
 
   const { data: created, error } = await supabase
     .from("profiles")
