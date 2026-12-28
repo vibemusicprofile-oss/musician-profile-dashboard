@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { ArrowLeft, Send } from "lucide-react"
+import { ArrowLeft, Ban, Send } from "lucide-react"
+import { ReportDialog } from "@/components/report-dialog"
+import { listenForMessages } from "@/lib/message-signal"
+import { bloquearPerfil, desbloquearPerfil } from "@/lib/moderation"
 import {
   MESSAGE_MAX, fetchConversations, fetchMessages, markConversationRead, mergeMessages, sendMessage,
   type Conversation, type Message,
 } from "@/lib/social-network"
 import { NOTIFICATIONS_CHANGED } from "@/lib/use-notification-count"
+import { PROFILE_BLOCKS_CHANGED, useProfileBlocks } from "@/lib/use-profile-blocks"
 import { resolveProfileByUsername } from "@/lib/username"
 
 const POLL_MS = 20_000
@@ -40,12 +44,14 @@ export function Messenger() {
   }, [])
 
   // Al volver a la pestaña y cada 20 s mientras se ve: sin gastar con ella oculta.
+  // El aviso en vivo sólo adelanta esta misma consulta; si falla, queda el reloj.
   useEffect(() => {
     const counter = generation
     const visible = () => { if (!document.hidden) void refresh() }
     const timer = setInterval(visible, POLL_MS)
+    const stopListening = listenForMessages(visible)
     document.addEventListener("visibilitychange", visible)
-    return () => { counter.current += 1; clearInterval(timer); document.removeEventListener("visibilitychange", visible) }
+    return () => { counter.current += 1; clearInterval(timer); stopListening(); document.removeEventListener("visibilitychange", visible) }
   }, [refresh])
 
   useEffect(() => {
@@ -107,6 +113,10 @@ function Thread({ target, conversation, onBack, onSent, onRead }: {
   const [draft, setDraft] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState("")
+  const [blocking, setBlocking] = useState(false)
+  const blocks = useProfileBlocks()
+  const blocked = blocks.blockedIds.has(target.profileId)
   const lock = useRef(false)
   const list = useRef<HTMLDivElement>(null)
   const read = useRef(0)
@@ -171,11 +181,38 @@ function Thread({ target, conversation, onBack, onSent, onRead }: {
     }
   }
 
+  // Quien fue bloqueado no recibe aviso ni ve ningún cambio en su pantalla.
+  async function toggleBlock() {
+    if (lock.current || !blocks.ready) return
+    if (!window.confirm(blocked
+      ? `¿Desbloquear a ${target.name}? Podrán volver a escribirse. No se recupera el seguimiento que había.`
+      : `¿Bloquear a ${target.name}? No podrán escribirse, seguirse ni recomendarse, y dejarás de ver su contenido en tu feed. No le avisaremos.`)) return
+    lock.current = true
+    setBlocking(true)
+    setError("")
+    setNotice("")
+    try {
+      await (blocked ? desbloquearPerfil : bloquearPerfil)(target.profileId)
+      if (mounted.current) setNotice(blocked ? `Desbloqueaste a ${target.name}.` : `Bloqueaste a ${target.name}.`)
+    } catch (reason) {
+      if (mounted.current) setError(reason instanceof Error ? reason.message : "No pudimos confirmar el cambio.")
+    } finally {
+      // También tras un fallo: se vuelve a leer la lista real antes de reintentar.
+      window.dispatchEvent(new Event(PROFILE_BLOCKS_CHANGED))
+      lock.current = false
+      if (mounted.current) setBlocking(false)
+    }
+  }
+
   const closed = conversation ? !conversation.available : false
   return <section aria-label={`Conversación con ${target.name}`} className="flex min-h-0 flex-col">
     <header className="flex items-center gap-2 border-b border-border px-3 py-2">
       <button type="button" aria-label="Volver a las conversaciones" onClick={onBack} className="flex size-11 items-center justify-center rounded-full hover:bg-accent md:hidden"><ArrowLeft aria-hidden="true" className="size-5" /></button>
       <Link href={`/${encodeURIComponent(target.username)}`} className="flex min-h-11 items-center px-2 text-sm font-semibold hover:underline">{target.name}</Link>
+      <button type="button" aria-label={`${blocked ? "Desbloquear" : "Bloquear"} a ${target.name}`} disabled={blocking || !blocks.ready} onClick={() => void toggleBlock()}
+        className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
+        <Ban aria-hidden="true" className="size-4" />{blocked ? "Desbloquear" : "Bloquear"}
+      </button>
     </header>
     <div ref={list} role="log" aria-label="Mensajes" tabIndex={0} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
       {older && <button type="button" onClick={() => void loadOlder()} className="mx-auto block min-h-11 text-xs underline">Ver anteriores</button>}
@@ -188,10 +225,14 @@ function Thread({ target, conversation, onBack, onSent, onRead }: {
           <p className="whitespace-pre-line break-words">{message.body}</p>
           <time dateTime={message.createdAt} className="mt-1 block text-right text-[10px]">{time.format(new Date(message.createdAt))}</time>
         </div>
+        {!message.fromMe && <ReportDialog profileId={target.profileId} targetType="mensaje" targetId={String(message.id)}
+          etiqueta={`Reportar mensaje: ${message.body.slice(0, 60)}`} className="ml-1 min-h-11 shrink-0 px-2" />}
       </div>)}
     </div>
     {error && <p role="alert" className="px-4 pb-2 text-sm">{error}</p>}
-    {closed ? <p className="border-t border-border p-4 text-sm text-muted-foreground">Ya no puedes escribir en esta conversación.</p>
+    <p role="status" className={notice ? "px-4 pb-2 text-sm" : "sr-only"}>{notice}</p>
+    {blocked ? <p className="border-t border-border p-4 text-sm text-muted-foreground">Bloqueaste a esta persona: no pueden escribirse. Puedes seguir leyendo y reportando lo que ya te envió.</p>
+      : closed ? <p className="border-t border-border p-4 text-sm text-muted-foreground">Ya no puedes escribir en esta conversación.</p>
       : <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
         <label htmlFor="message-body" className="sr-only">Escribe un mensaje</label>
         <textarea id="message-body" rows={1} maxLength={MESSAGE_MAX} disabled={busy} value={draft} placeholder="Escribe un mensaje"
