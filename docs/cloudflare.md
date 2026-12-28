@@ -412,3 +412,16 @@ No compartirlo con recibos ni con el gateway anónimo. La URL empresarial queda
 preparada en su configuración, con mantenimiento todavía desactivado.
 Estos cambios no instalan secretos ni despliegan recursos. Su aceptación remota
 sigue pendiente después de migraciones y gates, igual que la del Worker principal.
+
+## Publicar producción desde Windows
+
+`cf:build` no corre en Windows, así que GitHub compila y la PC sólo publica:
+
+1. `git push origin HEAD:despliegue/<fecha>` y esperar «Compilar Worker de producción».
+2. `gh run download <id> -n worker-produccion -D salida`.
+3. Con `wrangler.jsonc` como base, un `wrangler.json` dentro de `salida` con `main: worker/worker.js`,
+   `base_dir: worker`, `no_bundle: true`, `find_additional_modules: true`, reglas `CompiledWasm`
+   (`**/*.wasm`) y `Data` (`**/*.bin`), y `assets.directory: assets`.
+4. Migraciones nuevas primero; después `wrangler deploy --profile vibe -c wrangler.json`.
+5. Comprobar `/api/health` (la versión es el commit) y las rutas. Los primeros segundos puede haber
+   404 mientras la versión se propaga: repetir antes de alarmarse.

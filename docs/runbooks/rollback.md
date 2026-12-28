@@ -1,5 +1,9 @@
 # Runbook — Rollback de un despliegue
 
+> **Salto de producción de `0017` a `0074`: no sigas la regla de volver al cliente anterior.**
+> El ensayo del 30 de noviembre de 2026 encontró que ese cliente puede borrar archivos de
+> R2 antes de que la base rechace el cambio. Sigue `docs/ensayo-migracion-2026-11.md` §7.
+
 Basado en §7 del `PLAN_VIBE_EMPRESARIAL.md`. La regla de oro, ya aprendida en
 `DESPLIEGUE.md`: **el código antiguo no funciona contra una base ya migrada**.
 Por eso las migraciones destructivas van en dos pasos (expandir → contraer): es

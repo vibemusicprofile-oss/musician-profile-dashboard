@@ -42,3 +42,6 @@ node_modules
 .wrangler/
 # Tipos generados localmente por `pnpm cf:typegen`; no son fuente de la app.
 cloudflare-env.d.ts
+
+# Kit de marca generado: se reproduce con marca/generar.mjs
+/marca/entregables/
