@@ -4,6 +4,25 @@ Estado de **P-25: parcial**. La restauración de la base se ensayó en un destin
 local aislado; faltan los archivos y el procedimiento operativo completo.
 Este documento separa lo configurado de lo que falta confirmar.
 
+## Respaldo de producción en un comando (28 de diciembre de 2026)
+
+```powershell
+pwsh -File scripts/respaldar-produccion.ps1
+pwsh -File scripts/probar-respaldo.ps1 -Carpeta .wrangler/respaldos/<fecha>
+```
+
+El primero sólo lee: guarda la base cifrada y los archivos de R2 en `.wrangler/respaldos/`,
+fuera de Git. El segundo restaura esa base en un contenedor aislado, cuenta lo recuperado y lo
+destruye; anota la fecha en `resumen.json`. Un respaldo sin esa anotación no está probado.
+
+- **Cuándo:** una vez por semana, y siempre antes de aplicar migraciones.
+- **Al restaurar a mano:** quitar del esquema las líneas `ALTER COLUMN … SET (pg_attver=…)`, marcas
+  internas de la nube de Supabase que un Postgres local rechaza. El script ya lo hace.
+- **Límite importante:** la base sólo se abre con este usuario en esta PC. Si la PC se pierde, se
+  pierde con ella: copiar también a otro lugar los archivos y un volcado cifrado con una clave
+  propia. Eso sigue pendiente del titular.
+- El plan gratuito de Supabase no incluye copias automáticas descargables; no contar con ellas.
+
 ## Qué se respalda
 
 | Fuente | Qué contiene | Mecanismo | Frecuencia | Retención |
