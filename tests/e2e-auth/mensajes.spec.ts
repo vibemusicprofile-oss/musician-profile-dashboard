@@ -90,10 +90,10 @@ test.describe("moderación de la red", () => {
     })
     expect(error).toBeNull()
     await page.goto(`/convocatorias/${id}`)
-    // En móvil, el aviso de cookies cubre el pie de la página hasta responderlo.
-    await descartarConsentimiento(page)
-    // El HTML llega del servidor antes de que el botón responda.
+    // El HTML llega del servidor antes de que el botón responda y, en móvil, el
+    // aviso de cookies aparece después y cubre el pie hasta responderlo.
     await expect(async () => {
+      await descartarConsentimiento(page)
       await page.getByRole("button", { name: "Reportar" }).click({ timeout: 2_000 })
       await expect(page.getByRole("dialog", { name: "Reportar convocatoria" })).toBeVisible({ timeout: 2_000 })
     }).toPass()
