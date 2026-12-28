@@ -76,7 +76,7 @@ describe("migración e historial atómicos en Postgres", () => {
   it("permite reanudar después de un historial continuo y registra sólo la siguiente", () => {
     sql(`insert into supabase_migrations.schema_migrations
       select lpad(n::text, 4, '0'), 'previa', array['previa']
-      from generate_series(1, 59) as n`)
+      from generate_series(1, 66) as n`)
     sql(prepararMigracionProduccion("0060", "reintento", "create table migration_probe(value text);"))
     expect(sql("select count(*) from supabase_migrations.schema_migrations")).toBe("61")
     expect(sql("select max(version) from supabase_migrations.schema_migrations")).toBe("0060")
@@ -95,7 +95,7 @@ describe("migración e historial atómicos en Postgres", () => {
     sql("truncate supabase_migrations.schema_migrations; insert into supabase_migrations.schema_migrations values ('0000', 'baseline', array['baseline']);")
     sql(`insert into supabase_migrations.schema_migrations
       select lpad(n::text, 4, '0'), 'previa', array['previa']
-      from generate_series(1, 59) as n`)
+      from generate_series(1, 66) as n`)
     sql("alter table supabase_migrations.schema_migrations drop constraint schema_migrations_pkey; insert into supabase_migrations.schema_migrations values ('0059', 'duplicada', array['duplicada']);")
     expect(() => sql(next)).toThrow()
     expect(sql("select to_regclass('migration_probe') is null")).toBe("t")
