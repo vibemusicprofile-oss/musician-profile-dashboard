@@ -21,6 +21,8 @@ export default function PrivacidadPage() {
         <li><strong>Actividad:</strong> comentarios, me gusta e interacciones dentro del feed. Mostramos el total de me gusta, no quién los dio.</li>
         <li><strong>Red profesional:</strong> a quién sigues y quién te sigue (visible para cualquiera), las recomendaciones que escribes o apruebas, tus convocatorias y tus postulaciones, que sólo ve quien publicó la convocatoria.</li>
         <li><strong>Mensajes:</strong> el texto de tus conversaciones, visible para sus dos participantes. Si uno de ellos reporta un mensaje, quien modera recibe una copia de ese mensaje, no del resto de la conversación. No están cifrados de extremo a extremo.</li>
+        <li><strong>Listas y agenda:</strong> tus listas son privadas salvo que las hagas públicas; ahí se ve tu nombre. Los eventos y las letras que publicas son visibles para cualquiera.</li>
+        <li><strong>Escuchas y visitas:</strong> el artista ve cuántas veces se escuchó cada canción y se visitó su perfil, en totales por día. Para no contar dos veces lo mismo usamos un código derivado de tu conexión que cambia cada día y caduca a las 24 horas; no guardamos tu dirección IP ni quién escuchó. No contamos si tu navegador envía la señal de no seguimiento.</li>
         <li><strong>Pruebas de autoría:</strong> la huella criptográfica de los archivos que registras y su fecha quedan en un registro público que no se puede modificar. La huella no contiene tu música ni permite reconstruirla.</li>
         <li><strong>Técnicos:</strong> información necesaria para operar y proteger el servicio. Las métricas opcionales de Cloudflare se activan únicamente cuando están configuradas y aceptas la analítica.</li>
       </ul>

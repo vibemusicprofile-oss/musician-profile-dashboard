@@ -4,7 +4,14 @@
 // Es un añadido y nunca una condición para reproducir: donde el navegador no
 // admite Media Session, o rechaza una acción concreta, la música sigue igual.
 
-export type TrackMetadata = { title: string; artist?: string; album?: string; artwork?: string }
+export type TrackMetadata = {
+  title: string
+  artist?: string
+  album?: string
+  artwork?: string
+  /** Página de la canción o del artista: a dónde lleva la barra inferior. */
+  href?: string
+}
 
 export type MediaSessionControls = {
   play: () => void

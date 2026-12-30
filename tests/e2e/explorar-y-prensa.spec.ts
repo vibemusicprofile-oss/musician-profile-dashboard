@@ -32,7 +32,9 @@ test.describe("directorio", () => {
   test("desde la portada se llega, se busca y los filtros quedan en la URL", async ({ page }) => {
     await page.goto("/")
     await cerrarAviso(page)
-    await page.getByRole("link", { name: "Encontrar músicos y servicios" }).click()
+    await page.getByRole("link", { name: "Buscar música y músicos" }).click()
+    await expect(page).toHaveURL(/\/musica$/)
+    await page.getByRole("navigation", { name: "Explorar" }).getByRole("link", { name: "Músicos" }).click()
     await expect(page).toHaveURL(/\/explorar$/)
     await expect(page.getByRole("heading", { level: 1, name: "Encuentra músicos y servicios" })).toBeVisible()
 

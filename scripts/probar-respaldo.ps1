@@ -3,8 +3,11 @@
 #
 #   pwsh -File scripts/probar-respaldo.ps1 -Carpeta .wrangler/respaldos/<fecha>
 #
+# Con -EnsayarDesde 0086 aplica además, sobre esa copia, las migraciones confirmadas en
+# Git desde esa versión: el mismo SQL que irá a producción, con los datos de verdad.
+#
 # Requiere Docker Desktop. El contenedor contiene datos reales mientras dura la prueba.
-param([Parameter(Mandatory)][string]$Carpeta)
+param([Parameter(Mandatory)][string]$Carpeta,[string]$EnsayarDesde)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot -Parent
 $Carpeta = (Resolve-Path $Carpeta).Path
@@ -42,6 +45,13 @@ select json_build_object('migracion',(select max(version) from supabase_migratio
  'archivos',(select count(*) from public.media_assets),'evidencias',(select count(*) from private.evidence_ledger))
 "@
   $conteos
+  if ($EnsayarDesde) {
+    $lote = (& node (Join-Path $PSScriptRoot 'preparar-migraciones-produccion.mjs') --desde $EnsayarDesde) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el lote de migraciones.' }
+    $lote | docker exec -i $base psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -v VERBOSITY=terse -q 2>&1 | Where-Object { "$_" -match 'Aplicando|ERROR|WARNING' }
+    if ($LASTEXITCODE -ne 0) { throw 'El ensayo de migraciones falló.' }
+    'Después del ensayo: ' + (Consultar "select json_build_object('migracion',(select max(version) from supabase_migrations.schema_migrations),'perfiles',(select count(*) from public.profiles),'bloques',(select count(*) from public.profile_blocks),'canciones',(select count(*) from public.music_feed),'buscador',(select count(*) from public.buscar_musica()))")
+  }
   $resumen = Join-Path $Carpeta 'resumen.json'
   if (Test-Path $resumen) {
     $r = Get-Content $resumen -Raw | ConvertFrom-Json; $r.restauracionProbada = (Get-Date).ToUniversalTime().ToString('o'); $r | ConvertTo-Json -Depth 5 | Set-Content $resumen

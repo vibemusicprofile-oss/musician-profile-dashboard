@@ -116,12 +116,12 @@ export default function FeedHeader() {
       {/* El selector de idioma ahora vive en Configuración, junto al tema. */}
       <div className="pointer-events-auto flex items-center gap-3 max-[359px]:gap-2">
         <Link
-          href="/explorar"
-          title={t("feed_header_directory")}
+          href="/musica"
+          title={t("feed_header_search")}
           className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card/90 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary min-[1700px]:w-auto min-[1700px]:px-4"
         >
           <Search aria-hidden="true" className="size-4" />
-          <span className="sr-only min-[1700px]:not-sr-only">{t("feed_header_directory")}</span>
+          <span className="sr-only min-[1700px]:not-sr-only">{t("feed_header_search")}</span>
         </Link>
         <Link
           href="/convocatorias"

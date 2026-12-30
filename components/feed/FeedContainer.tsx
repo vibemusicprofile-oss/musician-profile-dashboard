@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import type { FeedItem } from "@/lib/feed/publicPosts";
 import * as audioEngine from "@/lib/audio-engine";
+import { handOff } from "@/lib/play-queue";
+import { songPath } from "@/lib/songs";
 import { useReducedMotion } from "framer-motion";
 import TrackScreen from "./TrackScreen";
 import PostScreen from "./PostScreen";
@@ -87,10 +89,7 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
   // al terminar, avanza al siguiente ítem del feed. Una publicación no tiene
   // audio propio: se pausa el motor (el video, si lo hay, lo maneja PostScreen).
   //
-  // Es un Effect Event para leer la lista y los datos de la pista sin depender
-  // de ellos: si el efecto dependiera de `items`, cargar más contenido volvería
-  // a reproducir una canción que la persona había pausado.
-  const startTrack = useEffectEvent((url: string) => {
+  const playTrack = (url: string) => {
     const goTo = (index: number) => {
       const section = sectionRefs.current[index];
       if (!section) return;
@@ -117,13 +116,25 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
       // Con la pantalla bloqueada no tiene sentido detenerse en una foto.
       onEnded: () => (document.hidden ? skip(1)() : goTo(activeIndex + 1)),
       metadata: activeTrack
-        ? { title: activeTrack.title, artist: activeTrack.artistName, artwork: activeTrack.coverImageUrl }
+        ? { title: activeTrack.title, artist: activeTrack.artistName, artwork: activeTrack.coverImageUrl, href: isSampleFeed ? "/" : songPath(activeTrack.id) }
         : undefined,
       onNext: skip(1),
       onPrevious: skip(-1),
+      ownControls: true,
     });
-  });
+  };
+  // Es un Effect Event para leer la lista y los datos de la pista sin depender
+  // de ellos: si el efecto dependiera de `items`, cargar más contenido volvería
+  // a reproducir una canción que la persona había pausado.
+  const startTrack = useEffectEvent(playTrack);
+  // Quien vuelve al feed escuchando algo no pierde su canción: lo primero del feed
+  // espera a que se desplace o pulse reproducir.
+  const waitForGesture = useRef<boolean | null>(null);
   useEffect(() => {
+    if (waitForGesture.current === null) {
+      waitForGesture.current = audioEngine.getState().playing && audioEngine.getNowPlaying()?.ownControls === false;
+      if (waitForGesture.current) return;
+    }
     if (!activeAudioUrl || suspended) {
       audioEngine.pause();
       return;
@@ -131,18 +142,23 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
     startTrack(activeAudioUrl);
   }, [activeIndex, activeAudioUrl, suspended]);
 
-  // Al desmontar el feed (cambio de ruta), se detiene la reproducción para no
-  // dejar audio huérfano sonando sin controles.
-  useEffect(() => () => audioEngine.stop(), []);
+  // Al salir del feed la música sigue en la barra inferior, con lo que queda por
+  // oír. Si estaba en pausa, se detiene como siempre.
+  useEffect(() => () => handOff(itemsRef.current.flatMap(item => item.kind === "track" ? [{
+    audioUrl: item.track.audioUrl, title: item.track.title, artist: item.track.artistName,
+    artwork: item.track.coverImageUrl, href: songPath(item.track.id),
+  }] : [])), []);
 
   const isPlaying = activeTrack != null && engine.url === activeTrack.audioUrl && engine.playing;
   const isActiveLoaded = activeTrack != null && engine.url === activeTrack.audioUrl;
   const currentTime = isActiveLoaded ? engine.currentTime : 0;
   const duration = isActiveLoaded ? engine.duration : 0;
 
-  const togglePlay = useCallback(() => {
-    if (activeTrack && !suspended) audioEngine.toggle(activeTrack.audioUrl);
-  }, [activeTrack, suspended]);
+  const togglePlay = () => {
+    if (!activeTrack || suspended) return;
+    if (audioEngine.isCurrent(activeTrack.audioUrl) && audioEngine.getState().playing) audioEngine.pause();
+    else playTrack(activeTrack.audioUrl);
+  };
 
   const seek = useCallback(
     (time: number) => {
@@ -180,7 +196,8 @@ export default function FeedContainer({ items, isSampleFeed, suspended = false, 
   const activeShare = activeItem && sharePath
     ? activeItem.kind === "track"
       ? {
-          url: sharePath,
+          // La canción tiene página propia: quien abre el enlace oye esa y no otra.
+          url: isSampleFeed ? sharePath : songPath(activeItem.track.id),
           title: `${activeItem.track.title} — ${activeItem.track.artistName}`,
         }
       : {

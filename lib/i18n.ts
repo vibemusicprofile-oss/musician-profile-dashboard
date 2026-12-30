@@ -188,6 +188,8 @@ export const dictionaries: Record<Locale, Dict> = {
 
     feed_header_directory: "Encontrar músicos y servicios",
     feed_header_calls: "Convocatorias",
+    feed_header_search: "Buscar música y músicos",
+    feed_menu_my_music: "Mi música",
     feed_header_messages: "Mensajes",
     feed_header_login: "Iniciar Sesión",
     feed_header_register: "Registrarse",
@@ -475,6 +477,8 @@ export const dictionaries: Record<Locale, Dict> = {
 
     feed_header_directory: "Find musicians and services",
     feed_header_calls: "Opportunities",
+    feed_header_search: "Search music and musicians",
+    feed_menu_my_music: "My music",
     feed_header_messages: "Messages",
     feed_header_login: "Log In",
     feed_header_register: "Sign Up",

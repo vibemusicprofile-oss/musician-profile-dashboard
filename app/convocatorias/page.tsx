@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Form from "next/form"
 import Link from "next/link"
 import { ArrowLeft, Plus, Search } from "lucide-react"
+import { ExploreNav } from "@/components/explorar/explore-nav"
 import { ResultadosConvocatorias } from "@/components/convocatorias/resultados"
 import { Logo } from "@/components/logo"
 import {
@@ -54,6 +55,7 @@ export default async function ConvocatoriasPage({ searchParams }: Props) {
           <ArrowLeft aria-hidden="true" className="size-4" /> Volver a escuchar
         </Link>
       </header>
+      <ExploreNav current="/convocatorias" />
 
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>

@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase"
 import { fetchPendingCreditRequestCount } from "@/lib/credit-requests"
 import { fetchUnreadQuestionCount } from "@/lib/profile-questions"
 import { fetchSocialPending } from "@/lib/social-network"
+import { fetchUnseenNews } from "@/lib/news"
 
 export const NOTIFICATIONS_CHANGED = "vibe:notifications-changed"
 
@@ -34,11 +35,11 @@ export function useNotificationCount() {
           .setHeader("Authorization", `Bearer ${token}`)
         if (!active || current !== generation) return
         if (profile.error || !profile.data) throw new Error("profile")
-        const [credits, questions, social] = await Promise.all([
-          fetchPendingCreditRequestCount(profile.data.id, token), fetchUnreadQuestionCount(profile.data.id, token), fetchSocialPending(token),
+        const [credits, questions, social, news] = await Promise.all([
+          fetchPendingCreditRequestCount(profile.data.id, token), fetchUnreadQuestionCount(profile.data.id, token), fetchSocialPending(token), fetchUnseenNews(token),
         ])
         if (!active || current !== generation) return
-        setCount(credits + questions + social.messages + social.recommendations + social.applications)
+        setCount(credits + questions + social.messages + social.recommendations + social.applications + news)
         setLoading(false)
       } catch {
         if (!active || current !== generation) return

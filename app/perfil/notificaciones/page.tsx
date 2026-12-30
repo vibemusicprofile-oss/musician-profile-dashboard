@@ -9,6 +9,7 @@ import type { CursorFeed } from "@/lib/feed/keyset";
 import { NOTIFICATIONS_CHANGED } from "@/lib/use-notification-count";
 import LayoutAdmin from "@/components/LayoutAdmin";
 import { ModerationNotice } from "@/components/moderation-notice";
+import { NewsFeed } from "@/components/red/news-feed";
 import { SocialNotices } from "@/components/red/social-notices";
 import { SentProfileQuestions } from "@/components/sent-profile-questions";
 import { SentCreditRequests } from "@/components/sent-credit-requests";
@@ -303,6 +304,7 @@ export default function NotificacionesPage() {
           </p>
         </header>
         <SocialNotices key={`red-${retryCount}`} />
+        <NewsFeed key={`novedades-${retryCount}`} />
         <ModerationNotice refresh={retryCount} />
         <SentProfileQuestions />
         <SentCreditRequests />

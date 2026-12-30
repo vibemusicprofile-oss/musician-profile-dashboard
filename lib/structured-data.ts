@@ -1,6 +1,7 @@
 import type { PressKit } from "@/lib/press-kit"
 import type { Release } from "@/lib/recordings"
 import { SITE_URL } from "@/lib/site"
+import { songPath, type Song } from "@/lib/songs"
 
 // Datos estructurados (schema.org) con lo que el artista publicó. No se emite
 // `Event`: hoy las fechas de conciertos no tienen página propia ni fecha
@@ -14,6 +15,18 @@ function grabacion(track: Release["tracks"][number]) {
     "@type": "MusicRecording",
     name: track.title,
     ...(track.isrc ? { isrcCode: track.isrc } : {}),
+  }
+}
+
+export function songJsonLd(song: Song) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MusicRecording",
+    name: song.title,
+    url: absoluta(songPath(song.id)),
+    byArtist: { "@type": song.isGroup ? "MusicGroup" : "Person", name: song.artist, url: absoluta(`/${song.username}`) },
+    ...(song.cover ? { image: absoluta(song.cover) } : {}),
+    ...(song.seconds ? { duration: `PT${Math.floor(song.seconds / 60)}M${song.seconds % 60}S` } : {}),
   }
 }
 

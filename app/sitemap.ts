@@ -2,12 +2,15 @@ import type { MetadataRoute } from "next"
 import { createServerSupabase } from "@/lib/supabase-server"
 import { SITE_URL } from "@/lib/site"
 import { logError, logWarn } from "@/lib/log"
+import { songPath } from "@/lib/songs"
 
 // PostgREST corta cada respuesta en `max_rows` (1000) aunque se pida más y sin
 // avisar, así que se recorre por páginas. El tope deja margen bajo las 50.000
 // direcciones que admite un archivo de sitemap.
 const PERFILES_POR_PAGINA = 1000
 const MAXIMO_PERFILES = 45_000
+// Las más recientes; el resto se descubre desde cada perfil.
+const CANCIONES_EN_SITEMAP = 1000
 
 // Sitemap dinámico: lista los perfiles públicos para que Google los descubra
 // sin tener que rastrear enlace por enlace. Se consulta en cada petición para
@@ -17,6 +20,8 @@ export const dynamic = "force-dynamic"
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const estaticas: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/musica`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/eventos`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/explorar`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/convocatorias`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/proteger`, changeFrequency: "monthly", priority: 0.7 },
@@ -84,6 +89,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Un sitemap parcial es mucho mejor que un 500: se sirven las rutas
     // estáticas y los perfiles que sí se pudieron leer.
     logError("sitemap", "no se pudieron listar todos los perfiles", error, { total: vistos.size })
+  }
+
+  // Aparte: que falten las canciones no debe quitar los perfiles, ni al revés.
+  try {
+    const { data, error } = await createServerSupabase().from("music_feed")
+      .select("id, profiles!inner(is_suspended)").eq("profiles.is_suspended", false)
+      .order("created_at", { ascending: false }).limit(CANCIONES_EN_SITEMAP)
+    if (error) throw error
+    for (const fila of data ?? []) dinamicas.push({ url: `${SITE_URL}${songPath(fila.id)}`, changeFrequency: "monthly", priority: 0.6 })
+  } catch (error) {
+    logError("sitemap", "no se pudieron listar las canciones", error)
   }
   return [...estaticas, ...dinamicas]
 }
