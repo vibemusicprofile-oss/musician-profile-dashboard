@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Form from "next/form"
 import Link from "next/link"
+import { ExploreNav } from "@/components/explorar/explore-nav"
 import { ArrowLeft, Search } from "lucide-react"
 import { DirectoryResults } from "@/components/explorar/directory-results"
 import { Logo } from "@/components/logo"
@@ -56,6 +57,7 @@ export default async function ExplorarPage({ searchParams }: Props) {
           <ArrowLeft aria-hidden="true" className="size-4" /> Volver a escuchar
         </Link>
       </header>
+      <ExploreNav current="/explorar" />
 
       <h1 className="mt-8 font-display text-2xl font-bold tracking-tight sm:text-3xl">Encuentra músicos y servicios</h1>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">

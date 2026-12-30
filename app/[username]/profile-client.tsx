@@ -10,6 +10,8 @@ import { type Block, type BlockType, type TracksData, type CreditsData, BLOCK_LI
 import { type CatalogProduct, type CatalogService, fetchCatalog, rowToProduct, rowToService } from "@/lib/catalog";
 import type { PerfilPublicoInicial } from "@/lib/supabase-server";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
+import { ProximosEventos } from "@/components/eventos/proximos-eventos";
+import { ProfileVisit } from "@/components/estadisticas/profile-visit";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { ProfileSocial } from "@/components/red/profile-social";
 import { ProfileRecommendations } from "@/components/red/profile-recommendations";
@@ -454,6 +456,9 @@ function PerfilPublicoSession({ datosIniciales, username, onRetry }: {
           artistName={artistName}
           pressKitHref={hasPressKit ? `/${username}/prensa` : undefined}
         />
+
+        <ProfileVisit key={`visita-${username}`} username={username} />
+        {profileId && <ProximosEventos key={`eventos-${profileId}`} profileId={profileId} username={username} />}
 
         {/* Botón a Merch y servicios: antes era un chip grande en color de
             acento, flotando solo entre el hero y las pestañas — competía

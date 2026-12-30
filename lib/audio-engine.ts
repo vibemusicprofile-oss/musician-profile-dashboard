@@ -35,6 +35,16 @@ export type PlayOptions = {
   metadata?: TrackMetadata
   onNext?: () => void
   onPrevious?: () => void
+  /** La pantalla que reproduce ya muestra sus controles: no hace falta la barra inferior. */
+  ownControls?: boolean
+}
+
+/** Lo que suena, para la barra inferior. Nulo en las preescuchas del editor. */
+export type NowPlaying = {
+  track: TrackMetadata
+  ownControls: boolean
+  next?: () => void
+  previous?: () => void
 }
 
 export interface AudioEngineState {
@@ -99,7 +109,17 @@ function setState(patch: Partial<AudioEngineState>) {
   notify()
 }
 
+let nowPlaying: NowPlaying | null = null
+
+export function getNowPlaying(): NowPlaying | null {
+  return nowPlaying
+}
+
 function showInSystem(opts?: PlayOptions) {
+  nowPlaying = opts?.metadata
+    // Sin página propia, la barra lleva a donde empezó a sonar.
+    ? { track: { href: typeof window === "undefined" ? undefined : window.location.pathname, ...opts.metadata }, ownControls: opts.ownControls === true, next: opts.onNext, previous: opts.onPrevious }
+    : null
   setMediaSessionTrack(opts?.metadata ?? null, opts?.metadata ? {
     play: () => resume(),
     pause,
@@ -225,6 +245,17 @@ export function play(url: string, opts?: PlayOptions) {
     element.currentTime = 0
   } catch {}
   safePlay(element, myToken)
+}
+
+/**
+ * Cambia quién gobierna la pista que ya suena, sin tocar la reproducción. Lo usa la
+ * pantalla que se va: la música sigue y sus controles pasan a la barra inferior.
+ */
+export function adopt(opts: PlayOptions) {
+  if (!state.url) return
+  onEndedCb = opts.onEnded ?? null
+  showInSystem(opts)
+  notify()
 }
 
 export function pause() {

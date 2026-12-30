@@ -266,6 +266,16 @@ function consultar(nombreTabla, params) {
   return limite === undefined ? filas.slice(offset) : filas.slice(offset, offset + limite)
 }
 
+/** `song_row` (0086), con una segunda canción que sólo existe aquí para probar la cola. */
+function filasDeCancion() {
+  return tabla("music_feed").flatMap(pista => {
+    const autor = tabla("profiles").find(p => p.id === pista.profile_id)
+    if (!autor || autor.is_suspended === true) return []
+    const fila = { ...pista, artist_name: autor.display_name, username: autor.username, is_group: autor.profile_type === "band", plays: 3, likes: 1 }
+    return [fila, { ...fila, id: "00000000-0000-0000-0000-000000000049", title: "Segunda Pista de Prueba", audio_url: "https://ejemplo.r2.dev/audio/segunda.mp3" }]
+  })
+}
+
 // ─── RPC simuladas ───────────────────────────────────────────────────────────
 
 /** Cuerpo JSON de la petición, o null si no lo hay. */
@@ -513,6 +523,23 @@ const servidor = createServer((req, res) => {
     if (nombreTabla.startsWith("rpc/")) {
       const nombreFuncion = nombreTabla.slice("rpc/".length)
       return leerCuerpo(req).then((cuerpo) => {
+        // Música (0086): mismas columnas y misma exclusión de suspendidos que la SQL.
+        if (nombreFuncion === "buscar_musica") {
+          const q = String(cuerpo?.p_consulta ?? "").toLowerCase()
+          return responder(res, 200, filasDeCancion().filter(c => `${c.title} ${c.artist_name}`.toLowerCase().includes(q)).slice(cuerpo?.p_desde ?? 0))
+        }
+        if (nombreFuncion === "cancion_publica") {
+          const cancion = filasDeCancion().find(c => c.id === cuerpo?.p_id)
+          return responder(res, 200, cancion ? { ...cancion, lyrics: "Primer verso\nSegundo verso" } : null)
+        }
+        if (nombreFuncion === "lista_de_canciones") {
+          return responder(res, 200, cuerpo?.p_id === "00000000-0000-0000-0000-0000000000f1" ? {
+            id: cuerpo.p_id, name: "Lista de Prueba", description: "Para las pruebas", is_public: true, is_owner: false,
+            author: { username: "artista_prueba", name: "Artista de Prueba" }, tracks: filasDeCancion(),
+          } : null)
+        }
+        if (nombreFuncion === "buscar_eventos") return responder(res, 200, [])
+        if (nombreFuncion === "registrar_metrica") return responder(res, 200, true)
         if (nombreFuncion === "descubrimiento_perfiles") {
           return responder(res, 200, descubrimientoPerfiles(cuerpo?.p_tipo, cuerpo?.p_limite))
         }

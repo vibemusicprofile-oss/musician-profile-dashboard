@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LayoutDashboard, Loader2, LogOut, Megaphone, MessageSquare, Pencil, Settings, Sparkles, Upload, Users } from "lucide-react";
+import { ChevronDown, LayoutDashboard, ListMusic, Loader2, LogOut, Megaphone, MessageSquare, Pencil, Settings, Sparkles, Upload, Users } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { supabase } from "@/lib/supabase";
 import { setActiveBandId, type MyProfileOption } from "@/lib/bands";
@@ -121,6 +121,14 @@ export default function ProfileMenu({ userId, personalDisplayName, personalSlug,
             >
               <Settings className="size-4 text-muted-foreground" />
               {t("feed_menu_admin_panel")}
+            </Link>
+            <Link
+              href="/perfil/mi-musica"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent/40"
+            >
+              <ListMusic className="size-4 text-muted-foreground" />
+              {t("feed_menu_my_music")}
             </Link>
             <Link
               href="/perfil/mensajes"

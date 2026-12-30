@@ -1,7 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import { Pause, Play } from "lucide-react"
+import { CircleSlash2, Orbit } from "lucide-react"
 
 const STORAGE_KEY = "vimbral-motion-paused"
 const CHANGE_EVENT = "vimbral-motion-change"
@@ -66,9 +66,10 @@ export function MotionPreference() {
       onClick={toggleMotion}
       className="vimbral-motion-toggle fixed z-[55] inline-flex size-11 items-center justify-center gap-2 rounded-full sm:h-11 sm:w-auto border border-border/80 bg-card/90 text-xs font-semibold text-foreground shadow-lg shadow-black/30 backdrop-blur-md transition-colors hover:border-primary/60 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-80 sm:px-4"
     >
-      {state === "playing" ? <Pause aria-hidden="true" className="size-3.5 fill-current" /> : <Play aria-hidden="true" className="size-3.5 fill-current" />}
+      {/* Sin íconos de reproductor: junto a la música, "Pausar" parecía detener la canción. */}
+      {state === "playing" ? <Orbit aria-hidden="true" className="size-4" /> : <CircleSlash2 aria-hidden="true" className="size-4" />}
       {/* En el teléfono sólo el ícono: con texto tapaba enlaces y botones del pie. */}
-      <span className="max-sm:sr-only">{state === "reduced" ? "Movimiento reducido" : paused ? "Reanudar" : "Pausar"}</span>
+      <span className="max-sm:sr-only">{state === "reduced" ? "Movimiento reducido" : "Animaciones"}</span>
     </button>
   )
 }

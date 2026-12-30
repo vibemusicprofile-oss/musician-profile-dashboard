@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-const { paginas, logError, gt } = vi.hoisted(() => ({
+const { paginas, canciones, logError, gt } = vi.hoisted(() => ({
   paginas: [] as { data: unknown; error: unknown }[],
+  canciones: [] as { data: unknown; error: unknown }[],
   logError: vi.fn(),
   gt: vi.fn(),
 }))
 vi.mock("@/lib/log", () => ({ logError, logWarn: vi.fn() }))
 vi.mock("@/lib/supabase-server", () => ({
   createServerSupabase: () => ({
-    from: () => {
+    from: (tabla: string) => {
       const consulta: Record<string, unknown> = {
-        then: (resolver: (valor: unknown) => void) => resolver(paginas.shift() ?? { data: [], error: null }),
+        then: (resolver: (valor: unknown) => void) => resolver((tabla === "music_feed" ? canciones : paginas).shift() ?? { data: [], error: null }),
       }
-      for (const metodo of ["select", "not", "order", "limit"]) consulta[metodo] = () => consulta
+      for (const metodo of ["select", "not", "order", "limit", "eq"]) consulta[metodo] = () => consulta
       consulta.gt = (...args: unknown[]) => { gt(...args); return consulta }
       return consulta
     },
@@ -25,7 +26,7 @@ import { normalizarOrigen } from "./site"
 const perfil = (username: string, is_suspended = false) => ({ username, is_suspended, profile_blocks: [{ id: 1 }] })
 const rutas = async () => (await sitemap()).map(entrada => new URL(entrada.url).pathname)
 
-beforeEach(() => { paginas.length = 0 })
+beforeEach(() => { paginas.length = 0; canciones.length = 0 })
 afterEach(() => vi.clearAllMocks())
 
 describe("sitemap", () => {
@@ -52,6 +53,16 @@ describe("sitemap", () => {
 
   it("si falla una página intermedia, conserva lo leído y lo registra", async () => {
     paginas.push({ data: [perfil("ana")], error: null }, { data: null, error: { message: "caída" } })
+    expect(await rutas()).toContain("/ana")
+    expect(logError).toHaveBeenCalledOnce()
+  })
+
+  it("lista las canciones, y si fallan conserva los perfiles", async () => {
+    paginas.push({ data: [perfil("ana")], error: null })
+    canciones.push({ data: [{ id: "c1" }], error: null })
+    expect(await rutas()).toEqual(expect.arrayContaining(["/ana", "/cancion/c1", "/musica", "/eventos"]))
+    paginas.push({ data: [perfil("ana")], error: null })
+    canciones.push({ data: null, error: { message: "caída" } })
     expect(await rutas()).toContain("/ana")
     expect(logError).toHaveBeenCalledOnce()
   })

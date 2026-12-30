@@ -1,3 +1,7 @@
+## Música, listas, estadísticas y agenda (`0086`–`0088`, 2026-12-30)
+
+Rama `claude/musica-y-agenda`. Buscador y página por canción, letras, listas, reproductor que sigue al navegar, estadísticas del artista y agenda de conciertos. Funcionamiento y orden de publicación en `docs/musica-y-agenda.md`.
+
 ## Vibe en producción (2026-12-28)
 
 **https://vibe.vibemusicprofile.workers.dev** es la aplicación nueva, en la cuenta de Cloudflare de Vibe, sobre el Supabase «Vibe Music» migrado de `0017` a `0085`. La dirección antigua de Vercel redirige (302) con una regla de enrutamiento del proyecto; Vercel ya no publica: su enlace con GitHub está roto.

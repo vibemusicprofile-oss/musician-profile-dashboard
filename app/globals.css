@@ -527,6 +527,34 @@
   box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.07) inset;
 }
 
+/* Barra del reproductor: el contenido y los botones flotantes le dejan sitio. */
+.vibe-mini-player {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+.vibe-mini-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--primary);
+}
+.vibe-mini-seek::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--primary);
+}
+body:has([data-mini-player]):not(:has(nav[data-section-tabs])) {
+  padding-bottom: 6rem;
+}
+body:has([data-mini-player]) .vimbral-motion-toggle {
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+html:has([aria-label="Consentimiento de analítica"]) .vibe-mini-player {
+  bottom: calc(12rem + env(safe-area-inset-bottom));
+}
+
 @media (max-width: 639px) {
   body:has(nav[data-section-tabs]) .vimbral-motion-toggle {
     right: auto;
@@ -555,6 +583,13 @@
   html:has([aria-label="Consentimiento de analítica"]) .vimbral-motion-toggle {
     top: 4.5rem;
     bottom: auto;
+  }
+}
+
+/* Aviso de cookies y reproductor a la vez: el botón de animaciones va encima de ambos. */
+@media (max-width: 1023px) {
+  html:has([aria-label="Consentimiento de analítica"]):has([data-mini-player]) .vimbral-motion-toggle {
+    bottom: calc(17.5rem + env(safe-area-inset-bottom));
   }
 }
 

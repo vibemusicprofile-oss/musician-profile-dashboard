@@ -3,8 +3,10 @@
   - link "Ir al feed principal":
     - /url: /
     - text: Vibe
-  - link "Encontrar músicos y servicios":
-    - /url: /explorar
+  - link "Buscar música y músicos":
+    - /url: /musica
+  - link "Convocatorias":
+    - /url: /convocatorias
   - link "Iniciar Sesión":
     - /url: /login
   - link "Registrarse":
@@ -28,6 +30,7 @@
   - link "Ver perfil de Artista de Prueba":
     - /url: /artista_prueba
     - text: ""
+  - button "Seguir a Artista de Prueba"
   - paragraph: Cantante
   - alert: No se pudo reproducir el audio. Comprueba tu conexión y vuelve a intentarlo. Si continúa, el archivo puede no estar disponible.
   - button "Reintentar reproducción"
@@ -35,6 +38,7 @@
   - slider "Progreso de la canción": "0"
   - text: /0:\d+/
   - button "Me gusta"
+  - text: 7 me gusta
   - button "Reproducir"
   - button "Ver comentarios"
   - heading "Llegaste al final del contenido cargado" [level=2]

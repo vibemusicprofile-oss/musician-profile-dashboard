@@ -6,6 +6,7 @@ import { ThemeScript } from '@/components/theme-script'
 import { MotionScript } from '@/components/motion-script'
 import { MotionPreference } from '@/components/motion-preference'
 import { ThemePreferences } from '@/components/theme-preferences'
+import { MiniPlayer } from '@/components/player/mini-player'
 import { SessionGuard } from '@/components/session-guard'
 import { LocaleProvider } from '@/components/locale-provider'
 import { ToastProvider } from '@/components/toast-provider'
@@ -76,6 +77,7 @@ export default async function RootLayout({
         <SessionGuard />
         <LocaleProvider>
           <ToastProvider>{children}</ToastProvider>
+          <MiniPlayer />
         </LocaleProvider>
         {/* La analítica ya no se monta sola: la monta el consentimiento, y
             sólo tras un sí explícito (P-31). Ver components/legal/. */}
