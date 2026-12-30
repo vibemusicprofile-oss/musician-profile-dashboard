@@ -1,6 +1,6 @@
 ## Música, listas, estadísticas y agenda (`0086`–`0089`, 2026-12-30)
 
-Rama `claude/musica-y-agenda`. Buscador y página por canción, letras, listas, reproductor que sigue al navegar, estadísticas del artista, agenda de conciertos y novedades de quienes sigues. Funcionamiento y orden de publicación en `docs/musica-y-agenda.md`.
+**En producción** desde el 2026-12-30 (PR #46, base `0089`). Pendiente del titular: Workers Paid, por el error 1102 (`docs/cloudflare.md`). Buscador y página por canción, letras, listas, reproductor que sigue al navegar, estadísticas del artista, agenda de conciertos y novedades de quienes sigues. Funcionamiento y orden de publicación en `docs/musica-y-agenda.md`.
 
 ## Vibe en producción (2026-12-28)
 

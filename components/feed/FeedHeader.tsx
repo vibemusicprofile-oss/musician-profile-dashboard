@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Bell, Megaphone, MessageSquare, Search } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import { Logo } from "@/components/logo";

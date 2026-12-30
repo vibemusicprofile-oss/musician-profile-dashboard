@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { usePathname } from "next/navigation"
 import { Music, Pause, Play, SkipBack, SkipForward, X } from "lucide-react"
 import * as audioEngine from "@/lib/audio-engine"

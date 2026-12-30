@@ -7,7 +7,7 @@
 // se abre como bottom sheet con el botón de comentarios del rail.
 
 import { useEffect, useId, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { motion, useReducedMotion } from "framer-motion"
 import { Loader2, MessageCircle, Send, X } from "lucide-react"
 import { useLocale } from "@/components/locale-provider"

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link"
 import { MapPin, Ticket, Users } from "lucide-react"
 import { insigniaFecha, textoHora, textoLugar, type Evento } from "@/lib/eventos"
 

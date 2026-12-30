@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link"
 
 // Los cuatro espacios públicos donde se busca algo. El mismo menú en todos, para
 // pasar de uno a otro sin volver al feed.

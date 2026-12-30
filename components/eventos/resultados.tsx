@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { CalendarX } from "lucide-react"
 import { EventoCard } from "@/components/eventos/evento-card"
 import { buscarEventos, hayFiltros, type FiltrosEventos, type PaginaEventos } from "@/lib/eventos"

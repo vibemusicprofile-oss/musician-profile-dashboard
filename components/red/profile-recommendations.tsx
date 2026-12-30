@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { Quote } from "lucide-react"
 import { roleLabels } from "@/components/red/role-labels"
 import {

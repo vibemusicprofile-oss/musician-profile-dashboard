@@ -5,7 +5,7 @@
 // /[username]/tienda del artista. No reproduce audio ni es el feed vertical —
 // es un directorio para explorar quién vende u ofrece qué.
 
-import Link from "next/link"
+import Link from "@/components/link"
 import { ArrowUpRight, SearchX, Store, Users } from "lucide-react"
 import type { DiscoveryProfile } from "@/lib/feed/discovery"
 import { productCategoryLabel, serviceCategoryLabel } from "@/lib/catalog"

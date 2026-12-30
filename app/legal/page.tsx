@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link"
 import { FileText, Lock, Music2, Cookie, Users } from "lucide-react"
 import { SITE_NAME } from "@/lib/site"
 

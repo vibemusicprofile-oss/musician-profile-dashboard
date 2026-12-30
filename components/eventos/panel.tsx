@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { FormularioEvento } from "@/components/eventos/formulario"
 import { useMisPerfiles } from "@/lib/convocatorias-sesion"

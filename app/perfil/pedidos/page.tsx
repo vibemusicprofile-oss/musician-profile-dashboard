@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { supabase } from "@/lib/supabase";
 import LayoutAdmin from "@/components/LayoutAdmin";
 import { esTablaAusente, mensajeDeErrorDeConsulta } from "@/lib/errores-de-consulta";

@@ -7,7 +7,7 @@
 // (/dashboard) con este grupo activo en el switcher.
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { useParams, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import {

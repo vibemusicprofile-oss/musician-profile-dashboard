@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link"
 import { CalendarClock, MapPin, Users, Wallet } from "lucide-react"
 import { etiquetaModalidad, etiquetaTipo, textoFecha, textoPago, type Convocatoria } from "@/lib/convocatorias"
 import { roleLabel } from "@/lib/musician-roles"

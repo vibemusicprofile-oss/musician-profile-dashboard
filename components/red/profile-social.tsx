@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { MessageSquare } from "lucide-react"
 import { FollowButton } from "@/components/red/follow-button"
 import { NetworkDialog } from "@/components/red/network-dialog"

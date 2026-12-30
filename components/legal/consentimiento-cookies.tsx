@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useSyncExternalStore } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { AnaliticaCloudflare } from "./analitica-cloudflare"
 import { SITE_NAME } from "@/lib/site"
 import {

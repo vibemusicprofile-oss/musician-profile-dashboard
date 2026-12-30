@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { Heart, Lock, Plus } from "lucide-react"
 import { Cover, SongList } from "@/components/musica/song-list"
 import { PLAYLIST_LIMITS, fetchFavorites, fetchPlaylists, playlistPath, savePlaylist, type Playlist, type SongPage } from "@/lib/songs"

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link"
 import { ArrowLeft } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { LEGAL_LAST_UPDATE, SITE_NAME } from "@/lib/site"

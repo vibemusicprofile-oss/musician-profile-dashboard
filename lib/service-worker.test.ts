@@ -33,7 +33,7 @@ function instalar(red: () => Promise<Respuesta>, version = "abc") {
     caches: { open: abrir, keys: async () => [...almacenes.keys()], delete: async (nombre: string) => almacenes.delete(nombre) },
     Request: class { url: string; constructor(url: string) { this.url = new URL(url, ORIGEN).href } },
     Response: { error: () => "error de red" },
-    URL, fetch,
+    URL, fetch, setTimeout: (seguir: () => void) => seguir(),
   })
   async function emitir(tipo: string, datos: object = {}) {
     const esperas: Promise<unknown>[] = []
@@ -73,6 +73,19 @@ describe("service worker", () => {
     const sw = instalar(async () => pagina)
     expect((await sw.pedir("/perfil/mensajes", { mode: "navigate" })).resultado).toBe(pagina)
     expect(sw.guardado()).toEqual([])
+  })
+
+  it("insiste cuando Cloudflare corta la página, sin insistir para siempre", async () => {
+    const cortada = respuesta("no-store", { status: 503 }), buena = respuesta("no-store")
+    const intentos = [cortada, buena]
+    const sw = instalar(async () => intentos.shift()!)
+    expect((await sw.pedir("/musica", { mode: "navigate" })).resultado).toBe(buena)
+    const caido = instalar(async () => cortada)
+    expect((await caido.pedir("/musica", { mode: "navigate" })).resultado).toBe(cortada)
+    expect(caido.fetch).toHaveBeenCalledTimes(3)
+    const propio = instalar(async () => respuesta("no-store", { status: 503, headers: new Headers({ "Retry-After": "60" }) }))
+    await propio.pedir("/musica", { mode: "navigate" })
+    expect(propio.fetch).toHaveBeenCalledTimes(1)
   })
 
   it("sin red muestra sólo la página sin conexión", async () => {

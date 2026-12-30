@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { supabase } from "@/lib/supabase"
 import { SITE_NAME } from "@/lib/site"
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ArrowLeft } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { VerificadorDeEvidencia } from "@/components/evidencia/verificador"

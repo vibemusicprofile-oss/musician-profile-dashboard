@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { supabase } from "@/lib/supabase"
 import { fetchSentQuestions, SENT_QUESTIONS_PAGE_SIZE, type SentProfileQuestion } from "@/lib/profile-questions"
 import type { CursorFeed } from "@/lib/feed/keyset"

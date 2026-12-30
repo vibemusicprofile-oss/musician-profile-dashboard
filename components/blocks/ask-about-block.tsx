@@ -6,7 +6,7 @@
 // del dueño (app/perfil/notificaciones, ver lib/profile-questions.ts).
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { HelpCircle, Loader2, Send, X } from "lucide-react"
 import { createProfileQuestion } from "@/lib/profile-questions"
 import { useLocale } from "@/components/locale-provider"

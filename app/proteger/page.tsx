@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ArrowLeft, ArrowUpRight, FileSignature, Fingerprint, Landmark, Radio } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { SplitSheetForm } from "@/components/proteger/split-sheet-form"

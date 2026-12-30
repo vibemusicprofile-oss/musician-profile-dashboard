@@ -425,3 +425,23 @@ sigue pendiente después de migraciones y gates, igual que la del Worker princip
 4. Migraciones nuevas primero; después `wrangler deploy --profile vibe -c wrangler.json`.
 5. Comprobar `/api/health` (la versión es el commit) y las rutas. Los primeros segundos puede haber
    404 mientras la versión se propaga: repetir antes de alarmarse.
+
+---
+
+## Límite de procesador: error 1102 (medido el 2026-12-30)
+
+El plan gratuito de Workers da 10 ms de procesador por petición. Una página de Vibe usa entre 24 y
+600 ms. Cloudflare tolera excesos ocasionales, así que con pocas visitas casi no se nota; con uso
+seguido corta la petición con un 503 `error code: 1102`.
+
+Prueba con 150 peticiones a cada versión, `/` y `/explorar`: falló el 26 % en `d0b249f` y el 61 % en
+`1dec708`. No es una regresión: **volver atrás no lo arregla**.
+
+- **Solución:** Workers Paid en la cuenta de Vibe (mínimo 5 USD al mes; 30 s de procesador por petición).
+  Lo contrata el titular. Después hay que **volver a publicar**: cada versión conserva el límite que
+  tenía al subirse.
+- **Mitigación en el código:** `components/link.tsx` desactiva la precarga de enlaces, y `public/sw.js`
+  repite hasta dos veces una navegación cortada. Reducen el problema; no lo eliminan.
+
+Medirlo: `wrangler tail vibe --profile vibe --format json` y contar `outcome: exceededCpu`. El monitor
+de disponibilidad hace una petición por hora y no lo detecta.

@@ -1,5 +1,6 @@
 // Service worker de la app instalable. Hace dos cosas y ninguna más:
 //   1. Si una navegación falla por falta de red, muestra /sin-conexion.html.
+//      Si el servidor está saturado (503), la vuelve a pedir hasta dos veces.
 //   2. Reutiliza los archivos de /_next/static que el servidor declara
 //      inmutables (su nombre lleva la huella del contenido).
 //
@@ -30,6 +31,16 @@ self.addEventListener("activate", (event) => {
     )),
   )
 })
+
+// Cloudflare corta con 503 la página que excede su tiempo de procesador; pedirla otra
+// vez suele bastar. Un 503 con Retry-After es de la aplicación y se respeta.
+async function navegar(peticion) {
+  for (let intento = 0; ; intento++) {
+    const respuesta = await fetch(peticion)
+    if (respuesta.status !== 503 || respuesta.headers.has("Retry-After") || intento === 2) return respuesta
+    await new Promise((seguir) => setTimeout(seguir, 300 * (intento + 1)))
+  }
+}
 
 async function paginaSinConexion() {
   const almacen = await caches.open(ALMACEN)
@@ -63,7 +74,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url)
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(paginaSinConexion))
+    event.respondWith(navegar(request).catch(paginaSinConexion))
   } else if (url.pathname.startsWith("/_next/static/") && !request.headers.has("range")) {
     event.respondWith(archivoConHuella(event))
   }

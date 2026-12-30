@@ -1,6 +1,6 @@
 import { cookies } from "next/headers"
 import { createServerClient } from "@supabase/ssr"
-import Link from "next/link"
+import Link from "@/components/link"
 import { redirect } from "next/navigation"
 import { hasPlatformPermission } from "@/lib/admin"
 import { SITE_NAME } from "@/lib/site"

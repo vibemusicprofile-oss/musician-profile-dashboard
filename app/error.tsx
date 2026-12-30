@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 
 // Límite de error global. Sin este archivo, cualquier excepción no capturada
 // durante el render mostraba la pantalla genérica de Next.js — que en

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowLeft, Ban, Send } from "lucide-react"
 import { ReportDialog } from "@/components/report-dialog"

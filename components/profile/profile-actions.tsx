@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/link"
 import { CalendarCheck, GraduationCap, Newspaper } from "lucide-react"
 import { useLocale } from "@/components/locale-provider"
 import { TrackButton } from "@/components/profile/track-button"
