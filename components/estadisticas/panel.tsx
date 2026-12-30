@@ -44,7 +44,7 @@ export function StatsPanel() {
   return <div className="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
     <header>
       <h1 className="text-2xl font-bold sm:text-3xl">Estadísticas</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Cuánto se escucha tu música y quién se acerca a tu perfil. Contamos totales, nunca personas.</p>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Cuánto se escucha tu música y cuántas visitas recibe tu perfil. Contamos totales, nunca personas.</p>
     </header>
     <div className="flex flex-wrap items-center gap-2">
       {profiles.length > 1 && <label className="mr-2 text-sm"><span className="sr-only">Perfil</span>
@@ -62,7 +62,7 @@ export function StatsPanel() {
     {!stats && !current && (mine.estado === "cargando" || profileId) && <p role="status" className="py-12 text-center text-sm text-muted-foreground">Cargando tus estadísticas…</p>}
 
     {stats && tiles && <div aria-busy={!current} className={`space-y-8 transition-opacity ${current ? "" : "opacity-60"}`}>
-      <section aria-label="Resumen" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Resumen" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map(tile => <button key={tile.id} type="button" aria-pressed={metric === tile.id} onClick={() => setMetric(tile.id)}
           className="rounded-xl border border-border bg-card p-4 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary aria-pressed:border-primary">
           <span className="block text-sm text-muted-foreground">{tile.label}</span>

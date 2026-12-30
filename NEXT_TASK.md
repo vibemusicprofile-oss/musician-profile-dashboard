@@ -1,6 +1,6 @@
-## Música, listas, estadísticas y agenda (`0086`–`0088`, 2026-12-30)
+## Música, listas, estadísticas y agenda (`0086`–`0089`, 2026-12-30)
 
-Rama `claude/musica-y-agenda`. Buscador y página por canción, letras, listas, reproductor que sigue al navegar, estadísticas del artista y agenda de conciertos. Funcionamiento y orden de publicación en `docs/musica-y-agenda.md`.
+Rama `claude/musica-y-agenda`. Buscador y página por canción, letras, listas, reproductor que sigue al navegar, estadísticas del artista, agenda de conciertos y novedades de quienes sigues. Funcionamiento y orden de publicación en `docs/musica-y-agenda.md`.
 
 ## Vibe en producción (2026-12-28)
 

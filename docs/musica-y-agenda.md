@@ -1,4 +1,4 @@
-# Música, listas, estadísticas y agenda (0086–0088)
+# Música, listas, estadísticas y agenda (0086–0089)
 
 | Pantalla | Qué hace |
 |---|---|
@@ -7,6 +7,7 @@
 | `/lista/[id]` | Lista de reproducción. Privada por defecto; la pública se comparte por enlace y no se indexa |
 | `/perfil/mi-musica` | Listas propias y canciones con me gusta |
 | `/perfil/estadisticas` | Escuchas, visitas, seguidores y me gusta, por perfil o grupo |
+| `/perfil/notificaciones` | Novedades de quienes sigues: canciones y conciertos publicados desde que los sigues (`0089`) |
 | `/eventos`, `/eventos/[id]`, `/perfil/agenda` | Agenda pública, ficha con `.ics` y panel |
 
 ## Reproductor
@@ -29,5 +30,5 @@ Límite conocido: varias personas tras la misma red cuentan como una. El número
 
 ## Publicar
 
-`0086` → `0087` → `0088`, y después el cliente. Las tres sólo añaden: el cliente anterior sigue funcionando.
+`0086` → `0087` → `0088` → `0089`, y después el cliente. Sólo añaden: el cliente anterior sigue funcionando.
 Un evento se reporta como parte del perfil que lo publicó; todavía no tiene un tipo de reporte propio.

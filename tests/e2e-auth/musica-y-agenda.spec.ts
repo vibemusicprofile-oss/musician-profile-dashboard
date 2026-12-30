@@ -18,16 +18,19 @@ async function sinViolaciones(page: Page) {
 }
 
 test.describe("música, listas, estadísticas y agenda", () => {
-  let ana: UsuarioE2E, pistas: string[]
+  let ana: UsuarioE2E, beto: UsuarioE2E, pistas: string[]
   test.beforeEach(async () => {
     ana = await crearUsuarioE2E()
     const { data, error } = await (await clienteDe(ana)).from("music_feed").insert(["Canción Uno", "Canción Dos"].map((title, i) => ({
       profile_id: ana.profileId, title, audio_url: `https://ejemplo.local/audio/${ana.username}-${i}.mp3`,
     }))).select("id, title")
     if (error) throw error
+    beto = await crearUsuarioE2E()
+    const seguir = await (await clienteDe(beto)).rpc("set_follow", { p_profile_id: ana.profileId, p_follow: true })
+    if (seguir.error) throw seguir.error
     pistas = ["Canción Uno", "Canción Dos"].map(title => data.find(p => p.title === title)!.id)
   })
-  test.afterEach(async () => { await borrarUsuarioE2E(ana) })
+  test.afterEach(async () => { await borrarUsuarioE2E(ana); await borrarUsuarioE2E(beto) })
 
   test("agrega la letra, guarda en una lista, la ordena y la publica", async ({ page, browser }) => {
     await iniciarSesion(page, ana, `/cancion/${pistas[0]}`)
@@ -98,6 +101,17 @@ test.describe("música, listas, estadísticas y agenda", () => {
     await expect(visitante.getByRole("heading", { level: 1, name: titulo })).toBeVisible()
     await expect(visitante.getByText("Sala de Prueba").first()).toBeVisible()
     await visitante.context().close()
+
+    // Quien ya la seguía se entera, y al verlo deja de estar pendiente.
+    const seguidor = await (await browser.newContext()).newPage()
+    await iniciarSesion(seguidor, beto, "/perfil/notificaciones")
+    const novedad = seguidor.getByRole("region", { name: "Novedades de quienes sigues" }).getByRole("link", { name: new RegExp(titulo) })
+    await expect(novedad).toContainText("Nueva")
+    await sinViolaciones(seguidor)
+    await seguidor.reload()
+    await expect(novedad).toBeVisible()
+    await expect(novedad).not.toContainText("Nueva")
+    await seguidor.context().close()
 
     await page.goto("/perfil/estadisticas")
     await expect(page.getByRole("heading", { name: "Escuchas por día" })).toBeVisible()
