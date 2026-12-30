@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { DailyChart } from "@/components/estadisticas/daily-chart"
 import { Cover } from "@/components/musica/song-list"
 import { useMisPerfiles } from "@/lib/convocatorias-sesion"

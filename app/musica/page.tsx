@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Form from "next/form"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ArrowLeft, Search } from "lucide-react"
 import { ExploreNav } from "@/components/explorar/explore-nav"
 import { Logo } from "@/components/logo"
@@ -53,7 +53,7 @@ export default async function MusicaPage(props: Props) {
       <ExploreNav current="/musica" />
       <h1 className="mt-6 font-display text-2xl font-bold tracking-tight sm:text-3xl">Música</h1>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">Canciones completas, subidas por los propios artistas.</p>
-      <Form key={query} action="/musica" role="search" aria-label="Canciones" className="mt-6 flex gap-2">
+      <Form prefetch={false} key={query} action="/musica" role="search" aria-label="Canciones" className="mt-6 flex gap-2">
         {order === "populares" && <input type="hidden" name="orden" value="populares" />}
         <label className="min-w-0 flex-1">
           <span className="sr-only">Título o artista</span>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Form from "next/form"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ArrowLeft, Plus, Search } from "lucide-react"
 import { ExploreNav } from "@/components/explorar/explore-nav"
 import { ResultadosConvocatorias } from "@/components/convocatorias/resultados"
@@ -69,7 +69,7 @@ export default async function ConvocatoriasPage({ searchParams }: Props) {
         </Link>
       </div>
 
-      <Form key={clave} action="/convocatorias" role="search" aria-label="Convocatorias" className="mt-6 space-y-4">
+      <Form prefetch={false} key={clave} action="/convocatorias" role="search" aria-label="Convocatorias" className="mt-6 space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex-1">
             <span className="sr-only">Qué buscas</span>

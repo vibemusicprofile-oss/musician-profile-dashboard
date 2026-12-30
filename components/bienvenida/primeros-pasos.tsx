@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { Check, ChevronRight } from "lucide-react"
 import type { Block } from "@/lib/blocks"
 import { FOLLOW_GOAL, welcomeSteps, type WelcomeFacts, type WelcomeStepId } from "@/lib/editor-guide"

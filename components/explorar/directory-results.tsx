@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/link"
 import { MapPin, SearchX, Users } from "lucide-react"
 import { serviceCategoryLabel } from "@/lib/catalog"
 import {

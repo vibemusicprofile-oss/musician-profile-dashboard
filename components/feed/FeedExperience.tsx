@@ -10,7 +10,7 @@
 // Los ítems del panel lateral se arman acá y se pasan al FeedSidebar genérico.
 
 import { useMemo, useState, useTransition, type ComponentType } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import {

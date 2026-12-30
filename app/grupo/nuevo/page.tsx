@@ -6,7 +6,7 @@
 // Paso 1: nombre → Paso 2: descripción → Paso 3: invitar integrantes → listo.
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Form from "next/form"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ExploreNav } from "@/components/explorar/explore-nav"
 import { ArrowLeft, Search } from "lucide-react"
 import { DirectoryResults } from "@/components/explorar/directory-results"
@@ -64,7 +64,7 @@ export default async function ExplorarPage({ searchParams }: Props) {
         Escribe lo que necesitas o usa los filtros. Por ejemplo: productor de cumbia en Lima.
       </p>
 
-      <Form key={key} action="/explorar" role="search" aria-label="Directorio" className="mt-6 space-y-4">
+      <Form prefetch={false} key={key} action="/explorar" role="search" aria-label="Directorio" className="mt-6 space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex-1">
             <span className="sr-only">Qué buscas</span>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect, useEffectEvent, useId, cloneElement, isValidElement, Children } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import type { Block, HeroData, SingleData, CrowdfundingData, TracksData, CreditsData, CreditItem, CreditRole, CreditSourceType, CreditStatus, MerchData, ServiceData, Album, Track, SocialLink, SocialPlatform, LegadoData, PublicacionesData, EmbedsData } from "@/lib/blocks"
 import { BLOCK_LIBRARY, CREDIT_ROLE_LABELS, PRIMARY_ACTIONS, SOCIAL_PLATFORM_LABELS } from "@/lib/blocks"
 import { normalizeIsrc } from "@/lib/recordings"

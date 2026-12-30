@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { useRouter } from "next/navigation"
 import { ChevronDown, ChevronUp, Lock, Pause, Play, X } from "lucide-react"
 import { ConfirmDialog } from "@/components/confirm-dialog"

@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/link"
 
 /** Las dos declaraciones del alta. Una sola redacción para el registro y para quien entra con otra red. */
 export function LegalCheckboxes({ terms, adult, disabled, onTerms, onAdult }: {

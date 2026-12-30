@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { fetchSocialPending } from "@/lib/social-network"
 
 /** Lo pendiente de la red. El total de la campana incluye esto: aquí se ve de dónde sale. */

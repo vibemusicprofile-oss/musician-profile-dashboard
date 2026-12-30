@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { X } from "lucide-react"
 import { roleLabels } from "@/components/red/role-labels"
 import { fetchNetwork, type NetworkProfile } from "@/lib/social-network"

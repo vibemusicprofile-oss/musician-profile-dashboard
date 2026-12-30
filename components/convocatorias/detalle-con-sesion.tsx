@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { ConvocatoriaDetalle } from "@/components/convocatorias/convocatoria-detalle"
 import { Postular } from "@/components/convocatorias/postular"
 import { ReportDialog } from "@/components/report-dialog"

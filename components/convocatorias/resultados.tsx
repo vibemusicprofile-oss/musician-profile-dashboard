@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { SearchX } from "lucide-react"
 import { ConvocatoriaCard } from "@/components/convocatorias/convocatoria-card"
 import { buscarConvocatorias, hayFiltros, type FiltrosConvocatorias, type PaginaConvocatorias } from "@/lib/convocatorias"

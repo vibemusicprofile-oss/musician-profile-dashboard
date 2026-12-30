@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { Heart, ListPlus, Music, Pause, Play } from "lucide-react"
 import { PlaylistDialog } from "@/components/musica/playlist-dialog"
 import { useToast } from "@/components/toast-provider"

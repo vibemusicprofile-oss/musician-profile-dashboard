@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { decideRecommendation, fetchMyRecommendations, withdrawRecommendation, type MyRecommendation } from "@/lib/social-network"
 import { NOTIFICATIONS_CHANGED } from "@/lib/use-notification-count"
 

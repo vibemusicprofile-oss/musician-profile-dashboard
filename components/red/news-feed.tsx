@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/link"
 import { CalendarDays } from "lucide-react"
 import { Cover } from "@/components/musica/song-list"
 import { fetchNews, markNewsSeen, type NewsItem } from "@/lib/news"
